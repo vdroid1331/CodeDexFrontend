@@ -1,11 +1,12 @@
-import "./monaco";
+import "../../../utils/monaco";
 
 import Editor, { OnMount } from "@monaco-editor/react";
 import { useEffect, useRef, useState } from "react";
 
+import LoadedNotice from "../../../components/LoadedNotice";
 import type { Solution } from "../../../hooks/useSolution";
-import Icon from "./Icon";
-import { EditorSettings, FONT_SIZES, TAB_SIZES, THEMES } from "./settings";
+import Icon from "../../../components/Icon";
+import { EditorSettings, FONT_SIZES, TAB_SIZES, THEMES } from "../../../hooks/useEditorSettings";
 
 type CodePanelProps = {
   problemId: string;
@@ -47,6 +48,8 @@ function CodePanel(props: CodePanelProps) {
     editor.onDidChangeCursorPosition(({ position }) =>
       setPosition({ line: position.lineNumber, column: position.column })
     );
+    // The editor may still have older text for this language, from an earlier visit
+    if (editor.getValue() !== solution.code) editor.setValue(solution.code);
     setIsReady(true);
   };
 
@@ -91,6 +94,8 @@ function CodePanel(props: CodePanelProps) {
           </button>
         </div>
       </div>
+
+      <LoadedNotice loaded={solution.loaded} />
 
       <div className="min-h-0 flex-1">
         <Editor

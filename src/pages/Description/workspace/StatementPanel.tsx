@@ -3,20 +3,13 @@ import ReactMarkdown from "react-markdown";
 import { Link } from "react-router";
 
 import { Problem } from "../../../api";
+import SubmissionList from "../../../components/SubmissionList";
 import { DIFFICULTIES } from "../../../constants/Difficulties";
-import { VERDICT_NAMES } from "../../../constants/Verdicts";
-import type { Attempt } from "../../../hooks/useAttempts";
 import useSavedToggle from "../../../hooks/useSavedToggle";
 import toImageUrl from "../../../utils/imageUrl";
 import Tabs from "./Tabs";
 
-type StatementPanelProps = {
-  problem: Problem;
-  attempts: Attempt[];
-  onOpenAttempt: (attempt: Attempt) => void;
-};
-
-function StatementPanel({ problem, attempts, onOpenAttempt }: StatementPanelProps) {
+function StatementPanel({ problem }: { problem: Problem }) {
   const [tab, setTab] = useState<"description" | "editorial" | "submissions">("description");
   // Some drawings are black on transparent, which is hard to see on a dark background
   const [whiteImages, setWhiteImages] = useSavedToggle("codedex.whiteImageBackground", true);
@@ -63,7 +56,7 @@ function StatementPanel({ problem, attempts, onOpenAttempt }: StatementPanelProp
         )}
 
         {tab === "submissions" ? (
-          <AttemptList attempts={attempts} onOpen={onOpenAttempt} />
+          <SubmissionList problemId={problem._id} />
         ) : (
           <div className={`ws-statement ${whiteImages ? "ws-white-images" : ""}`}>
             {/* Safe as it is: ReactMarkdown shows HTML as text and drops javascript: links */}
@@ -72,27 +65,6 @@ function StatementPanel({ problem, attempts, onOpenAttempt }: StatementPanelProp
         )}
       </div>
     </section>
-  );
-}
-
-function AttemptList({ attempts, onOpen }: { attempts: Attempt[]; onOpen: (attempt: Attempt) => void }) {
-  if (attempts.length === 0) {
-    return <p className="ws-muted">What you submit on this visit appears here.</p>;
-  }
-  return (
-    <ul className="flex flex-col gap-2">
-      {attempts.map((attempt) => (
-        <li key={attempt.result.submissionId}>
-          <button className="ws-attempt" onClick={() => onOpen(attempt)}>
-            <span className={attempt.result.status === "AC" ? "ws-good" : "ws-bad"}>
-              {VERDICT_NAMES[attempt.result.status]}
-            </span>
-            <span className="ws-muted">{attempt.languageName}</span>
-            <span className="ws-muted ml-auto">{attempt.time}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
   );
 }
 

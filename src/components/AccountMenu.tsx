@@ -5,6 +5,9 @@ import { logOut, useUser } from "../api/session";
 import errorMessage from "../utils/errorMessage";
 import { loginPath } from "../utils/nextPath";
 
+/** Nobody wants to come back to these after logging in. */
+const LOGIN_PAGES = ["/login", "/register", "/verify-email", "/forgot-password", "/reset-password"];
+
 /** Who is logged in, or a link to log in. */
 function AccountMenu({ className = "btn btn-ghost btn-sm" }: { className?: string }) {
   const user = useUser();
@@ -14,7 +17,7 @@ function AccountMenu({ className = "btn btn-ghost btn-sm" }: { className?: strin
   if (user === undefined) return null;
   if (user === null) {
     return (
-      <Link className={className} to={loginPath(pathname + search)}>
+      <Link className={className} to={LOGIN_PAGES.includes(pathname) ? "/login" : loginPath(pathname + search)}>
         Log in
       </Link>
     );
@@ -29,6 +32,12 @@ function AccountMenu({ className = "btn btn-ghost btn-sm" }: { className?: strin
         </span>
       </button>
       <ul tabIndex={0} className="menu dropdown-content z-20 mt-2 w-48 rounded-box bg-base-200 p-2 text-base-content shadow">
+        <li>
+          <Link to={`/u/${encodeURIComponent(user.username)}`}>Profile</Link>
+        </li>
+        <li>
+          <Link to="/submissions">Submissions</Link>
+        </li>
         <li>
           <Link to="/settings">Settings</Link>
         </li>

@@ -1,0 +1,45 @@
+/* The colors of all pages. tailwind.config.js repeats some of them for DaisyUI */
+:root {
+  --page: #121214;
+  --panel: #1f1f22;
+  --raised: #29292e;
+  --hover: #35353b;
+  --line: #323238;
+  --text: #ececf0;
+  --muted: #9a9aa5;
+  --accent: #4c8dff;
+  --good: #3ecf7a;
+  --good-soft: rgb(62 207 122 / 14%);
+  --medium: #f5b83d;
+  --medium-soft: rgb(245 184 61 / 14%);
+  --bad: #ff6b6b;
+  --bad-soft: rgb(255 107 107 / 14%);
+
+  color-scheme: dark;
+}
+
+[data-theme="codedex-light"] {
+  --page: #eef0f3;
+  --panel: #ffffff;
+  --raised: #f4f5f7;
+  --hover: #e6e8ec;
+  --line: #e2e4e9;
+  --text: #1d1f24;
+  --muted: #626873;
+  --accent: #1d63d8;
+  --good: #12803f;
+  --good-soft: rgb(18 128 63 / 10%);
+  --medium: #9a6200;
+  --medium-soft: rgb(190 130 0 / 13%);
+  --bad: #c92f2f;
+  --bad-soft: rgb(201 47 47 / 9%);
+
+  color-scheme: light;
+}
+
+body {
+  background: var(--page);
+  color: var(--text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+}

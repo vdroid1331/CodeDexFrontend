@@ -1,8 +1,21 @@
-import type { CreateRun, CreateSubmission, Difficulty, Language, RunResult, SubmissionResult } from "codedex-shared/contracts";
+import type {
+  CreateRun,
+  CreateSubmission,
+  Difficulty,
+  Language,
+  ProblemProgress,
+  PublicUser,
+  RunResult,
+  SolvedCounts,
+  SubmissionDetails,
+  SubmissionResult,
+  SubmissionSummary,
+  UserActivity,
+} from "codedex-shared/contracts";
 
-import { PROBLEM_SERVICE_URL, SUBMISSION_SERVICE_URL } from "./config";
+import { AUTH_SERVICE_URL, PROBLEM_SERVICE_URL, SUBMISSION_SERVICE_URL } from "./config";
 import { send } from "./http";
-import { sendAsUser } from "./session";
+import { getAccessToken, sendAsUser } from "./session";
 
 export type CodeStub = {
   language: Language;
@@ -22,7 +35,10 @@ export type Problem = {
   codeStubs: CodeStub[];
 };
 
-export type ProblemSummary = Pick<Problem, "_id" | "slug" | "title" | "difficulty">;
+export type ProblemSummary = Pick<Problem, "_id" | "slug" | "title" | "difficulty"> & {
+  /** Only for users who are logged in */
+  progress?: ProblemProgress;
+};
 
 export type ProblemPage = {
   problems: ProblemSummary[];
@@ -30,15 +46,24 @@ export type ProblemPage = {
 };
 
 /** Empty text means no filter. */
-export type ProblemQuery = { page: number; search: string; difficulty: string; tag: string };
+export type ProblemQuery = { page: number; search: string; difficulty: string; tag: string; progress: string };
 
 const request = async <T>(url: string): Promise<T> => (await send(url)).data;
 const requestAsUser = async <T>(url: string, body?: unknown): Promise<T> => (await sendAsUser(url, { body })).data;
 
 export async function fetchProblems(query: ProblemQuery): Promise<ProblemPage> {
   const params = new URLSearchParams({ ...query, page: String(query.page), limit: "20" });
-  const { data, pagination } = await send(`${PROBLEM_SERVICE_URL}/api/v1/problems?${params}`);
+  // The list is for everyone, also while nobody can log in
+  const token = await getAccessToken().catch(() => null);
+  const { data, pagination } = await (token ? sendAsUser : send)(`${PROBLEM_SERVICE_URL}/api/v1/problems?${params}`);
   return { problems: data, pagination };
+}
+
+/** The titles of these problems, by their ids. Deleted ones are missing. */
+export async function fetchTitles(ids: string[]): Promise<Record<string, ProblemSummary>> {
+  if (ids.length === 0) return {};
+  const problems = await request<ProblemSummary[]>(`${PROBLEM_SERVICE_URL}/api/v1/problems?ids=${ids.join()}&limit=100`);
+  return Object.fromEntries(problems.map((problem) => [problem._id, problem]));
 }
 
 export function fetchTags() {
@@ -64,7 +89,25 @@ export function fetchRun(runId: string) {
 }
 
 export function fetchSubmission(submissionId: string) {
-  return requestAsUser<SubmissionResult>(
+  return requestAsUser<SubmissionDetails>(
     `${SUBMISSION_SERVICE_URL}/api/v1/submissions/${submissionId}`
   );
 }
+
+export type SubmissionFilter = { problemId?: string; status?: string; language?: string };
+
+/** The user's own, newest first. `next` leads to the following page. */
+export async function fetchSubmissions(
+  filter: SubmissionFilter,
+  before?: string | null
+): Promise<{ submissions: SubmissionSummary[]; next: string | null }> {
+  const params = new URLSearchParams(Object.entries({ ...filter, before }).filter((entry): entry is [string, string] => Boolean(entry[1])));
+  const { data, next } = await sendAsUser(`${SUBMISSION_SERVICE_URL}/api/v1/submissions?${params}`);
+  return { submissions: data, next };
+}
+
+export const fetchUser = (username: string) =>
+  request<PublicUser>(`${AUTH_SERVICE_URL}/api/v1/users/by-name/${encodeURIComponent(username)}`);
+export const fetchActivity = (userId: string) => request<UserActivity>(`${SUBMISSION_SERVICE_URL}/api/v1/activity/${userId}`);
+export const fetchSolvedCounts = (userId: string) =>
+  request<SolvedCounts>(`${PROBLEM_SERVICE_URL}/api/v1/problems/solved-counts/${userId}`);

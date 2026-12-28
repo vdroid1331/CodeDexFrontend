@@ -1,17 +1,18 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { lazy, Suspense, useEffect } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 
-import { fetchProblem, Problem } from "../../api";
+import type { Problem } from "../../api";
+import { forgetSubmissions, problemQuery } from "../../api/queries";
 import { useUser } from "../../api/session";
 import Navbar from "../../components/Navbar";
-import SideBar from "../../components/SideBar";
-import useAttempts from "../../hooks/useAttempts";
+import { Failure, Loading } from "../../components/States";
 import useRun from "../../hooks/useRun";
 import useSavedToggle from "../../hooks/useSavedToggle";
 import useSocket from "../../hooks/useSocket";
 import useSolution from "../../hooks/useSolution";
 import useSubmission from "../../hooks/useSubmission";
-import errorMessage from "../../utils/errorMessage";
+import useTitle from "../../hooks/useTitle";
 import { loginPath } from "../../utils/nextPath";
 
 // Each brings its own code editor, so only load the one in use
@@ -27,7 +28,13 @@ function Solve({ problem }: { problem: Problem }) {
   const socket = useSocket(user?.id);
   const submission = useSubmission(socket);
   const run = useRun(socket);
-  const attempts = useAttempts(submission.state);
+
+  // The new submission belongs in the lists and counts
+  const queryClient = useQueryClient();
+  const { phase } = submission.state;
+  useEffect(() => {
+    if (phase === "done") forgetSubmissions(queryClient);
+  }, [phase, queryClient]);
 
   /** Sends guests to log in first. Their code is still there when they come back. */
   const withLogin = <Request,>(start: (request: Request) => Promise<void>) => async (request: Request) => {
@@ -35,7 +42,13 @@ function Solve({ problem }: { problem: Problem }) {
     else await start(request);
   };
   const views = {
-    submission: { ...submission, start: withLogin(submission.start) },
+    submission: {
+      ...submission,
+      start: withLogin((request: Parameters<typeof submission.start>[0]) => {
+        solution.loaded?.dismiss(); // it is a new submission now
+        return submission.start(request);
+      }),
+    },
     run: { ...run, start: withLogin(run.start) },
   };
   const [isClassic, setIsClassic] = useSavedToggle("codedex.classicView", false);
@@ -45,7 +58,6 @@ function Solve({ problem }: { problem: Problem }) {
       {isClassic ? (
         <>
           <Navbar />
-          <SideBar />
           <ClassicDescription
             problem={problem}
             solution={solution}
@@ -58,7 +70,6 @@ function Solve({ problem }: { problem: Problem }) {
           problem={problem}
           solution={solution}
           {...views}
-          attempts={attempts}
           onUseClassic={() => setIsClassic(true)}
         />
       )}
@@ -69,27 +80,14 @@ function Solve({ problem }: { problem: Problem }) {
 /** Loads the problem in the URL. */
 function ProblemPage() {
   const { idOrSlug = "" } = useParams();
-  const [problem, setProblem] = useState<Problem | null>(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let left = false;
-    setProblem(null);
-    setError("");
-    fetchProblem(idOrSlug)
-      .then((loaded) => !left && setProblem(loaded))
-      .catch((error) => !left && setError(errorMessage(error)));
-    return () => {
-      left = true;
-    };
-  }, [idOrSlug]);
+  const { data: problem, error, refetch } = useQuery(problemQuery(idOrSlug));
+  useTitle(problem?.title);
 
   if (!problem) {
     return (
       <>
         <Navbar />
-        <SideBar />
-        <p className="p-8">{error || "Loading…"}</p>
+        <main className="page">{error ? <Failure error={error} onRetry={refetch} /> : <Loading />}</main>
       </>
     );
   }

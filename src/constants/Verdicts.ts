@@ -11,3 +11,6 @@ export const VERDICT_NAMES: Record<SubmissionStatus, string> = {
   CE: "Compile error",
   IE: "Judge error, please try again",
 };
+
+export const toneOf = (status: SubmissionStatus) =>
+  status === "AC" ? "ws-good" : status === "PENDING" || status === "RUNNING" ? "ws-warn" : "ws-bad";

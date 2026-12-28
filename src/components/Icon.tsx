@@ -12,6 +12,11 @@ const PATHS = {
   run: "M7 4.5v15l12-7.5z",
   submit: "M12 16V5M7 9.5L12 4.5l5 5M5 19.5h14",
   back: "M14 6l-6 6 6 6",
+  sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4",
+  moon: "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z",
+  solved: "M5 12.5l4.5 4.5L19 7.5",
+  edit: "M4 20l1-4.5L16.5 4 20 7.5 8.5 19z",
+  copy: "M9 9h11v11H9zM5 15H4V4h11v1",
 };
 
 export type IconName = keyof typeof PATHS;

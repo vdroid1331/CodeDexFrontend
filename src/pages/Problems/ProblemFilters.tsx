@@ -1,18 +1,28 @@
-import { useCallback, useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { PROBLEM_PROGRESS, type ProblemProgress } from "codedex-shared/contracts";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
-import { fetchTags } from "../../api";
+import type { ProblemQuery } from "../../api";
+import { tagsQuery } from "../../api/queries";
 import { DIFFICULTIES } from "../../constants/Difficulties";
 
 const SEARCH_DELAY_MS = 300;
 
-type ProblemFiltersProps = { search: string; difficulty: string; tag: string };
+const PROGRESS_NAMES: Record<ProblemProgress, string> = { solved: "Solved", attempted: "Attempted", todo: "Not tried yet" };
+
+type ProblemFiltersProps = Omit<ProblemQuery, "page"> & {
+  /** Whether there is a user, who can filter by what they solved */
+  hasProgress: boolean;
+};
 
 /** Changes the filters in the URL, which the list reads. */
-function ProblemFilters({ search, difficulty, tag }: ProblemFiltersProps) {
+function ProblemFilters({ search, difficulty, tag, progress, hasProgress }: ProblemFiltersProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchText, setSearchText] = useState(search);
-  const [tags, setTags] = useState<string[]>([]);
+  // Without the tags the list still works, and it shows its own error if the service is down
+  const { data: tags = [] } = useQuery(tagsQuery);
+  const searchField = useRef<HTMLInputElement>(null);
 
   const setFilter = useCallback(
     (name: string, value: string, replace = false) => {
@@ -25,9 +35,16 @@ function ProblemFilters({ search, difficulty, tag }: ProblemFiltersProps) {
     [searchParams, setSearchParams]
   );
 
+  // "/" goes to the search, like on many sites
   useEffect(() => {
-    // Without the tags the list still works, and it shows its own error if the service is down
-    fetchTags().then(setTags, () => {});
+    const onKeyDown = (e: KeyboardEvent) => {
+      const isTyping = e.target instanceof HTMLElement && e.target.closest("input, select, textarea");
+      if (e.key !== "/" || isTyping || e.metaKey || e.ctrlKey || e.altKey) return;
+      e.preventDefault();
+      searchField.current?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
   }, []);
 
   // The URL can change without typing, such as with the back button
@@ -46,9 +63,10 @@ function ProblemFilters({ search, difficulty, tag }: ProblemFiltersProps) {
   return (
     <div className="flex flex-wrap gap-2 mb-4" role="search">
       <input
+        ref={searchField}
         type="search"
         className="input input-bordered input-sm flex-1 min-w-48"
-        placeholder="Search by title"
+        placeholder="Search by title (press /)"
         aria-label="Search by title"
         maxLength={100}
         value={searchText}
@@ -78,7 +96,22 @@ function ProblemFilters({ search, difficulty, tag }: ProblemFiltersProps) {
           <option key={tag}>{tag}</option>
         ))}
       </select>
-      {(search || difficulty || tag) && (
+      {hasProgress && (
+        <select
+          className="select select-bordered select-sm"
+          aria-label="Progress"
+          value={progress}
+          onChange={(e) => setFilter("progress", e.target.value)}
+        >
+          <option value="">Any progress</option>
+          {PROBLEM_PROGRESS.map((value) => (
+            <option key={value} value={value}>
+              {PROGRESS_NAMES[value]}
+            </option>
+          ))}
+        </select>
+      )}
+      {(search || difficulty || tag || progress) && (
         <button className="btn btn-ghost btn-sm" onClick={() => setSearchParams({})}>
           Clear
         </button>
