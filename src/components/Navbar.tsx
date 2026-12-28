@@ -1,69 +1,45 @@
-import { Link } from "react-router";
+import { Link, NavLink } from "react-router";
 
+import { useUser } from "../api/session";
+import { usePageTheme } from "../hooks/useEditorSettings";
 import AccountMenu from "./AccountMenu";
+import Icon from "./Icon";
+
+const linkClass = ({ isActive }: { isActive: boolean }) => `ws-link ${isActive ? "font-semibold !text-base-content" : ""}`;
 
 function Navbar() {
+  const user = useUser();
   return (
-    <div className="navbar bg-base-100 border-b-2">
-      <div className="navbar-start">
-        <div className="dropdown">
-          <label htmlFor="my-drawer">
-            <div role="button" className="btn btn-ghost btn-circle">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M4 6h16M4 12h16M4 18h7"
-                />
-              </svg>
-            </div>
-          </label>
-        </div>
-        <Link className="btn btn-ghost btn-sm" to="/problems">
+    <header className="border-b border-base-300 bg-base-100">
+      <nav className="mx-auto flex h-14 max-w-[960px] items-center gap-1 px-2 sm:px-4" aria-label="Main">
+        <Link to="/" className="ws-logo">
+          <Icon name="code" />
+          <span className="max-sm:sr-only">CodeDex</span>
+        </Link>
+        <NavLink to="/problems" className={linkClass}>
           Problems
-        </Link>
-      </div>
-      <div className="navbar-center">
-        <Link className="btn btn-ghost text-xl" to="/">
-          CodeDex
-        </Link>
-      </div>
-      <div className="navbar-end">
-        <div className="dropdown dropdown-end">
-          <div tabIndex={0} role="button" className="btn btn-ghost btn-circle">
-            <div className="indicator">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-                />
-              </svg>
-              <span className="badge badge-sm indicator-item">8</span>
-            </div>
-          </div>
-          <div
-            tabIndex={0}
-            className="mt-3 z-[1] card card-compact dropdown-content w-52 bg-base-100 shadow"
-          ></div>
+        </NavLink>
+        {user && (
+          <NavLink to="/submissions" className={linkClass}>
+            Submissions
+          </NavLink>
+        )}
+        <div className="ml-auto flex items-center gap-1">
+          <ThemeButton />
+          <AccountMenu className="ws-link" />
         </div>
-        <AccountMenu />
-      </div>
-    </div>
+      </nav>
+    </header>
+  );
+}
+
+export function ThemeButton() {
+  const { isDark, toggle } = usePageTheme();
+  const label = isDark ? "Use light colors" : "Use dark colors";
+  return (
+    <button className="ws-icon-button" title={label} aria-label={label} onClick={toggle}>
+      <Icon name={isDark ? "sun" : "moon"} />
+    </button>
   );
 }
 

@@ -1,0 +1,72 @@
+// What the pages load, and under which name it is kept. Everything that changes with a
+// submission starts with "submissions", so that it can be loaded again.
+import { infiniteQueryOptions, keepPreviousData, QueryClient, queryOptions } from "@tanstack/react-query";
+import { isJudged } from "codedex-shared/contracts";
+
+import {
+  fetchActivity,
+  fetchProblem,
+  fetchProblems,
+  fetchSolvedCounts,
+  fetchSubmission,
+  fetchSubmissions,
+  fetchTags,
+  fetchTitles,
+  fetchUser,
+  type ProblemQuery,
+  type SubmissionFilter,
+} from ".";
+import { ApiError } from "./http";
+
+const MINUTE = 60 * 1000;
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: MINUTE / 2,
+      // If the service refuses, it does so again
+      retry: (failures, error) => failures < 2 && !(error instanceof ApiError && error.status < 500),
+      retryDelay: 500,
+    },
+  },
+});
+
+export const forgetSubmissions = (client: QueryClient) => client.invalidateQueries({ queryKey: ["submissions"] });
+
+/** `userId` because the list shows the user's progress: null for guests, undefined to wait. */
+export const problemsQuery = (userId: string | null | undefined, query: ProblemQuery) =>
+  queryOptions({ queryKey: ["submissions", "problems", userId, query], queryFn: () => fetchProblems(query), placeholderData: keepPreviousData, enabled: userId !== undefined });
+
+export const problemQuery = (idOrSlug: string) =>
+  // Not again while someone is solving it
+  queryOptions({ queryKey: ["problem", idOrSlug], queryFn: () => fetchProblem(idOrSlug), staleTime: Infinity });
+
+export const tagsQuery = queryOptions({ queryKey: ["tags"], queryFn: fetchTags, staleTime: 10 * MINUTE });
+
+export const titlesQuery = (ids: string[]) => {
+  const sorted = [...new Set(ids)].sort();
+  return queryOptions({ queryKey: ["titles", sorted], queryFn: () => fetchTitles(sorted), staleTime: 10 * MINUTE });
+};
+
+export const submissionsQuery = (userId: string | undefined, filter: SubmissionFilter) =>
+  infiniteQueryOptions({
+    queryKey: ["submissions", "list", userId, filter],
+    queryFn: ({ pageParam }) => fetchSubmissions(filter, pageParam),
+    initialPageParam: null as string | null,
+    getNextPageParam: ({ next }) => next,
+    enabled: userId !== undefined,
+  });
+
+export const submissionQuery = (userId: string | undefined, id: string) =>
+  queryOptions({
+    queryKey: ["submissions", "one", userId, id],
+    queryFn: () => fetchSubmission(id),
+    enabled: userId !== undefined,
+    // Until there is a verdict
+    refetchInterval: ({ state: { data } }) => (data && !isJudged(data.status) ? 1500 : false),
+  });
+
+export const userQuery = (username: string) => queryOptions({ queryKey: ["user", username.toLowerCase()], queryFn: () => fetchUser(username) });
+export const activityQuery = (userId: string) => queryOptions({ queryKey: ["submissions", "activity", userId], queryFn: () => fetchActivity(userId) });
+export const solvedCountsQuery = (userId: string) =>
+  queryOptions({ queryKey: ["submissions", "counts", userId], queryFn: () => fetchSolvedCounts(userId) });

@@ -22,6 +22,8 @@ import "ace-builds/src-noconflict/theme-terminal";
 
 import { Problem } from "../../api";
 import RunText from "../../components/RunText";
+import LoadedNotice from "../../components/LoadedNotice";
+import SubmissionList from "../../components/SubmissionList";
 import SubmissionStatus from "../../components/SubmissionStatus";
 import Themes from "../../constants/Themes";
 import useSavedToggle from "../../hooks/useSavedToggle";
@@ -169,7 +171,7 @@ function ClassicDescription({
           className={`markdownViewer p-[20px] basis-1/2 ${whiteImages ? "[&_img]:bg-white" : ""}`}
         >
           {activeTab === "submissions" ? (
-            <p>Your past submissions will appear here.</p>
+            <SubmissionList problemId={problem._id} />
           ) : (
             // Safe as it is: ReactMarkdown shows HTML as text and drops javascript: links
             <ReactMarkdown urlTransform={toImageUrl}>{markdown}</ReactMarkdown>
@@ -234,6 +236,7 @@ function ClassicDescription({
           </button>
         </div>
 
+        <LoadedNotice loaded={solution.loaded} />
         <div className="editorContainer">
           <AceEditor
             mode={editorMode}

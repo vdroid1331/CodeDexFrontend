@@ -1,6 +1,6 @@
 import { KeyboardEvent } from "react";
 
-import Icon, { IconName } from "./Icon";
+import Icon, { IconName } from "../../../components/Icon";
 
 type TabsProps<T extends string> = {
   label: string;

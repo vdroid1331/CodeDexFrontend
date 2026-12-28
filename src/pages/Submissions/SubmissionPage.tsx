@@ -1,0 +1,140 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { isJudged, type SubmissionDetails } from "codedex-shared/contracts";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+
+import { forgetSubmissions, problemQuery, submissionQuery } from "../../api/queries";
+import { useUser } from "../../api/session";
+import DifficultyChip from "../../components/DifficultyChip";
+import Icon from "../../components/Icon";
+import { Failure, Loading } from "../../components/States";
+import { Verdict } from "../../components/Verdict";
+import { VERDICT_NAMES } from "../../constants/Verdicts";
+import useTitle from "../../hooks/useTitle";
+import { fullTime, languageName } from "../../utils/format";
+import { giveCode } from "../../utils/handOver";
+
+const CodeView = lazy(() => import("./CodeView"));
+
+/** What was submitted and what became of it, with a way to go on from that code. */
+function Submission({ submission }: { submission: SubmissionDetails }) {
+  const { submissionId, problemId, language, code, status, createdAt } = submission;
+  const navigate = useNavigate();
+  const { data: problem, error } = useQuery(problemQuery(problemId));
+  useTitle(problem ? `Submission for ${problem.title}` : "Submission");
+
+  const canSubmitAgain = problem?.codeStubs.some((stub) => stub.language === language);
+  const editAgain = () => {
+    giveCode({ problemId, language, code });
+    navigate(`/problems/${problem?.slug ?? problemId}`);
+  };
+
+  return (
+    <>
+      <div className="mb-5 flex flex-wrap items-start gap-4">
+        <div className="mr-auto">
+          <h1 className="flex flex-wrap items-center gap-3">
+            {problem ? (
+              <Link className="hover:underline" to={`/problems/${problem.slug ?? problemId}`}>
+                {problem.title}
+              </Link>
+            ) : (
+              "Submission"
+            )}
+            {problem && <DifficultyChip difficulty={problem.difficulty} />}
+          </h1>
+          <p className="ws-muted mt-1 text-sm">
+            {languageName(language)} · <time dateTime={createdAt}>{fullTime(createdAt)}</time>
+          </p>
+        </div>
+        <button className="btn btn-primary btn-sm" disabled={!canSubmitAgain} onClick={editAgain}>
+          <Icon name="edit" />
+          Edit and submit again
+        </button>
+      </div>
+
+      {error && <p className="ws-muted mb-4">The problem can't be opened, so this code can't be submitted again right now.</p>}
+      {problem && !canSubmitAgain && (
+        <p className="ws-muted mb-4">This problem doesn't take {languageName(language)} anymore, so this code can't be submitted again.</p>
+      )}
+
+      <section className="card-box mb-5" aria-label="Verdict">
+        {isJudged(status) ? (
+          <Verdict result={submission} />
+        ) : (
+          <p role="status" className="flex items-center gap-3">
+            <span className="ws-spinner" />
+            {VERDICT_NAMES[status]}… The verdict appears here by itself.
+          </p>
+        )}
+      </section>
+
+      <section className="overflow-hidden rounded-[10px] border border-base-300 bg-base-100" aria-label="Code">
+        <div className="ws-panel-header">
+          <h2 className="ws-panel-name !text-sm">
+            <Icon name="code" />
+            Code
+          </h2>
+          <CopyButton text={code} />
+        </div>
+        <Suspense fallback={<p className="ws-muted p-4">Loading the code…</p>}>
+          <CodeView id={submissionId} language={language} code={code} />
+        </Suspense>
+      </section>
+    </>
+  );
+}
+
+function CopyButton({ text }: { text: string }) {
+  const [label, setLabel] = useState("Copy");
+  useEffect(() => {
+    if (label === "Copy") return;
+    const timer = setTimeout(() => setLabel("Copy"), 2000);
+    return () => clearTimeout(timer);
+  }, [label]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setLabel("Copied");
+    } catch {
+      setLabel("Couldn't copy");
+    }
+  };
+  return (
+    <button className="ws-tab ml-auto" onClick={copy}>
+      <Icon name="copy" />
+      {label}
+    </button>
+  );
+}
+
+function SubmissionPage() {
+  const { id = "" } = useParams();
+  const user = useUser();
+  const { data, error, refetch } = useQuery(submissionQuery(user?.id, id));
+
+  // A verdict that arrives while this page is open changes the lists and counts too
+  const queryClient = useQueryClient();
+  const wasPending = useRef(false);
+  const isPending = data && !isJudged(data.status);
+  useEffect(() => {
+    if (isPending) wasPending.current = true;
+    else if (isPending === false && wasPending.current) {
+      wasPending.current = false;
+      forgetSubmissions(queryClient);
+    }
+  }, [isPending, queryClient]);
+
+  return (
+    <main className="page">
+      <Link className="ws-muted mb-4 inline-flex items-center gap-1 text-sm hover:underline" to="/submissions">
+        <Icon name="back" />
+        All submissions
+      </Link>
+      {data ? <Submission key={id} submission={data} /> : error ? <Failure error={error} onRetry={refetch} /> : <Loading rows={6} />}
+    </main>
+  );
+}
+
+export default SubmissionPage;

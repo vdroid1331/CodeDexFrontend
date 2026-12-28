@@ -1,57 +1,81 @@
-import "./App.css";
-
+import { QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useSearchParams } from "react-router";
+import { BrowserRouter, Link, Outlet, Route, Routes } from "react-router";
 
+import { queryClient } from "./api/queries";
+import ErrorBoundary from "./components/ErrorBoundary";
 import Navbar from "./components/Navbar";
-import SideBar from "./components/SideBar";
-import ProblemPage from "./pages/Description/ProblemPage";
-import ProblemList from "./pages/Problems/ProblemList";
+import RequireUser from "./components/RequireUser";
+import { Loading } from "./components/States";
 import LoginPage from "./pages/Account/LoginPage";
 import { ForgotPasswordPage, ResetPasswordPage } from "./pages/Account/PasswordPages";
 import RegisterPage from "./pages/Account/RegisterPage";
 import VerifyEmailPage from "./pages/Account/VerifyEmailPage";
+import ProblemPage from "./pages/Description/ProblemPage";
+import HomePage from "./pages/Home/HomePage";
+import ProblemList from "./pages/Problems/ProblemList";
 
+const ProfilePage = lazy(() => import("./pages/Profile/ProfilePage"));
 const SettingsPage = lazy(() => import("./pages/Account/SettingsPage"));
-
-/** Links from before there were routes look like /?problem=<id> */
-function Home() {
-  const [searchParams] = useSearchParams();
-  const id = searchParams.get("problem");
-  return <Navigate to={id ? `/problems/${encodeURIComponent(id)}` : "/problems"} replace />;
-}
+const SubmissionPage = lazy(() => import("./pages/Submissions/SubmissionPage"));
+const SubmissionsPage = lazy(() => import("./pages/Submissions/SubmissionsPage"));
 
 /** The problem page is not in here: it uses the whole window. */
 function WithNavbar() {
   return (
     <>
       <Navbar />
-      <SideBar />
-      <Suspense fallback={<p className="p-8">Loading…</p>}>
+      <Suspense
+        fallback={
+          <main className="page">
+            <Loading />
+          </main>
+        }
+      >
         <Outlet />
       </Suspense>
     </>
   );
 }
 
+function NotFound() {
+  return (
+    <main className="page">
+      <h1>Page not found</h1>
+      <Link className="btn btn-sm mt-4" to="/problems">
+        Go to the problems
+      </Link>
+    </main>
+  );
+}
+
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/problems/:idOrSlug" element={<ProblemPage />} />
-        <Route element={<WithNavbar />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/problems" element={<ProblemList />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/verify-email" element={<VerifyEmailPage />} />
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="*" element={<p className="p-8">Page not found</p>} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/problems/:idOrSlug" element={<ProblemPage />} />
+            <Route element={<WithNavbar />}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/problems" element={<ProblemList />} />
+              <Route path="/u/:username" element={<ProfilePage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/verify-email" element={<VerifyEmailPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route element={<RequireUser />}>
+                <Route path="/submissions" element={<SubmissionsPage />} />
+                <Route path="/submissions/:id" element={<SubmissionPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+              </Route>
+              <Route path="*" element={<NotFound />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 

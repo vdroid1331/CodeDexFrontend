@@ -1,19 +1,16 @@
-import "./workspace.css";
-
-import type { SubmissionResult } from "codedex-shared/contracts";
 import { useState } from "react";
 import { Link } from "react-router";
 
 import { Problem } from "../../../api";
 import AccountMenu from "../../../components/AccountMenu";
-import type { Attempt } from "../../../hooks/useAttempts";
+import { ThemeButton } from "../../../components/Navbar";
 import type { Run } from "../../../hooks/useRun";
 import type { Solution } from "../../../hooks/useSolution";
-import type { Submission, SubmissionState } from "../../../hooks/useSubmission";
+import type { Submission } from "../../../hooks/useSubmission";
 import CodePanel from "./CodePanel";
-import Icon from "./Icon";
+import Icon from "../../../components/Icon";
 import ResultPanel, { CUSTOM, ResultTab } from "./ResultPanel";
-import useEditorSettings, { THEMES } from "./settings";
+import useEditorSettings from "../../../hooks/useEditorSettings";
 import SplitPane from "./SplitPane";
 import StatementPanel from "./StatementPanel";
 
@@ -22,13 +19,12 @@ type WorkspaceProps = {
   solution: Solution;
   submission: Submission;
   run: Run;
-  attempts: Attempt[];
   onUseClassic: () => void;
 };
 
 /** The problem page: statement on the left, editor and results on the right. */
 function Workspace(props: WorkspaceProps) {
-  const { problem, solution, attempts, onUseClassic } = props;
+  const { problem, solution, onUseClassic } = props;
   const { state, start: submit } = props.submission;
   const { state: runState, start: startRun } = props.run;
   const [settings, changeSettings] = useEditorSettings();
@@ -38,15 +34,12 @@ function Workspace(props: WorkspaceProps) {
   const [selectedCase, setSelectedCase] = useState<number | typeof CUSTOM>(problem.testCases?.length ? 0 : CUSTOM);
   const [customInput, setCustomInput] = useState(problem.testCases?.[0]?.input ?? "");
   const [isExpanded, setIsExpanded] = useState(false);
-  // An earlier attempt the user opened, until the next submission
-  const [opened, setOpened] = useState<SubmissionResult | null>(null);
 
   const { language, code } = solution;
   const isBusy = state.phase === "judging" || runState.phase === "judging";
   const canSubmit = language !== undefined && code.trim() !== "" && !isBusy;
 
   const showResult = (isRun: boolean) => {
-    setOpened(null);
     setIsRun(isRun);
     setResultTab("result");
     setIsExpanded(false); // or the result would be hidden
@@ -65,10 +58,8 @@ function Workspace(props: WorkspaceProps) {
     startRun({ problemId: problem._id, language, code, input });
   };
 
-  const shown: SubmissionState = opened ? { phase: "done", result: opened } : state;
-
   return (
-    <div className="ws" data-page={THEMES.find(({ value }) => value === settings.theme)?.page}>
+    <div className="ws">
       <header className="ws-top">
         <nav className="flex items-center gap-1">
           <Link to="/" className="ws-logo">
@@ -92,8 +83,10 @@ function Workspace(props: WorkspaceProps) {
         </div>
         <div className="flex items-center gap-1 justify-self-end">
           <button className="ws-link" onClick={onUseClassic}>
-            Classic view
+            <span className="max-md:hidden">Classic view</span>
+            <span className="md:hidden">Classic</span>
           </button>
+          <ThemeButton />
           <AccountMenu className="ws-link" />
         </div>
       </header>
@@ -106,14 +99,7 @@ function Workspace(props: WorkspaceProps) {
           label="Width of the statement"
           only={isExpanded ? 1 : undefined}
         >
-          <StatementPanel
-            problem={problem}
-            attempts={attempts}
-            onOpenAttempt={({ result }) => {
-              setOpened(result);
-              setResultTab("result");
-            }}
-          />
+          <StatementPanel problem={problem} />
           <SplitPane
             direction="column"
             storageKey="codedex.split.code"
@@ -137,8 +123,8 @@ function Workspace(props: WorkspaceProps) {
               onSelectCase={setSelectedCase}
               customInput={customInput}
               onChangeCustomInput={setCustomInput}
-              submission={shown}
-              run={isRun && !opened ? runState : null}
+              submission={state}
+              run={isRun ? runState : null}
               tab={resultTab}
               onChangeTab={setResultTab}
             />

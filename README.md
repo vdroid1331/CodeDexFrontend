@@ -2,7 +2,7 @@
 
 The React app of CodeDex: find a problem, write a solution in C++, Java or Python, and watch it being judged live. [codedex-infra](https://github.com/vdroid1331/codedex-infra) explains how to run it with the services it needs.
 
-Built with React, TypeScript, Vite, Tailwind CSS and DaisyUI.
+Built with React, TypeScript, Vite, TanStack Query, Tailwind CSS and DaisyUI.
 
 ## Run it
 
@@ -19,13 +19,18 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `npm run dev` | Development server |
 | `npm run build` | Type check and production build |
 | `npm run lint` | ESLint |
+| `npm run test:e2e` | Tests in the installed Chrome. They need the whole system: `E2E_URL` and `E2E_MAIL_URL` say where, if not at http://localhost:8080 and http://localhost:8025 |
 
 ## Pages
 
 | Address | What |
 |---|---|
-| `/problems` | All problems, with search and filters |
+| `/` | What CodeDex is for guests, and a dashboard for users |
+| `/problems` | All problems, with search, filters and what you solved |
 | `/problems/:slug` | One problem, with the editor |
+| `/submissions` | Everything you submitted, by verdict and language |
+| `/submissions/:id` | One submission: status, verdict and code |
+| `/u/:username` | What a user solved, and a year of activity. Everyone can see it |
 | `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` | Accounts |
 | `/settings` | Two-factor login, password and the devices you are logged in on |
 
@@ -37,6 +42,16 @@ The problem page has two views, and remembers which one you use:
 Each view is loaded only when it is used, because the editors are large. Code is kept in the browser's local storage, per problem and language, and both views share it.
 
 **Run** tries the code on the sample tests, or on your own input if that is selected, and shows what it prints. **Submit** judges it on all tests. In the editor, the shortcuts are Cmd/Ctrl+' and Cmd/Ctrl+Enter.
+
+## Submitting again
+
+**Edit and submit again** on a submission opens its problem with that code in that language, and does not submit it. If you had other code there, you can bring it back. `src/utils/handOver.ts` hands the code over in memory, so a reload keeps your latest changes.
+
+## Data and colors
+
+`src/api/queries.ts` lists what pages load. Everything that a new submission changes has a key that starts with `submissions`, and is loaded again after a verdict. While a submission has none, its page asks every 1.5 seconds.
+
+The colors are in `src/theme.css`, light and dark. The button in the top bar and the theme of the editor change both.
 
 ## Login
 

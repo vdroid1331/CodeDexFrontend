@@ -1,0 +1,90 @@
+import { useQuery } from "@tanstack/react-query";
+import type { PublicUser } from "codedex-shared/contracts";
+import { Link, useParams } from "react-router";
+
+import { activityQuery, solvedCountsQuery, titlesQuery, userQuery } from "../../api/queries";
+import { useUser } from "../../api/session";
+import DifficultyChip from "../../components/DifficultyChip";
+import SolvedCounts from "../../components/SolvedCounts";
+import { Empty, Failure, Loading } from "../../components/States";
+import useTitle from "../../hooks/useTitle";
+import { fullTime, timeAgo } from "../../utils/format";
+import Heatmap from "./Heatmap";
+
+/** What everyone can see of a user. */
+function Profile({ user: { id, username, createdAt } }: { user: PublicUser }) {
+  const isOwn = useUser()?.id === id;
+  const counts = useQuery(solvedCountsQuery(id));
+  const activity = useQuery(activityQuery(id));
+  const solved = activity.data?.solved ?? [];
+  const titles = useQuery(titlesQuery(solved.map(({ problemId }) => problemId)));
+
+  return (
+    <div className="flex flex-col gap-5">
+      <header className="flex items-center gap-4">
+        <span className="grid h-14 w-14 flex-none place-items-center rounded-full bg-primary text-2xl font-bold uppercase text-primary-content" aria-hidden="true">
+          {username[0]}
+        </span>
+        <div className="mr-auto min-w-0">
+          <h1 className="truncate">{username}</h1>
+          <p className="ws-muted text-sm">Joined {new Date(createdAt).toLocaleDateString("en", { month: "long", year: "numeric" })}</p>
+        </div>
+        {isOwn && (
+          <Link className="btn btn-sm" to="/settings">
+            Settings
+          </Link>
+        )}
+      </header>
+
+      <section className="card-box" aria-label="Solved problems">
+        {counts.data ? <SolvedCounts counts={counts.data} /> : counts.error ? <Failure error={counts.error} onRetry={counts.refetch} /> : <Loading rows={2} />}
+      </section>
+
+      {activity.error && <Failure error={activity.error} onRetry={activity.refetch} />}
+      {activity.isPending && <Loading rows={4} />}
+      {activity.data && (
+        <>
+          <section className="card-box" aria-label="Activity">
+            <Heatmap days={activity.data.days} />
+          </section>
+          <section>
+            <h2 className="mb-3">Recently solved</h2>
+            {solved.length === 0 ? (
+              <Empty text="Nothing solved yet." />
+            ) : (
+              <ul className="row-list">
+                {solved.map(({ problemId, solvedAt }) => {
+                  const problem = titles.data?.[problemId];
+                  return (
+                    <li key={problemId}>
+                      <Link className="row-link" to={`/problems/${problem?.slug ?? problemId}`}>
+                        <span className="flex-1">{problem?.title ?? "Problem"}</span>
+                        {problem && <DifficultyChip difficulty={problem.difficulty} />}
+                        <time className="ws-muted w-24 text-right text-sm" dateTime={solvedAt} title={fullTime(solvedAt)}>
+                          {timeAgo(solvedAt)}
+                        </time>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
+
+function ProfilePage() {
+  const { username = "" } = useParams();
+  const { data, error, refetch } = useQuery(userQuery(username));
+  useTitle(username);
+  return (
+    <main className="page">
+      {data ? <Profile key={data.id} user={data} /> : error ? <Failure error={error} onRetry={refetch} /> : <Loading rows={6} />}
+    </main>
+  );
+}
+
+export default ProfilePage;
