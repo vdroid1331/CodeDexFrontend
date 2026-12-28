@@ -40,7 +40,7 @@ export type ProblemSummary = Pick<Problem, "_id" | "slug" | "title" | "difficult
   progress?: ProblemProgress;
 };
 
-type PageInfo = { page: number; limit: number; total: number; totalPages: number };
+export type PageInfo = { page: number; limit: number; total: number; totalPages: number };
 
 export type ProblemPage = { problems: ProblemSummary[]; pagination: PageInfo };
 
@@ -109,6 +109,10 @@ export async function fetchSubmissions({
 
 export const fetchUser = (username: string) =>
   request<PublicUser>(`${AUTH_SERVICE_URL}/api/v1/users/by-name/${encodeURIComponent(username)}`);
-export const fetchActivity = (userId: string) => request<UserActivity>(`${SUBMISSION_SERVICE_URL}/api/v1/activity/${userId}`);
+/** The solved problems come in pages. */
+export async function fetchActivity(userId: string, page: number): Promise<UserActivity & { pagination: PageInfo }> {
+  const { data, pagination } = await send(`${SUBMISSION_SERVICE_URL}/api/v1/activity/${userId}?page=${page}&limit=10`);
+  return { ...data, pagination };
+}
 export const fetchSolvedCounts = (userId: string) =>
   request<SolvedCounts>(`${PROBLEM_SERVICE_URL}/api/v1/problems/solved-counts/${userId}`);

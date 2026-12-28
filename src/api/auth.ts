@@ -1,5 +1,6 @@
 import type { LoginSession, OAuthProvider, SignedIn, TwoFactorChallenge } from "codedex-shared/contracts";
 
+import type { PageInfo } from ".";
 import { AUTH_SERVICE_URL } from "./config";
 import { send } from "./http";
 import { refresh, sendAsUser, signIn } from "./session";
@@ -28,7 +29,10 @@ export const fetchProviders = async (): Promise<OAuthProvider[]> => (await send(
 /** A page to open, not to fetch. */
 export const providerUrl = (provider: OAuthProvider, next: string) => url(`/oauth/${provider}?next=${encodeURIComponent(next)}`);
 
-export const fetchSessions = async (): Promise<LoginSession[]> => (await sendAsUser(url("/sessions"))).data;
+export async function fetchSessions(page: number): Promise<{ sessions: LoginSession[]; pagination: PageInfo }> {
+  const { data, pagination } = await sendAsUser(url(`/sessions?page=${page}&limit=10`));
+  return { sessions: data, pagination };
+}
 export const endSession = (id: string) => sendAsUser(url(`/sessions/${id}`), { method: "DELETE" });
 
 export const prepareTwoFactor = async (): Promise<{ secret: string; uri: string }> =>

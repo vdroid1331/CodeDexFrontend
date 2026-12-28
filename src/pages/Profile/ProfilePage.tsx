@@ -1,21 +1,25 @@
 import { useQuery } from "@tanstack/react-query";
 import type { PublicUser } from "codedex-shared/contracts";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 
 import { activityQuery, solvedCountsQuery, titlesQuery, userQuery } from "../../api/queries";
 import { useUser } from "../../api/session";
 import DifficultyChip from "../../components/DifficultyChip";
+import Pagination from "../../components/Pagination";
 import SolvedCounts from "../../components/SolvedCounts";
 import { Empty, Failure, Loading } from "../../components/States";
 import useTitle from "../../hooks/useTitle";
 import { fullTime, timeAgo } from "../../utils/format";
+import { readPage } from "../../utils/page";
 import Heatmap from "./Heatmap";
 
 /** What everyone can see of a user. */
 function Profile({ user: { id, username, createdAt } }: { user: PublicUser }) {
+  const [searchParams] = useSearchParams();
+  const page = readPage(searchParams);
   const isOwn = useUser()?.id === id;
   const counts = useQuery(solvedCountsQuery(id));
-  const activity = useQuery(activityQuery(id));
+  const activity = useQuery(activityQuery(id, page));
   const solved = activity.data?.solved ?? [];
   const titles = useQuery(titlesQuery(solved.map(({ problemId }) => problemId)));
 
@@ -48,11 +52,11 @@ function Profile({ user: { id, username, createdAt } }: { user: PublicUser }) {
             <Heatmap days={activity.data.days} />
           </section>
           <section>
-            <h2 className="mb-3">Recently solved</h2>
+            <h2 className="mb-3">Solved problems</h2>
             {solved.length === 0 ? (
-              <Empty text="Nothing solved yet." />
+              <Empty text={activity.data.pagination.total > 0 ? "There is nothing on this page." : "Nothing solved yet."} />
             ) : (
-              <ul className="row-list">
+              <ul className={`row-list ${activity.isPlaceholderData ? "opacity-50" : ""}`} aria-busy={activity.isPlaceholderData}>
                 {solved.map(({ problemId, solvedAt }) => {
                   const problem = titles.data?.[problemId];
                   return (
@@ -69,6 +73,7 @@ function Profile({ user: { id, username, createdAt } }: { user: PublicUser }) {
                 })}
               </ul>
             )}
+            <Pagination page={page} totalPages={activity.data.pagination.totalPages} />
           </section>
         </>
       )}

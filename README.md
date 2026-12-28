@@ -30,7 +30,7 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `/problems/:slug` | One problem, with the editor |
 | `/submissions` | Everything you submitted, in pages, by verdict and language |
 | `/submissions/:id` | One submission: status, verdict and code |
-| `/u/:username` | What a user solved, and a year of activity. Everyone can see it |
+| `/u/:username` | What a user solved, in pages, and a year of activity. Everyone can see it |
 | `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` | Accounts |
 | `/settings` | Two-factor login, password and the devices you are logged in on |
 

@@ -1,9 +1,12 @@
-import type { LoginSession } from "codedex-shared/contracts";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { type ReactNode, useState } from "react";
 import { Navigate } from "react-router";
 
-import { endSession, fetchSessions, forgotPassword } from "../../api/auth";
+import { endSession, forgotPassword } from "../../api/auth";
+import { sessionsQuery } from "../../api/queries";
 import { useUser } from "../../api/session";
+import Pagination from "../../components/Pagination";
+import { Failure, Loading } from "../../components/States";
 import useForm from "../../hooks/useForm";
 import errorMessage from "../../utils/errorMessage";
 import { loginPath } from "../../utils/nextPath";
@@ -28,12 +31,13 @@ function describeDevice(userAgent: string) {
 }
 
 function Sessions() {
-  const [sessions, setSessions] = useState<LoginSession[]>([]);
+  const user = useUser();
+  const [page, setPage] = useState(1);
   const [error, setError] = useState("");
-  const load = useCallback(() => fetchSessions().then(setSessions, (error) => setError(errorMessage(error))), []);
-  useEffect(() => {
-    load();
-  }, [load]);
+  const { data, error: loadError, isPlaceholderData, refetch } = useQuery(sessionsQuery(user?.id, page));
+
+  if (!data) return loadError ? <Failure error={loadError} onRetry={refetch} /> : <Loading rows={2} />;
+  const { sessions, pagination } = data;
 
   const end = async (id: string) => {
     setError("");
@@ -42,7 +46,8 @@ function Sessions() {
     } catch (error) {
       setError(errorMessage(error));
     }
-    await load();
+    if (sessions.length === 1 && page > 1) setPage(page - 1); // nothing is left on this one
+    else await refetch();
   };
 
   return (
@@ -55,13 +60,14 @@ function Sessions() {
               <p className="text-sm opacity-70">{current ? "This device" : `Last used ${new Date(lastUsedAt).toLocaleString()}`}</p>
             </div>
             {!current && (
-              <button className="btn btn-sm" onClick={() => end(id)}>
+              <button className="btn btn-sm" disabled={isPlaceholderData} onClick={() => end(id)}>
                 Log out
               </button>
             )}
           </li>
         ))}
       </ul>
+      <Pagination page={page} totalPages={pagination.totalPages} onChange={setPage} />
       <FormError>{error}</FormError>
     </>
   );

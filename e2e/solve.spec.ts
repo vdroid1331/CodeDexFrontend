@@ -136,8 +136,9 @@ test("pages fit on a phone", async ({ page }) => {
   }
 });
 
-test("submissions come in pages", async ({ page }) => {
-  await register(page);
+// One test, because the gateway limits how many accounts can be made in a minute
+test("submissions, solved problems and devices come in pages", async ({ page }) => {
+  const username = await register(page);
   // Judging this many for real would take minutes
   await page.route(/\/api\/v1\/submissions\?/, (route) => {
     const query = new URL(route.request().url()).searchParams;
@@ -173,4 +174,34 @@ test("submissions come in pages", async ({ page }) => {
   await page.getByRole("button", { name: "Next" }).click();
   await expect(page.getByText("Page 2 of 3")).toBeVisible();
   await expect(page).toHaveURL(/\/maximum-subarray$/);
+
+  // The solved problems of a profile
+  const pageOf = (url: string) => Number(new URL(url).searchParams.get("page"));
+  const pagination = (page: number) => ({ page, limit: 10, total: 12, totalPages: 2 });
+  const listOf = <Item>(page: number, item: (i: number) => Item) => Array.from({ length: page === 1 ? 10 : 2 }, (_, i) => item((page - 1) * 10 + i));
+
+  await page.route(/\/api\/v1\/activity\//, (route) => {
+    const current = pageOf(route.request().url());
+    const solved = listOf(current, (i) => ({ problemId: String(i).padStart(24, "0"), solvedAt: new Date().toISOString() }));
+    return route.fulfill({ json: { success: true, data: { days: [], solved }, pagination: pagination(current) } });
+  });
+  await page.goto(`/u/${username}`);
+  const solved = page.getByRole("link", { name: /^Problem .*just now/ });
+  await expect(solved).toHaveCount(10);
+  await page.getByRole("link", { name: "Next" }).click();
+  await expect(solved).toHaveCount(2);
+  await expect(page).toHaveURL(/\?page=2$/);
+
+  // The devices in the settings
+  await page.route(/\/api\/v1\/auth\/sessions\?/, (route) => {
+    const current = pageOf(route.request().url());
+    const date = new Date().toISOString();
+    const data = listOf(current, (i) => ({ id: String(i), userAgent: "Firefox", createdAt: date, lastUsedAt: date, current: i === 0 }));
+    return route.fulfill({ json: { success: true, data, pagination: pagination(current) } });
+  });
+  await page.goto("/settings");
+  const devices = page.getByRole("listitem").filter({ hasText: "Firefox" });
+  await expect(devices).toHaveCount(10);
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(devices).toHaveCount(2);
 });

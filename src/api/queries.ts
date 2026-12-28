@@ -16,6 +16,7 @@ import {
   type ProblemQuery,
   type SubmissionQuery,
 } from ".";
+import { fetchSessions } from "./auth";
 import { ApiError } from "./http";
 
 const MINUTE = 60 * 1000;
@@ -32,6 +33,12 @@ export const queryClient = new QueryClient({
 });
 
 export const forgetSubmissions = (client: QueryClient) => client.invalidateQueries({ queryKey: ["submissions"] });
+
+/** Keeps the last page while the next one loads, but never that of another user. Their id is third in the key. */
+const sameUser =
+  (userId: string | undefined) =>
+  <Data>(previous: Data | undefined, previousQuery?: { queryKey: readonly unknown[] }) =>
+    previousQuery?.queryKey[2] === userId ? previous : undefined;
 
 /** `userId` because the list shows the user's progress: null for guests, undefined to wait. */
 export const problemsQuery = (userId: string | null | undefined, query: ProblemQuery) =>
@@ -52,8 +59,7 @@ export const submissionsQuery = (userId: string | undefined, query: SubmissionQu
   queryOptions({
     queryKey: ["submissions", "list", userId, query],
     queryFn: () => fetchSubmissions(query),
-    // While the next page loads. Never the list of someone who was logged in before
-    placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[2] === userId ? previous : undefined),
+    placeholderData: sameUser(userId),
     enabled: userId !== undefined,
   });
 
@@ -67,6 +73,10 @@ export const submissionQuery = (userId: string | undefined, id: string) =>
   });
 
 export const userQuery = (username: string) => queryOptions({ queryKey: ["user", username.toLowerCase()], queryFn: () => fetchUser(username) });
-export const activityQuery = (userId: string) => queryOptions({ queryKey: ["submissions", "activity", userId], queryFn: () => fetchActivity(userId) });
+export const activityQuery = (userId: string, page: number) =>
+  queryOptions({ queryKey: ["submissions", "activity", userId, page], queryFn: () => fetchActivity(userId, page), placeholderData: sameUser(userId) });
+
+export const sessionsQuery = (userId: string | undefined, page: number) =>
+  queryOptions({ queryKey: ["sessions", "list", userId, page], queryFn: () => fetchSessions(page), placeholderData: sameUser(userId), enabled: userId !== undefined });
 export const solvedCountsQuery = (userId: string) =>
   queryOptions({ queryKey: ["submissions", "counts", userId], queryFn: () => fetchSolvedCounts(userId) });
