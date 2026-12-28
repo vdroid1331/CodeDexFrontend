@@ -135,3 +135,42 @@ test("pages fit on a phone", async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(375);
   }
 });
+
+test("submissions come in pages", async ({ page }) => {
+  await register(page);
+  // Judging this many for real would take minutes
+  await page.route(/\/api\/v1\/submissions\?/, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    const [current, limit, total] = [Number(query.get("page")), Number(query.get("limit")), query.has("status") ? 1 : 45];
+    const count = Math.max(0, Math.min(limit, total - (current - 1) * limit));
+    const data = Array.from({ length: count }, (_, i) => ({
+      submissionId: String((current - 1) * limit + i).padStart(24, "0"),
+      problemId: "0".repeat(24),
+      language: "CPP",
+      status: "WA",
+      createdAt: new Date().toISOString(),
+    }));
+    return route.fulfill({ json: { success: true, data, pagination: { page: current, limit, total, totalPages: Math.ceil(total / limit) } } });
+  });
+  const rows = page.getByRole("link", { name: /Wrong answer/ });
+
+  await page.getByRole("link", { name: "Submissions" }).click();
+  await expect(page.getByText("45 submissions")).toBeVisible();
+  await expect(rows).toHaveCount(20);
+  await page.getByRole("link", { name: "Last" }).click();
+  await expect(page).toHaveURL(/page=3$/);
+  await expect(rows).toHaveCount(5);
+  await page.goBack();
+  await expect(rows).toHaveCount(20);
+  await page.goForward();
+  await page.getByLabel("Verdict").selectOption("WA");
+  await expect(page).toHaveURL(/\?status=WA$/); // back on the first page
+  await expect(rows).toHaveCount(1);
+
+  // Next to the editor, where the address belongs to the problem
+  await page.goto("/problems/maximum-subarray");
+  await page.getByRole("tab", { name: "Submissions" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByText("Page 2 of 3")).toBeVisible();
+  await expect(page).toHaveURL(/\/maximum-subarray$/);
+});

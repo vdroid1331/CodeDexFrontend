@@ -1,10 +1,12 @@
 import { VERDICTS } from "codedex-shared/contracts";
+import { useEffect } from "react";
 import { useSearchParams } from "react-router";
 
 import SubmissionList from "../../components/SubmissionList";
 import Languages from "../../constants/Languages";
 import { VERDICT_NAMES } from "../../constants/Verdicts";
 import useTitle from "../../hooks/useTitle";
+import { readPage } from "../../utils/page";
 
 /** Everything the user has submitted. */
 function SubmissionsPage() {
@@ -13,10 +15,17 @@ function SubmissionsPage() {
   const status = VERDICTS.find((verdict) => verdict === searchParams.get("status"));
   const language = Languages.find(({ value }) => value === searchParams.get("language"))?.value;
 
+  // The page links are at the bottom
+  const page = readPage(searchParams);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [page]);
+
   const setFilter = (name: string, value: string) => {
     const next = new URLSearchParams(searchParams);
     if (value) next.set(name, value);
     else next.delete(name);
+    next.delete("page"); // other filters, other pages
     setSearchParams(next);
   };
 
@@ -41,7 +50,7 @@ function SubmissionsPage() {
           ))}
         </select>
       </div>
-      <SubmissionList status={status} language={language} />
+      <SubmissionList status={status} language={language} pages="address" />
     </main>
   );
 }

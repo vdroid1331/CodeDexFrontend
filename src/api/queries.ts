@@ -1,6 +1,6 @@
 // What the pages load, and under which name it is kept. Everything that changes with a
 // submission starts with "submissions", so that it can be loaded again.
-import { infiniteQueryOptions, keepPreviousData, QueryClient, queryOptions } from "@tanstack/react-query";
+import { keepPreviousData, QueryClient, queryOptions } from "@tanstack/react-query";
 import { isJudged } from "codedex-shared/contracts";
 
 import {
@@ -14,7 +14,7 @@ import {
   fetchTitles,
   fetchUser,
   type ProblemQuery,
-  type SubmissionFilter,
+  type SubmissionQuery,
 } from ".";
 import { ApiError } from "./http";
 
@@ -48,12 +48,12 @@ export const titlesQuery = (ids: string[]) => {
   return queryOptions({ queryKey: ["titles", sorted], queryFn: () => fetchTitles(sorted), staleTime: 10 * MINUTE });
 };
 
-export const submissionsQuery = (userId: string | undefined, filter: SubmissionFilter) =>
-  infiniteQueryOptions({
-    queryKey: ["submissions", "list", userId, filter],
-    queryFn: ({ pageParam }) => fetchSubmissions(filter, pageParam),
-    initialPageParam: null as string | null,
-    getNextPageParam: ({ next }) => next,
+export const submissionsQuery = (userId: string | undefined, query: SubmissionQuery) =>
+  queryOptions({
+    queryKey: ["submissions", "list", userId, query],
+    queryFn: () => fetchSubmissions(query),
+    // While the next page loads. Never the list of someone who was logged in before
+    placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[2] === userId ? previous : undefined),
     enabled: userId !== undefined,
   });
 

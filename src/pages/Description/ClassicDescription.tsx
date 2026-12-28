@@ -171,7 +171,7 @@ function ClassicDescription({
           className={`markdownViewer p-[20px] basis-1/2 ${whiteImages ? "[&_img]:bg-white" : ""}`}
         >
           {activeTab === "submissions" ? (
-            <SubmissionList problemId={problem._id} />
+            <SubmissionList problemId={problem._id} pages="here" />
           ) : (
             // Safe as it is: ReactMarkdown shows HTML as text and drops javascript: links
             <ReactMarkdown urlTransform={toImageUrl}>{markdown}</ReactMarkdown>
