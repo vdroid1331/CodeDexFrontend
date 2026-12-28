@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 
 import { fetchProblem, Problem } from "../../api";
+import { useUser } from "../../api/session";
 import Navbar from "../../components/Navbar";
 import SideBar from "../../components/SideBar";
 import useAttempts from "../../hooks/useAttempts";
@@ -11,6 +12,7 @@ import useSocket from "../../hooks/useSocket";
 import useSolution from "../../hooks/useSolution";
 import useSubmission from "../../hooks/useSubmission";
 import errorMessage from "../../utils/errorMessage";
+import { loginPath } from "../../utils/nextPath";
 
 // Each brings its own code editor, so only load the one in use
 const Workspace = lazy(() => import("./workspace/Workspace"));
@@ -18,11 +20,24 @@ const ClassicDescription = lazy(() => import("./ClassicDescription"));
 
 /** Switches between the two views. What the user wrote and what is being judged stay. */
 function Solve({ problem }: { problem: Problem }) {
+  const user = useUser();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const solution = useSolution(problem);
-  const socket = useSocket();
+  const socket = useSocket(user?.id);
   const submission = useSubmission(socket);
   const run = useRun(socket);
   const attempts = useAttempts(submission.state);
+
+  /** Sends guests to log in first. Their code is still there when they come back. */
+  const withLogin = <Request,>(start: (request: Request) => Promise<void>) => async (request: Request) => {
+    if (user === null) navigate(loginPath(pathname));
+    else await start(request);
+  };
+  const views = {
+    submission: { ...submission, start: withLogin(submission.start) },
+    run: { ...run, start: withLogin(run.start) },
+  };
   const [isClassic, setIsClassic] = useSavedToggle("codedex.classicView", false);
 
   return (
@@ -34,8 +49,7 @@ function Solve({ problem }: { problem: Problem }) {
           <ClassicDescription
             problem={problem}
             solution={solution}
-            submission={submission}
-            run={run}
+            {...views}
             onLeaveClassic={() => setIsClassic(false)}
           />
         </>
@@ -43,8 +57,7 @@ function Solve({ problem }: { problem: Problem }) {
         <Workspace
           problem={problem}
           solution={solution}
-          submission={submission}
-          run={run}
+          {...views}
           attempts={attempts}
           onUseClassic={() => setIsClassic(true)}
         />

@@ -1,0 +1,48 @@
+import { useState } from "react";
+import { Link, useLocation } from "react-router";
+
+import { logOut, useUser } from "../api/session";
+import errorMessage from "../utils/errorMessage";
+import { loginPath } from "../utils/nextPath";
+
+/** Who is logged in, or a link to log in. */
+function AccountMenu({ className = "btn btn-ghost btn-sm" }: { className?: string }) {
+  const user = useUser();
+  const { pathname, search } = useLocation();
+  const [error, setError] = useState("");
+
+  if (user === undefined) return null;
+  if (user === null) {
+    return (
+      <Link className={className} to={loginPath(pathname + search)}>
+        Log in
+      </Link>
+    );
+  }
+  return (
+    <div className="dropdown dropdown-end">
+      <button className={className} aria-haspopup="true" aria-label={`Account of ${user.username}`}>
+        <span className="max-md:hidden">{user.username}</span>
+        {/* Phones have no room for the whole name */}
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-primary uppercase text-primary-content md:hidden">
+          {user.username[0]}
+        </span>
+      </button>
+      <ul tabIndex={0} className="menu dropdown-content z-20 mt-2 w-48 rounded-box bg-base-200 p-2 text-base-content shadow">
+        <li>
+          <Link to="/settings">Settings</Link>
+        </li>
+        <li>
+          <button onClick={() => logOut().catch((error) => setError(errorMessage(error)))}>Log out</button>
+        </li>
+        {error && (
+          <li role="alert" className="p-2 text-sm text-error">
+            {error}
+          </li>
+        )}
+      </ul>
+    </div>
+  );
+}
+
+export default AccountMenu;

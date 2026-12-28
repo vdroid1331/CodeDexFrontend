@@ -12,7 +12,7 @@ You need Node.js 24, and the services running.
     cp .env.example .env
     npm run dev
 
-Then open http://localhost:5173. `.env` holds the addresses of the problem, submission and socket services.
+Then open http://localhost:5173. `.env` holds the addresses of the problem, submission, socket and auth services.
 
 | Command | What it does |
 |---|---|
@@ -26,6 +26,8 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 |---|---|
 | `/problems` | All problems, with search and filters |
 | `/problems/:slug` | One problem, with the editor |
+| `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` | Accounts |
+| `/settings` | Two-factor login, password and the devices you are logged in on |
 
 The problem page has two views, and remembers which one you use:
 
@@ -35,6 +37,12 @@ The problem page has two views, and remembers which one you use:
 Each view is loaded only when it is used, because the editors are large. Code is kept in the browser's local storage, per problem and language, and both views share it.
 
 **Run** tries the code on the sample tests, or on your own input if that is selected, and shows what it prints. **Submit** judges it on all tests. In the editor, the shortcuts are Cmd/Ctrl+' and Cmd/Ctrl+Enter.
+
+## Login
+
+`src/api/session.ts` knows who is logged in. The access token is only kept in memory. After a reload, the browser gets a new one with a cookie that scripts can't read. If a request is refused with a 401, it is tried once more with a new token.
+
+Guests can read problems and write code. **Run** and **Submit** ask them to log in, and their code is still there afterwards.
 
 ## Live results
 

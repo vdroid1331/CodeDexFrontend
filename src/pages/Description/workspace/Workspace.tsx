@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import { Problem } from "../../../api";
-import getGuestUserId from "../../../api/guestUser";
+import AccountMenu from "../../../components/AccountMenu";
 import type { Attempt } from "../../../hooks/useAttempts";
 import type { Run } from "../../../hooks/useRun";
 import type { Solution } from "../../../hooks/useSolution";
@@ -55,14 +55,14 @@ function Workspace(props: WorkspaceProps) {
   const onSubmit = () => {
     if (!canSubmit) return;
     showResult(false);
-    submit({ userId: getGuestUserId(), problemId: problem._id, language, code });
+    submit({ problemId: problem._id, language, code });
   };
 
   const onRun = () => {
     if (!canSubmit) return;
     showResult(true);
     const input = selectedCase === CUSTOM ? customInput : undefined;
-    startRun({ userId: getGuestUserId(), problemId: problem._id, language, code, input });
+    startRun({ problemId: problem._id, language, code, input });
   };
 
   const shown: SubmissionState = opened ? { phase: "done", result: opened } : state;
@@ -77,7 +77,7 @@ function Workspace(props: WorkspaceProps) {
           </Link>
           <Link to="/problems" className="ws-link">
             <Icon name="back" />
-            Problems
+            <span className="max-md:sr-only">Problems</span>
           </Link>
         </nav>
         <div className="flex gap-1">
@@ -90,9 +90,12 @@ function Workspace(props: WorkspaceProps) {
             {state.phase === "judging" ? "Judging…" : "Submit"}
           </button>
         </div>
-        <button className="ws-link justify-self-end" onClick={onUseClassic}>
-          Classic view
-        </button>
+        <div className="flex items-center gap-1 justify-self-end">
+          <button className="ws-link" onClick={onUseClassic}>
+            Classic view
+          </button>
+          <AccountMenu className="ws-link" />
+        </div>
       </header>
 
       <main className="ws-main">

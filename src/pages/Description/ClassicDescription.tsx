@@ -21,7 +21,6 @@ import "ace-builds/src-noconflict/theme-solarized_light";
 import "ace-builds/src-noconflict/theme-terminal";
 
 import { Problem } from "../../api";
-import getGuestUserId from "../../api/guestUser";
 import RunText from "../../components/RunText";
 import SubmissionStatus from "../../components/SubmissionStatus";
 import Themes from "../../constants/Themes";
@@ -74,14 +73,14 @@ function ClassicDescription({
   const canSubmit = language !== undefined && code.trim() !== "" && !isBusy;
 
   const onSubmit = () => {
-    if (canSubmit) submit({ userId: getGuestUserId(), problemId: problem._id, language, code });
+    if (canSubmit) submit({ problemId: problem._id, language, code });
   };
 
   const onRun = () => {
     if (!canSubmit) return;
     setIsConsoleOpen(true);
     setTestCaseTab("output");
-    startRun({ userId: getGuestUserId(), problemId: problem._id, language, code, input: input || undefined });
+    startRun({ problemId: problem._id, language, code, input: input || undefined });
   };
 
   const startDragging = (e: DragEvent<HTMLDivElement>) => {
