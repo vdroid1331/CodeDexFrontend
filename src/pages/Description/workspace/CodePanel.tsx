@@ -15,19 +15,20 @@ type CodePanelProps = {
   isExpanded: boolean;
   onToggleExpanded: () => void;
   onSubmit: () => void;
+  onRun: () => void;
 };
 
-const SUBMIT_KEYS = /Mac/.test(navigator.userAgent) ? "⌘ Enter" : "Ctrl Enter";
+const COMMAND_KEY = /Mac/.test(navigator.userAgent) ? "⌘" : "Ctrl";
 
 function CodePanel(props: CodePanelProps) {
-  const { problemId, solution, settings, onChangeSettings, isExpanded, onToggleExpanded, onSubmit } = props;
+  const { problemId, solution, settings, onChangeSettings, isExpanded, onToggleExpanded, onSubmit, onRun } = props;
   const [position, setPosition] = useState({ line: 1, column: 1 });
   const [isReady, setIsReady] = useState(false);
 
-  // The editor keeps the first function it gets, which would submit old code
-  const latestSubmit = useRef(onSubmit);
+  // The editor keeps the first functions it gets, which would send old code
+  const latest = useRef({ onSubmit, onRun });
   useEffect(() => {
-    latestSubmit.current = onSubmit;
+    latest.current = { onSubmit, onRun };
   });
 
   const onMount: OnMount = (editor, monaco) => {
@@ -35,7 +36,13 @@ function CodePanel(props: CodePanelProps) {
       id: "codedex.submit",
       label: "Submit",
       keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter],
-      run: () => latestSubmit.current(),
+      run: () => latest.current.onSubmit(),
+    });
+    editor.addAction({
+      id: "codedex.run",
+      label: "Run",
+      keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Quote],
+      run: () => latest.current.onRun(),
     });
     editor.onDidChangeCursorPosition(({ position }) =>
       setPosition({ line: position.lineNumber, column: position.column })
@@ -122,7 +129,7 @@ function CodePanel(props: CodePanelProps) {
 
       <div className="ws-footer">
         <span>{solution.isChanged ? "Saved in this browser" : "Starter code"}</span>
-        <span className="ml-auto">{SUBMIT_KEYS} to submit</span>
+        <span className="ml-auto">{COMMAND_KEY} ' to run · {COMMAND_KEY} Enter to submit</span>
         {isReady && (
           <span className="tabular-nums">
             Ln {position.line}, Col {position.column}

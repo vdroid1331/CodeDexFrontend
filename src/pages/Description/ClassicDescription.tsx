@@ -1,3 +1,4 @@
+import { MAX_INPUT_LENGTH } from "codedex-shared/contracts";
 import { useState, DragEvent } from "react";
 import AceEditor from "react-ace";
 import ReactMarkdown from "react-markdown";
@@ -20,9 +21,12 @@ import "ace-builds/src-noconflict/theme-solarized_light";
 import "ace-builds/src-noconflict/theme-terminal";
 
 import { Problem } from "../../api";
+import getGuestUserId from "../../api/guestUser";
+import RunText from "../../components/RunText";
 import SubmissionStatus from "../../components/SubmissionStatus";
 import Themes from "../../constants/Themes";
 import useSavedToggle from "../../hooks/useSavedToggle";
+import type { Run } from "../../hooks/useRun";
 import type { Solution } from "../../hooks/useSolution";
 import type { Submission } from "../../hooks/useSubmission";
 import toImageUrl from "../../utils/imageUrl";
@@ -36,13 +40,15 @@ type ClassicDescriptionProps = {
   problem: Problem;
   solution: Solution;
   submission: Submission;
+  run: Run;
   onLeaveClassic: () => void;
 };
 
 function ClassicDescription({
   problem,
   solution,
-  submission: { state: submission, submit },
+  submission: { state: submission, start: submit },
+  run: { state: runState, start: startRun },
   onLeaveClassic,
 }: ClassicDescriptionProps) {
   const { languages, language, editorMode, code, setLanguage, setCode } = solution;
@@ -52,6 +58,8 @@ function ClassicDescription({
   const [isDragging, setIsDragging] = useState(false);
   const [theme, setTheme] = useState("monokai");
   const [testCaseTab, setTestCaseTab] = useState("input");
+  const [isConsoleOpen, setIsConsoleOpen] = useState(false);
+  const [input, setInput] = useState("");
   // Some drawings are black on transparent, which is hard to see on our dark background
   const [whiteImages, setWhiteImages] = useSavedToggle("codedex.whiteImageBackground", true);
 
@@ -61,6 +69,20 @@ function ClassicDescription({
       : `# ${problem.title}\n\n${problem.description}`;
 
   const hasImages = activeTab !== "submissions" && /!\[[^\]]*\]\(/.test(markdown);
+
+  const isBusy = submission.phase === "judging" || runState.phase === "judging";
+  const canSubmit = language !== undefined && code.trim() !== "" && !isBusy;
+
+  const onSubmit = () => {
+    if (canSubmit) submit({ userId: getGuestUserId(), problemId: problem._id, language, code });
+  };
+
+  const onRun = () => {
+    if (!canSubmit) return;
+    setIsConsoleOpen(true);
+    setTestCaseTab("output");
+    startRun({ userId: getGuestUserId(), problemId: problem._id, language, code, input: input || undefined });
+  };
 
   const startDragging = (e: DragEvent<HTMLDivElement>) => {
     setIsDragging(true);
@@ -169,14 +191,14 @@ function ClassicDescription({
           <div>
             <button
               className="btn btn-success btn-sm"
-              disabled={submission.phase === "judging" || !code.trim()}
-              onClick={() => language && submit(problem._id, language, code)}
+              disabled={!canSubmit}
+              onClick={onSubmit}
             >
               Submit
             </button>
           </div>
           <div>
-            <button className="btn btn-warning btn-sm" disabled title="Coming soon">
+            <button className="btn btn-warning btn-sm" disabled={!canSubmit} onClick={onRun}>
               Run Code
             </button>
           </div>
@@ -233,7 +255,13 @@ function ClassicDescription({
         <SubmissionStatus state={submission} />
         {/* Collapsable test case part */}
         <div className="collapse bg-base-200 rounded-none">
-          <input type="checkbox" className="peer" />
+          <input
+            type="checkbox"
+            className="peer"
+            aria-label="Console"
+            checked={isConsoleOpen}
+            onChange={(e) => setIsConsoleOpen(e.target.checked)}
+          />
           <div className="collapse-title bg-primary text-primary-content peer-checked:bg-secondary peer-checked:text-secondary-content">
             Console
           </div>
@@ -258,11 +286,15 @@ function ClassicDescription({
             {testCaseTab === "input" ? (
               <textarea
                 rows={4}
-                cols={70}
-                className="bg-neutral text-white rounded-md resize-none"
+                aria-label="Input"
+                placeholder="Leave this empty to run the sample tests"
+                maxLength={MAX_INPUT_LENGTH}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                className="w-full bg-neutral text-white rounded-md resize-none p-2 font-mono"
               />
             ) : (
-              <div className="w-12 h-8"></div>
+              <RunText state={runState} />
             )}
           </div>
         </div>

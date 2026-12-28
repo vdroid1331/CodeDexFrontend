@@ -1,21 +1,34 @@
-import type { SubmissionResult } from "codedex-shared/contracts";
-import { useState } from "react";
+import { MAX_INPUT_LENGTH, type RunCase, type RunResult, type SubmissionResult } from "codedex-shared/contracts";
+import { ReactNode, useState } from "react";
 
-import { Problem } from "../../../api";
 import { VERDICT_NAMES } from "../../../constants/Verdicts";
+import type { LiveState } from "../../../hooks/useLiveResult";
+import type { RunState } from "../../../hooks/useRun";
 import type { SubmissionState } from "../../../hooks/useSubmission";
 import Tabs from "./Tabs";
 
 export type ResultTab = "testcase" | "result";
 
-type ResultPanelProps = {
-  problem: Problem;
-  state: SubmissionState;
+/** Selects the user's own input instead of a sample test. */
+export const CUSTOM = "custom";
+
+type CasesProps = {
+  samples: { input: string; output: string }[];
+  selectedCase: number | typeof CUSTOM;
+  onSelectCase: (selected: number | typeof CUSTOM) => void;
+  customInput: string;
+  onChangeCustomInput: (input: string) => void;
+};
+
+type ResultPanelProps = CasesProps & {
+  submission: SubmissionState;
+  /** Shown instead of the submission, if there is one */
+  run: RunState | null;
   tab: ResultTab;
   onChangeTab: (tab: ResultTab) => void;
 };
 
-function ResultPanel({ problem, state, tab, onChangeTab }: ResultPanelProps) {
+function ResultPanel({ submission, run, tab, onChangeTab, ...cases }: ResultPanelProps) {
   return (
     <section className="ws-panel" aria-label="Tests">
       <div className="ws-panel-header">
@@ -30,33 +43,55 @@ function ResultPanel({ problem, state, tab, onChangeTab }: ResultPanelProps) {
         />
       </div>
       <div className="ws-scroll p-4" role="tabpanel">
-        {tab === "testcase" ? <Samples samples={problem.testCases ?? []} /> : <Result state={state} />}
+        {tab === "testcase" ? (
+          <Cases {...cases} />
+        ) : run ? (
+          <Result state={run} render={(result) => <RunOutput key={result.runId} result={result} />} />
+        ) : (
+          <Result state={submission} render={(result) => <Verdict result={result} />} />
+        )}
       </div>
     </section>
   );
 }
 
-function Samples({ samples }: { samples: { input: string; output: string }[] }) {
-  const [index, setIndex] = useState(0);
-  const sample = samples[index];
-  if (!sample) return <p className="ws-muted">This problem has no sample tests.</p>;
+function Cases({ samples, selectedCase, onSelectCase, customInput, onChangeCustomInput }: CasesProps) {
   return (
     <>
       <div className="mb-3 flex flex-wrap gap-2">
         {samples.map((_, i) => (
-          <button key={i} className="ws-case" aria-pressed={i === index} onClick={() => setIndex(i)}>
+          <button key={i} className="ws-case" aria-pressed={i === selectedCase} onClick={() => onSelectCase(i)}>
             Case {i + 1}
           </button>
         ))}
+        <button className="ws-case" aria-pressed={selectedCase === CUSTOM} onClick={() => onSelectCase(CUSTOM)}>
+          Your own
+        </button>
       </div>
-      <Block name="Input" text={sample.input} />
-      <Block name="Expected output" text={sample.output} />
+      {selectedCase === CUSTOM ? (
+        <label>
+          <span className="ws-label block">Input, written like in the samples</span>
+          <textarea
+            className="ws-block ws-input"
+            spellCheck={false}
+            maxLength={MAX_INPUT_LENGTH}
+            value={customInput}
+            onChange={(e) => onChangeCustomInput(e.target.value)}
+          />
+          <span className="ws-muted mt-2 block text-sm">Run uses this input while it is selected here.</span>
+        </label>
+      ) : (
+        <>
+          <Block name="Input" text={samples[selectedCase].input} />
+          <Block name="Expected output" text={samples[selectedCase].output} />
+        </>
+      )}
     </>
   );
 }
 
-function Result({ state }: { state: SubmissionState }) {
-  if (state.phase === "idle") return <p className="ws-muted">Submit your code to see the result here.</p>;
+function Result<T>({ state, render }: { state: LiveState<T>; render: (result: T) => ReactNode }) {
+  if (state.phase === "idle") return <p className="ws-muted">Run or submit your code to see the result here.</p>;
   if (state.phase === "error") {
     return (
       <p role="alert" className="ws-bad">
@@ -72,7 +107,47 @@ function Result({ state }: { state: SubmissionState }) {
       </p>
     );
   }
-  return <Verdict result={state.result} />;
+  return render(state.result);
+}
+
+function RunOutput({ result: { status, message, cases } }: { result: RunResult }) {
+  const failed = cases.findIndex(({ verdict }) => verdict && verdict !== "AC");
+  const [index, setIndex] = useState(Math.max(failed, 0));
+
+  if (status !== "DONE") {
+    return (
+      <div role="status">
+        <h2 className="ws-verdict ws-bad">{VERDICT_NAMES[status]}</h2>
+        {message && <pre className="ws-block ws-bad mt-3">{message}</pre>}
+      </div>
+    );
+  }
+
+  const { input, output, expected, error, verdict, timeMs } = cases[index];
+  return (
+    <div role="status">
+      <h2 className={`ws-verdict ${failed === -1 ? "ws-good" : "ws-bad"}`}>{describeRun(cases, failed)}</h2>
+      <div className="my-3 flex flex-wrap items-center gap-2">
+        {cases.map(({ verdict }, i) => (
+          <button key={i} className="ws-case" aria-pressed={i === index} onClick={() => setIndex(i)}>
+            {verdict && <span className={`ws-dot ${verdict === "AC" ? "ws-good" : "ws-bad"}`} title={VERDICT_NAMES[verdict]} />}
+            {cases.length === 1 && expected === undefined ? "Your own" : `Case ${i + 1}`}
+          </button>
+        ))}
+        <span className="ws-muted text-sm">{timeMs} ms</span>
+      </div>
+      <Block name="Input" text={input} />
+      <Block name="Your output" text={output} tone={verdict === "WA" ? "bad" : undefined} />
+      {expected !== undefined && <Block name="Expected output" text={expected} tone={verdict === "WA" ? "good" : undefined} />}
+      {error && <Block name={verdict === "RE" || verdict === "MLE" ? "Error" : "Debug output (stderr)"} text={error} tone={verdict === "RE" ? "bad" : undefined} />}
+    </div>
+  );
+}
+
+function describeRun(cases: RunCase[], failed: number) {
+  const verdict = cases[failed]?.verdict;
+  if (verdict) return VERDICT_NAMES[verdict];
+  return cases[0].expected === undefined ? "Finished" : "All samples passed";
 }
 
 function Verdict({ result: { status, passed = 0, total = 0, timeMs, message } }: { result: SubmissionResult }) {

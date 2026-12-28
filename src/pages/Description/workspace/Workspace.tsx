@@ -5,12 +5,14 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import { Problem } from "../../../api";
+import getGuestUserId from "../../../api/guestUser";
 import type { Attempt } from "../../../hooks/useAttempts";
+import type { Run } from "../../../hooks/useRun";
 import type { Solution } from "../../../hooks/useSolution";
 import type { Submission, SubmissionState } from "../../../hooks/useSubmission";
 import CodePanel from "./CodePanel";
 import Icon from "./Icon";
-import ResultPanel, { ResultTab } from "./ResultPanel";
+import ResultPanel, { CUSTOM, ResultTab } from "./ResultPanel";
 import useEditorSettings, { THEMES } from "./settings";
 import SplitPane from "./SplitPane";
 import StatementPanel from "./StatementPanel";
@@ -19,6 +21,7 @@ type WorkspaceProps = {
   problem: Problem;
   solution: Solution;
   submission: Submission;
+  run: Run;
   attempts: Attempt[];
   onUseClassic: () => void;
 };
@@ -26,22 +29,40 @@ type WorkspaceProps = {
 /** The problem page: statement on the left, editor and results on the right. */
 function Workspace(props: WorkspaceProps) {
   const { problem, solution, attempts, onUseClassic } = props;
-  const { state, submit } = props.submission;
+  const { state, start: submit } = props.submission;
+  const { state: runState, start: startRun } = props.run;
   const [settings, changeSettings] = useEditorSettings();
-  const [resultTab, setResultTab] = useState<ResultTab>(state.phase === "idle" ? "testcase" : "result");
+  const [resultTab, setResultTab] = useState<ResultTab>(state.phase === "idle" && runState.phase === "idle" ? "testcase" : "result");
+  // Whether the result is that of a run or of a submission: the one that was started last
+  const [isRun, setIsRun] = useState(state.phase === "idle");
+  const [selectedCase, setSelectedCase] = useState<number | typeof CUSTOM>(problem.testCases?.length ? 0 : CUSTOM);
+  const [customInput, setCustomInput] = useState(problem.testCases?.[0]?.input ?? "");
   const [isExpanded, setIsExpanded] = useState(false);
   // An earlier attempt the user opened, until the next submission
   const [opened, setOpened] = useState<SubmissionResult | null>(null);
 
   const { language, code } = solution;
-  const canSubmit = language !== undefined && code.trim() !== "" && state.phase !== "judging";
+  const isBusy = state.phase === "judging" || runState.phase === "judging";
+  const canSubmit = language !== undefined && code.trim() !== "" && !isBusy;
+
+  const showResult = (isRun: boolean) => {
+    setOpened(null);
+    setIsRun(isRun);
+    setResultTab("result");
+    setIsExpanded(false); // or the result would be hidden
+  };
 
   const onSubmit = () => {
     if (!canSubmit) return;
-    setOpened(null);
-    setResultTab("result");
-    setIsExpanded(false); // or the result would be hidden
-    submit(problem._id, language, code);
+    showResult(false);
+    submit({ userId: getGuestUserId(), problemId: problem._id, language, code });
+  };
+
+  const onRun = () => {
+    if (!canSubmit) return;
+    showResult(true);
+    const input = selectedCase === CUSTOM ? customInput : undefined;
+    startRun({ userId: getGuestUserId(), problemId: problem._id, language, code, input });
   };
 
   const shown: SubmissionState = opened ? { phase: "done", result: opened } : state;
@@ -59,10 +80,16 @@ function Workspace(props: WorkspaceProps) {
             Problems
           </Link>
         </nav>
-        <button className="ws-submit" disabled={!canSubmit} onClick={onSubmit}>
-          {state.phase === "judging" ? <span className="ws-spinner" /> : <Icon name="submit" />}
-          {state.phase === "judging" ? "Judging…" : "Submit"}
-        </button>
+        <div className="flex gap-1">
+          <button className="ws-submit ws-run" disabled={!canSubmit} onClick={onRun}>
+            {runState.phase === "judging" ? <span className="ws-spinner" /> : <Icon name="run" />}
+            {runState.phase === "judging" ? "Running…" : "Run"}
+          </button>
+          <button className="ws-submit" disabled={!canSubmit} onClick={onSubmit}>
+            {state.phase === "judging" ? <span className="ws-spinner" /> : <Icon name="submit" />}
+            {state.phase === "judging" ? "Judging…" : "Submit"}
+          </button>
+        </div>
         <button className="ws-link justify-self-end" onClick={onUseClassic}>
           Classic view
         </button>
@@ -99,8 +126,19 @@ function Workspace(props: WorkspaceProps) {
               isExpanded={isExpanded}
               onToggleExpanded={() => setIsExpanded(!isExpanded)}
               onSubmit={onSubmit}
+              onRun={onRun}
             />
-            <ResultPanel problem={problem} state={shown} tab={resultTab} onChangeTab={setResultTab} />
+            <ResultPanel
+              samples={problem.testCases ?? []}
+              selectedCase={selectedCase}
+              onSelectCase={setSelectedCase}
+              customInput={customInput}
+              onChangeCustomInput={setCustomInput}
+              submission={shown}
+              run={isRun && !opened ? runState : null}
+              tab={resultTab}
+              onChangeTab={setResultTab}
+            />
           </SplitPane>
         </SplitPane>
       </main>

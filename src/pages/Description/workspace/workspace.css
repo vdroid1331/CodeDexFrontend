@@ -116,8 +116,18 @@
   transition: background 0.15s;
 }
 
+.ws-run {
+  min-width: 100px;
+  background: var(--raised);
+  color: var(--text);
+}
+
 .ws-submit:hover:not(:disabled) {
   background: color-mix(in srgb, var(--good) 24%, transparent);
+}
+
+.ws-run:hover:not(:disabled) {
+  background: var(--hover);
 }
 
 .ws-submit:disabled {
@@ -469,6 +479,25 @@ a.ws-chip:hover {
   background: var(--good-soft);
 }
 
+.ws-input {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.ws-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: currentcolor;
+  vertical-align: 1px;
+}
+
 .ws-case {
   padding: 5px 14px;
   border-radius: 8px;
@@ -577,6 +606,16 @@ a.ws-chip:hover {
 
   .ws-submit {
     min-width: 0;
+    padding: 7px 12px;
+  }
+
+  .ws-submit .ws-icon {
+    display: none;
+  }
+
+  .ws-top .ws-link {
+    padding: 6px;
+    white-space: nowrap;
   }
 
   .ws-split,

@@ -5,7 +5,9 @@ import { fetchProblem, Problem } from "../../api";
 import Navbar from "../../components/Navbar";
 import SideBar from "../../components/SideBar";
 import useAttempts from "../../hooks/useAttempts";
+import useRun from "../../hooks/useRun";
 import useSavedToggle from "../../hooks/useSavedToggle";
+import useSocket from "../../hooks/useSocket";
 import useSolution from "../../hooks/useSolution";
 import useSubmission from "../../hooks/useSubmission";
 import errorMessage from "../../utils/errorMessage";
@@ -14,10 +16,12 @@ import errorMessage from "../../utils/errorMessage";
 const Workspace = lazy(() => import("./workspace/Workspace"));
 const ClassicDescription = lazy(() => import("./ClassicDescription"));
 
-/** Switches between the two views. What the user wrote and the running submission stay. */
+/** Switches between the two views. What the user wrote and what is being judged stay. */
 function Solve({ problem }: { problem: Problem }) {
   const solution = useSolution(problem);
-  const submission = useSubmission();
+  const socket = useSocket();
+  const submission = useSubmission(socket);
+  const run = useRun(socket);
   const attempts = useAttempts(submission.state);
   const [isClassic, setIsClassic] = useSavedToggle("codedex.classicView", false);
 
@@ -31,6 +35,7 @@ function Solve({ problem }: { problem: Problem }) {
             problem={problem}
             solution={solution}
             submission={submission}
+            run={run}
             onLeaveClassic={() => setIsClassic(false)}
           />
         </>
@@ -39,6 +44,7 @@ function Solve({ problem }: { problem: Problem }) {
           problem={problem}
           solution={solution}
           submission={submission}
+          run={run}
           attempts={attempts}
           onUseClassic={() => setIsClassic(true)}
         />

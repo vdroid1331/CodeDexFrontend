@@ -1,4 +1,4 @@
-import type { CreateSubmission, Difficulty, Language, SubmissionResult } from "codedex-shared/contracts";
+import type { CreateRun, CreateSubmission, Difficulty, Language, RunResult, SubmissionResult } from "codedex-shared/contracts";
 
 import { PROBLEM_SERVICE_URL, SUBMISSION_SERVICE_URL } from "./config";
 
@@ -59,12 +59,24 @@ export function fetchProblem(idOrSlug: string) {
   );
 }
 
-export function createSubmission(submission: CreateSubmission) {
-  return request<SubmissionResult>(`${SUBMISSION_SERVICE_URL}/api/v1/submissions`, {
+function post<T>(url: string, body: unknown) {
+  return request<T>(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(submission),
+    body: JSON.stringify(body),
   });
+}
+
+export function createSubmission(submission: CreateSubmission) {
+  return post<SubmissionResult>(`${SUBMISSION_SERVICE_URL}/api/v1/submissions`, submission);
+}
+
+export function createRun(run: CreateRun) {
+  return post<RunResult>(`${SUBMISSION_SERVICE_URL}/api/v1/runs`, run);
+}
+
+export function fetchRun(runId: string) {
+  return request<RunResult>(`${SUBMISSION_SERVICE_URL}/api/v1/runs/${runId}`);
 }
 
 export function fetchSubmission(submissionId: string) {

@@ -9,6 +9,7 @@ const PATHS = {
   settings: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",
   expand: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
   collapse: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
+  run: "M7 4.5v15l12-7.5z",
   submit: "M12 16V5M7 9.5L12 4.5l5 5M5 19.5h14",
   back: "M14 6l-6 6 6 6",
 };

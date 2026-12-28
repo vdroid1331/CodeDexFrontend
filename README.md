@@ -34,6 +34,8 @@ The problem page has two views, and remembers which one you use:
 
 Each view is loaded only when it is used, because the editors are large. Code is kept in the browser's local storage, per problem and language, and both views share it.
 
+**Run** tries the code on the sample tests, or on your own input if that is selected, and shows what it prints. **Submit** judges it on all tests. In the editor, the shortcuts are Cmd/Ctrl+' and Cmd/Ctrl+Enter.
+
 ## Live results
 
-`useSubmission` sends the code to the submission service, then listens for progress and the verdict over Socket.io. In case the socket drops, it also asks the submission service every 3 seconds. The event names and message formats come from [codedex-shared](https://github.com/vdroid1331/codedex-shared).
+`useSubmission` and `useRun` send the code to the submission service, then listen for progress and the result over Socket.io. What they share is in `useLiveResult`. In case the socket drops, they also ask the submission service every 3 seconds. The event names and message formats come from [codedex-shared](https://github.com/vdroid1331/codedex-shared).
