@@ -1,6 +1,6 @@
 import { useState, DragEvent } from "react";
 import AceEditor from "react-ace";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 
 import "ace-builds/src-noconflict/theme-monokai";
 import "ace-builds/src-noconflict/ace";
@@ -20,15 +20,22 @@ import "ace-builds/src-noconflict/theme-solarized_light";
 import "ace-builds/src-noconflict/theme-terminal";
 
 import { Problem } from "../../api";
+import { PROBLEM_SERVICE_URL } from "../../api/config";
 import SubmissionStatus from "../../components/SubmissionStatus";
 import Languages from "../../constants/Languages";
 import Themes from "../../constants/Themes";
+import useSavedToggle from "../../hooks/useSavedToggle";
 import useSubmission from "../../hooks/useSubmission";
 
 type themeStyle = {
   themeName: string;
   value: string;
 };
+
+/** Saved images are on the problem service, with addresses like /images/two-sum-1.png */
+function toImageUrl(url: string) {
+  return url.startsWith("/images/") ? PROBLEM_SERVICE_URL + url : defaultUrlTransform(url);
+}
 
 function Description({ problem }: { problem: Problem }) {
   // Only languages this problem has driver code for can be judged
@@ -45,6 +52,8 @@ function Description({ problem }: { problem: Problem }) {
   // Kept per language, so that switching back and forth doesn't lose anything
   const [codeByLanguage, setCodeByLanguage] = useState<Record<string, string>>({});
   const { state: submission, submit } = useSubmission();
+  // Some drawings are black on transparent, which is hard to see on our dark background
+  const [whiteImages, setWhiteImages] = useSavedToggle("codedex.whiteImageBackground", true);
 
   const code =
     codeByLanguage[language] ??
@@ -55,6 +64,8 @@ function Description({ problem }: { problem: Problem }) {
     activeTab === "editorial"
       ? problem.editorial || "There is no editorial yet."
       : `# ${problem.title}\n\n${problem.description}`;
+
+  const hasImages = activeTab !== "submissions" && /!\[[^\]]*\]\(/.test(markdown);
 
   const startDragging = (e: DragEvent<HTMLDivElement>) => {
     setIsDragging(true);
@@ -126,12 +137,26 @@ function Description({ problem }: { problem: Problem }) {
           </a>
         </div>
 
-        <div className="markdownViewer p-[20px] basis-1/2">
+        {hasImages && (
+          <label className="flex w-fit items-center gap-2 px-[20px] pt-3 text-sm cursor-pointer">
+            <input
+              type="checkbox"
+              className="toggle toggle-success toggle-sm"
+              checked={whiteImages}
+              onChange={(e) => setWhiteImages(e.target.checked)}
+            />
+            White background behind images
+          </label>
+        )}
+
+        <div
+          className={`markdownViewer p-[20px] basis-1/2 ${whiteImages ? "[&_img]:bg-white" : ""}`}
+        >
           {activeTab === "submissions" ? (
             <p>Your past submissions will appear here.</p>
           ) : (
             // Safe as it is: ReactMarkdown shows HTML as text and drops javascript: links
-            <ReactMarkdown>{markdown}</ReactMarkdown>
+            <ReactMarkdown urlTransform={toImageUrl}>{markdown}</ReactMarkdown>
           )}
         </div>
       </div>
