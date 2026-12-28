@@ -1,12 +1,9 @@
 import { useState, DragEvent } from "react";
 import AceEditor from "react-ace";
 import ReactMarkdown from "react-markdown";
-import rehypeRaw from "rehype-raw";
-import DOMPurify from "dompurify";
 
 import "ace-builds/src-noconflict/theme-monokai";
 import "ace-builds/src-noconflict/ace";
-import "ace-builds/src-noconflict/mode-javascript";
 import "ace-builds/src-noconflict/mode-c_cpp";
 import "ace-builds/src-noconflict/mode-java";
 import "ace-builds/src-noconflict/mode-python";
@@ -22,28 +19,42 @@ import "ace-builds/src-noconflict/theme-solarized_dark";
 import "ace-builds/src-noconflict/theme-solarized_light";
 import "ace-builds/src-noconflict/theme-terminal";
 
+import { Problem } from "../../api";
+import SubmissionStatus from "../../components/SubmissionStatus";
 import Languages from "../../constants/Languages";
 import Themes from "../../constants/Themes";
-
-type languageSupport = {
-  languageName: string;
-  value: string;
-};
+import useSubmission from "../../hooks/useSubmission";
 
 type themeStyle = {
   themeName: string;
   value: string;
 };
 
-function Description({ descriptionText }: { descriptionText: string }) {
-  const sanitizedMarkdown = DOMPurify.sanitize(descriptionText);
+function Description({ problem }: { problem: Problem }) {
+  // Only languages this problem has driver code for can be judged
+  const languages = Languages.filter(({ value }) =>
+    problem.codeStubs.some((stub) => stub.language === value)
+  );
 
   const [activeTab, setActiveTab] = useState("statement");
   const [leftWidth, setLeftWidth] = useState(50);
   const [isDragging, setIsDragging] = useState(false);
-  const [language, setLanguage] = useState("javascript");
+  const [language, setLanguage] = useState(languages[0]?.value ?? "");
   const [theme, setTheme] = useState("monokai");
   const [testCaseTab, setTestCaseTab] = useState("input");
+  // Kept per language, so that switching back and forth doesn't lose anything
+  const [codeByLanguage, setCodeByLanguage] = useState<Record<string, string>>({});
+  const { state: submission, submit } = useSubmission();
+
+  const code =
+    codeByLanguage[language] ??
+    problem.codeStubs.find((stub) => stub.language === language)?.userSnippet ??
+    "";
+
+  const markdown =
+    activeTab === "editorial"
+      ? problem.editorial || "There is no editorial yet."
+      : `# ${problem.title}\n\n${problem.description}`;
 
   const startDragging = (e: DragEvent<HTMLDivElement>) => {
     setIsDragging(true);
@@ -116,9 +127,12 @@ function Description({ descriptionText }: { descriptionText: string }) {
         </div>
 
         <div className="markdownViewer p-[20px] basis-1/2">
-          <ReactMarkdown rehypePlugins={[rehypeRaw]}>
-            {sanitizedMarkdown}
-          </ReactMarkdown>
+          {activeTab === "submissions" ? (
+            <p>Your past submissions will appear here.</p>
+          ) : (
+            // Safe as it is: ReactMarkdown shows HTML as text and drops javascript: links
+            <ReactMarkdown>{markdown}</ReactMarkdown>
+          )}
         </div>
       </div>
 
@@ -133,10 +147,18 @@ function Description({ descriptionText }: { descriptionText: string }) {
       >
         <div className="flex gap-x-1.5 justify-start items-center px-4 py-2">
           <div>
-            <button className="btn btn-success btn-sm">Submit</button>
+            <button
+              className="btn btn-success btn-sm"
+              disabled={submission.phase === "judging" || !code.trim()}
+              onClick={() => submit(problem._id, language, code)}
+            >
+              Submit
+            </button>
           </div>
           <div>
-            <button className="btn btn-warning btn-sm">Run Code</button>
+            <button className="btn btn-warning btn-sm" disabled title="Coming soon">
+              Run Code
+            </button>
           </div>
           <div>
             <select
@@ -144,7 +166,7 @@ function Description({ descriptionText }: { descriptionText: string }) {
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
             >
-              {Languages.map((language: languageSupport) => (
+              {languages.map((language) => (
                 <option key={language.value} value={language.value}>
                   {" "}
                   {language.languageName}{" "}
@@ -170,7 +192,11 @@ function Description({ descriptionText }: { descriptionText: string }) {
 
         <div className="editorContainer">
           <AceEditor
-            mode={language}
+            mode={Languages.find(({ value }) => value === language)?.editorMode ?? "text"}
+            value={code}
+            onChange={(value) =>
+              setCodeByLanguage((current) => ({ ...current, [language]: value }))
+            }
             theme={theme}
             name="codeEditor"
             className="editor"
@@ -183,6 +209,7 @@ function Description({ descriptionText }: { descriptionText: string }) {
             }}
           />
         </div>
+        <SubmissionStatus state={submission} />
         {/* Collapsable test case part */}
         <div className="collapse bg-base-200 rounded-none">
           <input type="checkbox" className="peer" />

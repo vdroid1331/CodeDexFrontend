@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+
 function Navbar() {
   return (
     <div className="navbar bg-base-100 border-b-2">
@@ -22,9 +24,14 @@ function Navbar() {
             </div>
           </label>
         </div>
+        <Link className="btn btn-ghost btn-sm" to="/problems">
+          Problems
+        </Link>
       </div>
       <div className="navbar-center">
-        <a className="btn btn-ghost text-xl">AlgoCode</a>
+        <Link className="btn btn-ghost text-xl" to="/">
+          CodeDex
+        </Link>
       </div>
       <div className="navbar-end">
         <div className="dropdown dropdown-end">

@@ -1,18 +1,6 @@
+// `value` is what the judge calls the language, `editorMode` is what the Ace editor calls it
 export default [
-  {
-    languageName: "CPP",
-    value: "c_cpp",
-  },
-  {
-    languageName: "Java",
-    value: "java",
-  },
-  {
-    languageName: "JavaScript",
-    value: "javascript",
-  },
-  {
-    languageName: "Python",
-    value: "python",
-  },
+  { languageName: "C++", value: "CPP", editorMode: "c_cpp" },
+  { languageName: "Java", value: "JAVA", editorMode: "java" },
+  { languageName: "Python", value: "PYTHON", editorMode: "python" },
 ];

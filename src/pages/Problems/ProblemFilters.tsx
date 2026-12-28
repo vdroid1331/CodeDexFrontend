@@ -1,0 +1,90 @@
+import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
+
+import { fetchTags } from "../../api";
+import { DIFFICULTIES } from "../../constants/Difficulties";
+
+const SEARCH_DELAY_MS = 300;
+
+type ProblemFiltersProps = { search: string; difficulty: string; tag: string };
+
+/** Changes the filters in the URL, which the list reads. */
+function ProblemFilters({ search, difficulty, tag }: ProblemFiltersProps) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchText, setSearchText] = useState(search);
+  const [tags, setTags] = useState<string[]>([]);
+
+  const setFilter = useCallback(
+    (name: string, value: string, replace = false) => {
+      const next = new URLSearchParams(searchParams);
+      if (value) next.set(name, value);
+      else next.delete(name);
+      next.delete("page"); // other filters, other pages
+      setSearchParams(next, { replace });
+    },
+    [searchParams, setSearchParams]
+  );
+
+  useEffect(() => {
+    // Without the tags the list still works, and it shows its own error if the service is down
+    fetchTags().then(setTags, () => {});
+  }, []);
+
+  // The URL can change without typing, such as with the back button
+  useEffect(() => setSearchText(search), [search]);
+
+  // Search once the user stops typing, without a history entry for each pause
+  useEffect(() => {
+    if (searchText === search) return;
+    const timer = setTimeout(() => setFilter("search", searchText, true), SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [searchText, search, setFilter]);
+
+  // Shows the tag from the URL even before the tags are loaded
+  const tagOptions = tag && !tags.includes(tag) ? [tag, ...tags] : tags;
+
+  return (
+    <div className="flex flex-wrap gap-2 mb-4" role="search">
+      <input
+        type="search"
+        className="input input-bordered input-sm flex-1 min-w-48"
+        placeholder="Search by title"
+        aria-label="Search by title"
+        maxLength={100}
+        value={searchText}
+        onChange={(e) => setSearchText(e.target.value)}
+      />
+      <select
+        className="select select-bordered select-sm"
+        aria-label="Difficulty"
+        value={difficulty}
+        onChange={(e) => setFilter("difficulty", e.target.value)}
+      >
+        <option value="">Any difficulty</option>
+        {DIFFICULTIES.map(({ value, name }) => (
+          <option key={value} value={value}>
+            {name}
+          </option>
+        ))}
+      </select>
+      <select
+        className="select select-bordered select-sm max-w-52"
+        aria-label="Tag"
+        value={tag}
+        onChange={(e) => setFilter("tag", e.target.value)}
+      >
+        <option value="">Any tag</option>
+        {tagOptions.map((tag) => (
+          <option key={tag}>{tag}</option>
+        ))}
+      </select>
+      {(search || difficulty || tag) && (
+        <button className="btn btn-ghost btn-sm" onClick={() => setSearchParams({})}>
+          Clear
+        </button>
+      )}
+    </div>
+  );
+}
+
+export default ProblemFilters;
