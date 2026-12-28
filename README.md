@@ -1,50 +1,39 @@
-# React + TypeScript + Vite
+# CodeDex frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The React app of CodeDex: find a problem, write a solution in C++, Java or Python, and watch it being judged live. [codedex-infra](https://github.com/vdroid1331/codedex-infra) explains how to run it with the services it needs.
 
-Currently, two official plugins are available:
+Built with React, TypeScript, Vite, Tailwind CSS and DaisyUI.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Run it
 
-## Expanding the ESLint configuration
+You need Node.js 24, and the services running.
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+    npm install
+    cp .env.example .env
+    npm run dev
 
-- Configure the top-level `parserOptions` property like this:
+Then open http://localhost:5173. `.env` holds the addresses of the problem, submission and socket services.
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
-```
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Type check and production build |
+| `npm run lint` | ESLint |
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+## Pages
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+| Address | What |
+|---|---|
+| `/problems` | All problems, with search and filters |
+| `/problems/:slug` | One problem, with the editor |
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
+The problem page has two views, and remembers which one you use:
+
+- **Workspace** (default, `src/pages/Description/workspace`): Monaco editor, resizable panes, themes and results.
+- **Classic view** (`ClassicDescription.tsx`): the first version, with the Ace editor.
+
+Each view is loaded only when it is used, because the editors are large. Code is kept in the browser's local storage, per problem and language, and both views share it.
+
+## Live results
+
+`useSubmission` sends the code to the submission service, then listens for progress and the verdict over Socket.io. In case the socket drops, it also asks the submission service every 3 seconds. The event names and message formats come from [codedex-shared](https://github.com/vdroid1331/codedex-shared).

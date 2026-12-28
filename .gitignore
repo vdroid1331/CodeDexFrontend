@@ -17,6 +17,7 @@ dist-ssr
 !.vscode/extensions.json
 .idea
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj
@@ -31,6 +32,8 @@ dist-ssr
 # Caches and test output
 *.tsbuildinfo
 .eslintcache
+.cache
+tmp
 coverage
 playwright-report
 test-results
