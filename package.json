@@ -10,8 +10,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
     "@types/ace": "^0.0.52",
     "ace-builds": "^1.36.2",
+    "codedex-shared": "https://github.com/vdroid1331/codedex-shared/releases/download/v1.0.0/codedex-shared-1.0.0.tgz",
+    "monaco-editor": "^0.58.0",
     "react": "^18.3.1",
     "react-ace": "^12.0.0",
     "react-dom": "^18.3.1",
@@ -34,7 +37,10 @@
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.12",
     "typescript": "^5.5.3",
-    "typescript-eslint": "^8.0.1",
+    "typescript-eslint": "^8.78.0",
     "vite": "^5.4.1"
+  },
+  "overrides": {
+    "dompurify": "^3.5.2"
   }
 }

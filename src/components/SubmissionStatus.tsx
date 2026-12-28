@@ -1,16 +1,5 @@
-import { SubmissionStatus as Status } from "../api";
+import { VERDICT_NAMES } from "../constants/Verdicts";
 import { SubmissionState } from "../hooks/useSubmission";
-
-const LABELS: Record<Status, string> = {
-  PENDING: "Pending",
-  AC: "Accepted",
-  WA: "Wrong answer",
-  TLE: "Time limit exceeded",
-  MLE: "Memory limit exceeded",
-  RE: "Runtime error",
-  CE: "Compile error",
-  IE: "Judge error, please try again",
-};
 
 function SubmissionStatus({ state }: { state: SubmissionState }) {
   if (state.phase === "idle") return null;
@@ -36,7 +25,7 @@ function SubmissionStatus({ state }: { state: SubmissionState }) {
   return (
     <div role="status" className="px-4 py-3">
       <div className={`font-bold ${status === "AC" ? "text-success" : "text-error"}`}>
-        {LABELS[status]}
+        {VERDICT_NAMES[status]}
       </div>
       {status !== "CE" && status !== "IE" && (
         <div className="text-sm">

@@ -1,0 +1,211 @@
+import "./monaco";
+
+import Editor, { OnMount } from "@monaco-editor/react";
+import { useEffect, useRef, useState } from "react";
+
+import type { Solution } from "../../../hooks/useSolution";
+import Icon from "./Icon";
+import { EditorSettings, FONT_SIZES, TAB_SIZES, THEMES } from "./settings";
+
+type CodePanelProps = {
+  problemId: string;
+  solution: Solution;
+  settings: EditorSettings;
+  onChangeSettings: (changes: Partial<EditorSettings>) => void;
+  isExpanded: boolean;
+  onToggleExpanded: () => void;
+  onSubmit: () => void;
+};
+
+const SUBMIT_KEYS = /Mac/.test(navigator.userAgent) ? "⌘ Enter" : "Ctrl Enter";
+
+function CodePanel(props: CodePanelProps) {
+  const { problemId, solution, settings, onChangeSettings, isExpanded, onToggleExpanded, onSubmit } = props;
+  const [position, setPosition] = useState({ line: 1, column: 1 });
+  const [isReady, setIsReady] = useState(false);
+
+  // The editor keeps the first function it gets, which would submit old code
+  const latestSubmit = useRef(onSubmit);
+  useEffect(() => {
+    latestSubmit.current = onSubmit;
+  });
+
+  const onMount: OnMount = (editor, monaco) => {
+    editor.addAction({
+      id: "codedex.submit",
+      label: "Submit",
+      keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter],
+      run: () => latestSubmit.current(),
+    });
+    editor.onDidChangeCursorPosition(({ position }) =>
+      setPosition({ line: position.lineNumber, column: position.column })
+    );
+    setIsReady(true);
+  };
+
+  const reset = () => {
+    if (window.confirm("Replace your code with the starter code?")) solution.reset();
+  };
+
+  return (
+    <section className="ws-panel" aria-label="Code">
+      <div className="ws-panel-header">
+        <span className="ws-panel-name">
+          <Icon name="code" />
+          Code
+        </span>
+      </div>
+
+      <div className="ws-toolbar">
+        <select
+          className="ws-select"
+          aria-label="Language"
+          value={solution.language}
+          onChange={(e) => solution.setLanguage(e.target.value)}
+        >
+          {solution.languages.map(({ value, languageName }) => (
+            <option key={value} value={value}>
+              {languageName}
+            </option>
+          ))}
+        </select>
+        <div className="ml-auto flex items-center gap-1">
+          <button className="ws-icon-button" title="Back to the starter code" aria-label="Back to the starter code" disabled={!solution.isChanged} onClick={reset}>
+            <Icon name="reset" />
+          </button>
+          <SettingsMenu settings={settings} onChange={onChangeSettings} />
+          <button
+            className="ws-icon-button"
+            title={isExpanded ? "Smaller editor" : "Bigger editor"}
+            aria-label={isExpanded ? "Smaller editor" : "Bigger editor"}
+            onClick={onToggleExpanded}
+          >
+            <Icon name={isExpanded ? "collapse" : "expand"} />
+          </button>
+        </div>
+      </div>
+
+      <div className="min-h-0 flex-1">
+        <Editor
+          // One path per language, so that each keeps its own undo history
+          path={`${problemId}.${solution.language}`}
+          language={solution.monacoLanguage}
+          value={solution.code}
+          theme={settings.theme}
+          loading={<span className="ws-muted">Loading the editor…</span>}
+          onMount={onMount}
+          onChange={(value) => solution.setCode(value ?? "")}
+          options={{
+            fontSize: settings.fontSize,
+            lineHeight: 1.6,
+            fontFamily: "'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace",
+            tabSize: settings.tabSize,
+            detectIndentation: false,
+            wordWrap: settings.wordWrap ? "on" : "off",
+            minimap: { enabled: false },
+            automaticLayout: true,
+            scrollBeyondLastLine: false,
+            smoothScrolling: true,
+            cursorSmoothCaretAnimation: "on",
+            bracketPairColorization: { enabled: true },
+            guides: { indentation: true, bracketPairs: "active" },
+            padding: { top: 12, bottom: 12 },
+            lineNumbersMinChars: 3,
+            scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10 },
+            overviewRulerLanes: 0,
+            hideCursorInOverviewRuler: true,
+            fixedOverflowWidgets: true,
+            ariaLabel: "Code editor",
+          }}
+        />
+      </div>
+
+      <div className="ws-footer">
+        <span>{solution.isChanged ? "Saved in this browser" : "Starter code"}</span>
+        <span className="ml-auto">{SUBMIT_KEYS} to submit</span>
+        {isReady && (
+          <span className="tabular-nums">
+            Ln {position.line}, Col {position.column}
+          </span>
+        )}
+      </div>
+    </section>
+  );
+}
+
+type SettingsMenuProps = { settings: EditorSettings; onChange: (changes: Partial<EditorSettings>) => void };
+
+function SettingsMenu({ settings, onChange }: SettingsMenuProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setIsOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen]);
+
+  return (
+    <div ref={root} className="relative">
+      <button
+        className="ws-icon-button"
+        title="Editor settings"
+        aria-label="Editor settings"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        <Icon name="settings" />
+      </button>
+      {isOpen && (
+        <div className="ws-menu" role="group" aria-label="Editor settings">
+          <label>
+            Theme
+            <select className="ws-select" value={settings.theme} onChange={(e) => onChange({ theme: e.target.value })}>
+              {THEMES.map(({ value, name }) => (
+                <option key={value} value={value}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Font size
+            <select className="ws-select" value={settings.fontSize} onChange={(e) => onChange({ fontSize: Number(e.target.value) })}>
+              {FONT_SIZES.map((size) => (
+                <option key={size} value={size}>
+                  {size} px
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Tab size
+            <select className="ws-select" value={settings.tabSize} onChange={(e) => onChange({ tabSize: Number(e.target.value) })}>
+              {TAB_SIZES.map((size) => (
+                <option key={size} value={size}>
+                  {size} spaces
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Wrap long lines
+            <input type="checkbox" checked={settings.wordWrap} onChange={(e) => onChange({ wordWrap: e.target.checked })} />
+          </label>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default CodePanel;

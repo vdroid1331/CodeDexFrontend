@@ -1,6 +1,6 @@
 import "./App.css";
 
-import { BrowserRouter, Navigate, Route, Routes, useSearchParams } from "react-router";
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useSearchParams } from "react-router";
 
 import Navbar from "./components/Navbar";
 import SideBar from "./components/SideBar";
@@ -14,16 +14,27 @@ function Home() {
   return <Navigate to={id ? `/problems/${encodeURIComponent(id)}` : "/problems"} replace />;
 }
 
+/** The problem page is not in here: it uses the whole window. */
+function WithNavbar() {
+  return (
+    <>
+      <Navbar />
+      <SideBar />
+      <Outlet />
+    </>
+  );
+}
+
 function App() {
   return (
     <BrowserRouter>
-      <Navbar />
-      <SideBar />
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/problems" element={<ProblemList />} />
         <Route path="/problems/:idOrSlug" element={<ProblemPage />} />
-        <Route path="*" element={<p className="p-8">Page not found</p>} />
+        <Route element={<WithNavbar />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/problems" element={<ProblemList />} />
+          <Route path="*" element={<p className="p-8">Page not found</p>} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );

@@ -1,9 +1,51 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useParams } from "react-router";
 
 import { fetchProblem, Problem } from "../../api";
+import Navbar from "../../components/Navbar";
+import SideBar from "../../components/SideBar";
+import useAttempts from "../../hooks/useAttempts";
+import useSavedToggle from "../../hooks/useSavedToggle";
+import useSolution from "../../hooks/useSolution";
+import useSubmission from "../../hooks/useSubmission";
 import errorMessage from "../../utils/errorMessage";
-import ProblemDescription from "./ProblemDescription";
+
+// Each brings its own code editor, so only load the one in use
+const Workspace = lazy(() => import("./workspace/Workspace"));
+const ClassicDescription = lazy(() => import("./ClassicDescription"));
+
+/** Switches between the two views. What the user wrote and the running submission stay. */
+function Solve({ problem }: { problem: Problem }) {
+  const solution = useSolution(problem);
+  const submission = useSubmission();
+  const attempts = useAttempts(submission.state);
+  const [isClassic, setIsClassic] = useSavedToggle("codedex.classicView", false);
+
+  return (
+    <Suspense fallback={<p className="p-8">Loading…</p>}>
+      {isClassic ? (
+        <>
+          <Navbar />
+          <SideBar />
+          <ClassicDescription
+            problem={problem}
+            solution={solution}
+            submission={submission}
+            onLeaveClassic={() => setIsClassic(false)}
+          />
+        </>
+      ) : (
+        <Workspace
+          problem={problem}
+          solution={solution}
+          submission={submission}
+          attempts={attempts}
+          onUseClassic={() => setIsClassic(true)}
+        />
+      )}
+    </Suspense>
+  );
+}
 
 /** Loads the problem in the URL. */
 function ProblemPage() {
@@ -23,8 +65,16 @@ function ProblemPage() {
     };
   }, [idOrSlug]);
 
-  if (!problem) return <p className="p-8">{error || "Loading…"}</p>;
-  return <ProblemDescription problem={problem} />;
+  if (!problem) {
+    return (
+      <>
+        <Navbar />
+        <SideBar />
+        <p className="p-8">{error || "Loading…"}</p>
+      </>
+    );
+  }
+  return <Solve key={problem._id} problem={problem} />;
 }
 
 export default ProblemPage;

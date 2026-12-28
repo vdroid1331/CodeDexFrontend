@@ -1,6 +1,6 @@
 import { useState, DragEvent } from "react";
 import AceEditor from "react-ace";
-import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
+import ReactMarkdown from "react-markdown";
 
 import "ace-builds/src-noconflict/theme-monokai";
 import "ace-builds/src-noconflict/ace";
@@ -20,45 +20,40 @@ import "ace-builds/src-noconflict/theme-solarized_light";
 import "ace-builds/src-noconflict/theme-terminal";
 
 import { Problem } from "../../api";
-import { PROBLEM_SERVICE_URL } from "../../api/config";
 import SubmissionStatus from "../../components/SubmissionStatus";
-import Languages from "../../constants/Languages";
 import Themes from "../../constants/Themes";
 import useSavedToggle from "../../hooks/useSavedToggle";
-import useSubmission from "../../hooks/useSubmission";
+import type { Solution } from "../../hooks/useSolution";
+import type { Submission } from "../../hooks/useSubmission";
+import toImageUrl from "../../utils/imageUrl";
 
 type themeStyle = {
   themeName: string;
   value: string;
 };
 
-/** Saved images are on the problem service, with addresses like /images/two-sum-1.png */
-function toImageUrl(url: string) {
-  return url.startsWith("/images/") ? PROBLEM_SERVICE_URL + url : defaultUrlTransform(url);
-}
+type ClassicDescriptionProps = {
+  problem: Problem;
+  solution: Solution;
+  submission: Submission;
+  onLeaveClassic: () => void;
+};
 
-function Description({ problem }: { problem: Problem }) {
-  // Only languages this problem has driver code for can be judged
-  const languages = Languages.filter(({ value }) =>
-    problem.codeStubs.some((stub) => stub.language === value)
-  );
+function ClassicDescription({
+  problem,
+  solution,
+  submission: { state: submission, submit },
+  onLeaveClassic,
+}: ClassicDescriptionProps) {
+  const { languages, language, editorMode, code, setLanguage, setCode } = solution;
 
   const [activeTab, setActiveTab] = useState("statement");
   const [leftWidth, setLeftWidth] = useState(50);
   const [isDragging, setIsDragging] = useState(false);
-  const [language, setLanguage] = useState(languages[0]?.value ?? "");
   const [theme, setTheme] = useState("monokai");
   const [testCaseTab, setTestCaseTab] = useState("input");
-  // Kept per language, so that switching back and forth doesn't lose anything
-  const [codeByLanguage, setCodeByLanguage] = useState<Record<string, string>>({});
-  const { state: submission, submit } = useSubmission();
   // Some drawings are black on transparent, which is hard to see on our dark background
   const [whiteImages, setWhiteImages] = useSavedToggle("codedex.whiteImageBackground", true);
-
-  const code =
-    codeByLanguage[language] ??
-    problem.codeStubs.find((stub) => stub.language === language)?.userSnippet ??
-    "";
 
   const markdown =
     activeTab === "editorial"
@@ -175,7 +170,7 @@ function Description({ problem }: { problem: Problem }) {
             <button
               className="btn btn-success btn-sm"
               disabled={submission.phase === "judging" || !code.trim()}
-              onClick={() => submit(problem._id, language, code)}
+              onClick={() => language && submit(problem._id, language, code)}
             >
               Submit
             </button>
@@ -213,15 +208,16 @@ function Description({ problem }: { problem: Problem }) {
               ))}
             </select>
           </div>
+          <button className="btn btn-ghost btn-sm" onClick={onLeaveClassic}>
+            New editor
+          </button>
         </div>
 
         <div className="editorContainer">
           <AceEditor
-            mode={Languages.find(({ value }) => value === language)?.editorMode ?? "text"}
+            mode={editorMode}
             value={code}
-            onChange={(value) =>
-              setCodeByLanguage((current) => ({ ...current, [language]: value }))
-            }
+            onChange={setCode}
             theme={theme}
             name="codeEditor"
             className="editor"
@@ -275,4 +271,4 @@ function Description({ problem }: { problem: Problem }) {
   );
 }
 
-export default Description;
+export default ClassicDescription;

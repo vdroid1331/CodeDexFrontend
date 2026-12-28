@@ -1,7 +1,9 @@
+import type { CreateSubmission, Difficulty, Language, SubmissionResult } from "codedex-shared/contracts";
+
 import { PROBLEM_SERVICE_URL, SUBMISSION_SERVICE_URL } from "./config";
 
 export type CodeStub = {
-  language: string;
+  language: Language;
   userSnippet?: string;
 };
 
@@ -10,8 +12,11 @@ export type Problem = {
   slug?: string; // older problems have none
   title: string;
   description: string;
-  difficulty: string;
+  difficulty: Difficulty;
   editorial?: string;
+  tags?: string[];
+  /** Only the sample tests: hidden ones are never sent */
+  testCases?: { input: string; output: string }[];
   codeStubs: CodeStub[];
 };
 
@@ -24,24 +29,6 @@ export type ProblemPage = {
 
 /** Empty text means no filter. */
 export type ProblemQuery = { page: number; search: string; difficulty: string; tag: string };
-
-export type SubmissionStatus = "PENDING" | "AC" | "WA" | "TLE" | "MLE" | "RE" | "CE" | "IE";
-
-export type SubmissionResult = {
-  submissionId: string;
-  status: SubmissionStatus;
-  passed?: number;
-  total?: number;
-  timeMs?: number;
-  message?: string;
-};
-
-export type NewSubmission = {
-  userId: string;
-  problemId: string;
-  language: string;
-  code: string;
-};
 
 async function requestBody(url: string, options?: RequestInit) {
   const response = await fetch(url, options);
@@ -72,7 +59,7 @@ export function fetchProblem(idOrSlug: string) {
   );
 }
 
-export function createSubmission(submission: NewSubmission) {
+export function createSubmission(submission: CreateSubmission) {
   return request<SubmissionResult>(`${SUBMISSION_SERVICE_URL}/api/v1/submissions`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

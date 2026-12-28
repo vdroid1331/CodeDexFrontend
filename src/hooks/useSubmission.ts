@@ -1,16 +1,10 @@
+import { type Language, SOCKET_EVENTS, type SubmissionProgress, type SubmissionResult } from "codedex-shared/contracts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 
-import { createSubmission, fetchSubmission, SubmissionResult } from "../api";
+import { createSubmission, fetchSubmission } from "../api";
 import { SOCKET_SERVICE_URL } from "../api/config";
 import getGuestUserId from "../api/guestUser";
-
-type Progress = {
-  submissionId: string;
-  stage: "compiling" | "running";
-  test?: number;
-  total?: number;
-};
 
 export type SubmissionState =
   | { phase: "idle" }
@@ -20,8 +14,10 @@ export type SubmissionState =
 
 const POLL_INTERVAL_MS = 3000;
 
-function describe({ stage, test, total }: Progress) {
-  return stage === "compiling" ? "Compiling…" : `Running test ${test} of ${total}…`;
+function describe(progress: SubmissionProgress) {
+  return progress.stage === "compiling"
+    ? "Compiling…"
+    : `Running test ${progress.test} of ${progress.total}…`;
 }
 
 export default function useSubmission() {
@@ -30,7 +26,7 @@ export default function useSubmission() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const activeIdRef = useRef<string | null>(null);
   // Events can arrive before the response that tells us the submission's id
-  const early = useRef<{ progress?: Progress; result?: SubmissionResult }>({});
+  const early = useRef<{ progress?: SubmissionProgress; result?: SubmissionResult }>({});
 
   const finish = useCallback((result: SubmissionResult) => {
     activeIdRef.current = null;
@@ -41,9 +37,9 @@ export default function useSubmission() {
   useEffect(() => {
     const socket = io(SOCKET_SERVICE_URL);
     // Also runs after a reconnect, when the socket has a new id
-    socket.on("connect", () => socket.emit("setUserId", getGuestUserId()));
+    socket.on("connect", () => socket.emit(SOCKET_EVENTS.setUserId, getGuestUserId()));
 
-    socket.on("submissionProgress", (progress: Progress) => {
+    socket.on(SOCKET_EVENTS.progress, (progress: SubmissionProgress) => {
       if (progress.submissionId === activeIdRef.current) {
         setState({ phase: "judging", text: describe(progress) });
       } else {
@@ -51,7 +47,7 @@ export default function useSubmission() {
       }
     });
 
-    socket.on("submissionPayloadResponse", (result: SubmissionResult) => {
+    socket.on(SOCKET_EVENTS.result, (result: SubmissionResult) => {
       if (result.submissionId === activeIdRef.current) {
         finish(result);
       } else {
@@ -81,7 +77,7 @@ export default function useSubmission() {
   }, [activeId, finish]);
 
   const submit = useCallback(
-    async (problemId: string, language: string, code: string) => {
+    async (problemId: string, language: Language, code: string) => {
       early.current = {};
       setState({ phase: "judging", text: "Submitting…" });
       try {
@@ -114,3 +110,5 @@ export default function useSubmission() {
 
   return { state, submit };
 }
+
+export type Submission = ReturnType<typeof useSubmission>;
