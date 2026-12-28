@@ -11,6 +11,7 @@ import ProblemRows from "../../components/ProblemRows";
 import { Empty, Failure, Loading } from "../../components/States";
 import { DIFFICULTIES } from "../../constants/Difficulties";
 import useTitle from "../../hooks/useTitle";
+import { readPage } from "../../utils/page";
 import ProblemFilters from "./ProblemFilters";
 
 /** Reads the page and filters from the URL, ignoring values that make no sense. */
@@ -18,7 +19,7 @@ function readQuery(searchParams: URLSearchParams): ProblemQuery {
   const read = (name: string) => (searchParams.get(name) ?? "").slice(0, 100);
   const oneOf = (name: string, values: readonly string[]) => (values.includes(read(name)) ? read(name) : "");
   return {
-    page: /^[1-9]\d{0,5}$/.test(read("page")) ? Number(read("page")) : 1,
+    page: readPage(searchParams),
     search: read("search"),
     difficulty: oneOf("difficulty", DIFFICULTIES.map(({ value }) => value)),
     tag: read("tag"),

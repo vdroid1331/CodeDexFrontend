@@ -56,7 +56,7 @@ function StatementPanel({ problem }: { problem: Problem }) {
         )}
 
         {tab === "submissions" ? (
-          <SubmissionList problemId={problem._id} />
+          <SubmissionList problemId={problem._id} pages="here" />
         ) : (
           <div className={`ws-statement ${whiteImages ? "ws-white-images" : ""}`}>
             {/* Safe as it is: ReactMarkdown shows HTML as text and drops javascript: links */}

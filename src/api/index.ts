@@ -40,10 +40,9 @@ export type ProblemSummary = Pick<Problem, "_id" | "slug" | "title" | "difficult
   progress?: ProblemProgress;
 };
 
-export type ProblemPage = {
-  problems: ProblemSummary[];
-  pagination: { page: number; limit: number; total: number; totalPages: number };
-};
+export type PageInfo = { page: number; limit: number; total: number; totalPages: number };
+
+export type ProblemPage = { problems: ProblemSummary[]; pagination: PageInfo };
 
 /** Empty text means no filter. */
 export type ProblemQuery = { page: number; search: string; difficulty: string; tag: string; progress: string };
@@ -94,20 +93,26 @@ export function fetchSubmission(submissionId: string) {
   );
 }
 
-export type SubmissionFilter = { problemId?: string; status?: string; language?: string };
+export type SubmissionQuery = { page: number; limit: number; problemId?: string; status?: string; language?: string };
 
-/** The user's own, newest first. `next` leads to the following page. */
-export async function fetchSubmissions(
-  filter: SubmissionFilter,
-  before?: string | null
-): Promise<{ submissions: SubmissionSummary[]; next: string | null }> {
-  const params = new URLSearchParams(Object.entries({ ...filter, before }).filter((entry): entry is [string, string] => Boolean(entry[1])));
-  const { data, next } = await sendAsUser(`${SUBMISSION_SERVICE_URL}/api/v1/submissions?${params}`);
-  return { submissions: data, next };
+/** The user's own, newest first. */
+export async function fetchSubmissions({
+  page,
+  limit,
+  ...filter
+}: SubmissionQuery): Promise<{ submissions: SubmissionSummary[]; pagination: PageInfo }> {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+  for (const [name, value] of Object.entries(filter)) if (value) params.set(name, value);
+  const { data, pagination } = await sendAsUser(`${SUBMISSION_SERVICE_URL}/api/v1/submissions?${params}`);
+  return { submissions: data, pagination };
 }
 
 export const fetchUser = (username: string) =>
   request<PublicUser>(`${AUTH_SERVICE_URL}/api/v1/users/by-name/${encodeURIComponent(username)}`);
-export const fetchActivity = (userId: string) => request<UserActivity>(`${SUBMISSION_SERVICE_URL}/api/v1/activity/${userId}`);
+/** The solved problems come in pages. */
+export async function fetchActivity(userId: string, page: number): Promise<UserActivity & { pagination: PageInfo }> {
+  const { data, pagination } = await send(`${SUBMISSION_SERVICE_URL}/api/v1/activity/${userId}?page=${page}&limit=10`);
+  return { ...data, pagination };
+}
 export const fetchSolvedCounts = (userId: string) =>
   request<SolvedCounts>(`${PROBLEM_SERVICE_URL}/api/v1/problems/solved-counts/${userId}`);

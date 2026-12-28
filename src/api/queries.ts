@@ -1,6 +1,6 @@
 // What the pages load, and under which name it is kept. Everything that changes with a
 // submission starts with "submissions", so that it can be loaded again.
-import { infiniteQueryOptions, keepPreviousData, QueryClient, queryOptions } from "@tanstack/react-query";
+import { keepPreviousData, QueryClient, queryOptions } from "@tanstack/react-query";
 import { isJudged } from "codedex-shared/contracts";
 
 import {
@@ -14,8 +14,9 @@ import {
   fetchTitles,
   fetchUser,
   type ProblemQuery,
-  type SubmissionFilter,
+  type SubmissionQuery,
 } from ".";
+import { fetchSessions } from "./auth";
 import { ApiError } from "./http";
 
 const MINUTE = 60 * 1000;
@@ -33,6 +34,12 @@ export const queryClient = new QueryClient({
 
 export const forgetSubmissions = (client: QueryClient) => client.invalidateQueries({ queryKey: ["submissions"] });
 
+/** Keeps the last page while the next one loads, but never that of another user. Their id is third in the key. */
+const sameUser =
+  (userId: string | undefined) =>
+  <Data>(previous: Data | undefined, previousQuery?: { queryKey: readonly unknown[] }) =>
+    previousQuery?.queryKey[2] === userId ? previous : undefined;
+
 /** `userId` because the list shows the user's progress: null for guests, undefined to wait. */
 export const problemsQuery = (userId: string | null | undefined, query: ProblemQuery) =>
   queryOptions({ queryKey: ["submissions", "problems", userId, query], queryFn: () => fetchProblems(query), placeholderData: keepPreviousData, enabled: userId !== undefined });
@@ -48,12 +55,11 @@ export const titlesQuery = (ids: string[]) => {
   return queryOptions({ queryKey: ["titles", sorted], queryFn: () => fetchTitles(sorted), staleTime: 10 * MINUTE });
 };
 
-export const submissionsQuery = (userId: string | undefined, filter: SubmissionFilter) =>
-  infiniteQueryOptions({
-    queryKey: ["submissions", "list", userId, filter],
-    queryFn: ({ pageParam }) => fetchSubmissions(filter, pageParam),
-    initialPageParam: null as string | null,
-    getNextPageParam: ({ next }) => next,
+export const submissionsQuery = (userId: string | undefined, query: SubmissionQuery) =>
+  queryOptions({
+    queryKey: ["submissions", "list", userId, query],
+    queryFn: () => fetchSubmissions(query),
+    placeholderData: sameUser(userId),
     enabled: userId !== undefined,
   });
 
@@ -67,6 +73,10 @@ export const submissionQuery = (userId: string | undefined, id: string) =>
   });
 
 export const userQuery = (username: string) => queryOptions({ queryKey: ["user", username.toLowerCase()], queryFn: () => fetchUser(username) });
-export const activityQuery = (userId: string) => queryOptions({ queryKey: ["submissions", "activity", userId], queryFn: () => fetchActivity(userId) });
+export const activityQuery = (userId: string, page: number) =>
+  queryOptions({ queryKey: ["submissions", "activity", userId, page], queryFn: () => fetchActivity(userId, page), placeholderData: sameUser(userId) });
+
+export const sessionsQuery = (userId: string | undefined, page: number) =>
+  queryOptions({ queryKey: ["sessions", "list", userId, page], queryFn: () => fetchSessions(page), placeholderData: sameUser(userId), enabled: userId !== undefined });
 export const solvedCountsQuery = (userId: string) =>
   queryOptions({ queryKey: ["submissions", "counts", userId], queryFn: () => fetchSolvedCounts(userId) });
