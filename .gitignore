@@ -23,5 +23,14 @@ dist-ssr
 *.sln
 *.sw?
 
-
+# Secrets
 .env
+.env.*
+!.env.example
+
+# Caches and test output
+*.tsbuildinfo
+.eslintcache
+coverage
+playwright-report
+test-results
