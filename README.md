@@ -19,7 +19,7 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `npm run dev` | Development server |
 | `npm run build` | Type check and production build |
 | `npm run lint` | ESLint |
-| `npm run test:e2e` | Tests in the installed Chrome. They need the whole system: `E2E_URL` and `E2E_MAIL_URL` say where, if not at http://localhost:8080 and http://localhost:8025 |
+| `npm run test:e2e` | Tests in the installed Chrome. They need the whole system: `E2E_URL` and `E2E_MAIL_URL` say where, if not at http://localhost:8080 and http://localhost:8025. The admin test makes its first admin with Docker Compose in `../codedex-infra`, or in `E2E_INFRA` |
 
 ## Pages
 
@@ -33,6 +33,7 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `/u/:username` | What a user solved, in pages, and a year of activity. Everyone can see it |
 | `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` | Accounts |
 | `/settings` | Two-factor login, password and the devices you are logged in on |
+| `/admin` | The admin panel, for problem setters, moderators and admins |
 
 The problem page has two views, and remembers which one you use:
 
@@ -46,6 +47,14 @@ Each view is loaded only when it is used, because the editors are large. Code is
 ## Submitting again
 
 **Edit and submit again** on a submission opens its problem with that code in that language, and does not submit it. If you had other code there, you can bring it back. `src/utils/handOver.ts` hands the code over in memory, so a reload keeps your latest changes.
+
+## Admin panel
+
+`src/pages/Admin` is only loaded when it is opened. `sections.ts` lists its pages with the permission each one needs: dashboard, problems, submissions, users, judge, settings and audit log. That only hides them: the services check every request themselves.
+
+A problem is edited in `Admin/problem`. **Save** makes a new version, and if someone else saved in the meantime, says so instead of overwriting it. Unsaved changes stay in the browser's local storage, so a reload loses nothing.
+
+Filters and page numbers are in the address, so a view can be bookmarked or sent to someone.
 
 ## Data and colors
 

@@ -703,3 +703,13 @@ a.ws-chip:hover {
     height: 70dvh;
   }
 }
+
+/* From the admins to everyone */
+.site-banner {
+  flex: none;
+  padding: 8px 16px;
+  background: var(--medium-soft);
+  font-size: 14px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

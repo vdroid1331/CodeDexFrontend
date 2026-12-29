@@ -23,7 +23,7 @@ function Submission({ submission }: { submission: SubmissionDetails }) {
   const { data: problem, error } = useQuery(problemQuery(problemId));
   useTitle(problem ? `Submission for ${problem.title}` : "Submission");
 
-  const canSubmitAgain = problem?.codeStubs.some((stub) => stub.language === language);
+  const canSubmitAgain = !problem?.isArchived && problem?.codeStubs.some((stub) => stub.language === language);
   const editAgain = () => {
     giveCode({ problemId, language, code });
     navigate(`/problems/${problem?.slug ?? problemId}`);
@@ -55,7 +55,7 @@ function Submission({ submission }: { submission: SubmissionDetails }) {
 
       {error && <p className="ws-muted mb-4">The problem can't be opened, so this code can't be submitted again right now.</p>}
       {problem && !canSubmitAgain && (
-        <p className="ws-muted mb-4">This problem doesn't take {languageName(language)} anymore, so this code can't be submitted again.</p>
+        <p className="ws-muted mb-4">{problem.isArchived ? "This problem is archived" : `This problem doesn't take ${languageName(language)} anymore`}, so this code can't be submitted again.</p>
       )}
 
       <section className="card-box mb-5" aria-label="Verdict">

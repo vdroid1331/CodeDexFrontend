@@ -72,7 +72,7 @@ function ClassicDescription({
   const hasImages = activeTab !== "submissions" && /!\[[^\]]*\]\(/.test(markdown);
 
   const isBusy = submission.phase === "judging" || runState.phase === "judging";
-  const canSubmit = language !== undefined && code.trim() !== "" && !isBusy;
+  const canSubmit = language !== undefined && code.trim() !== "" && !isBusy && !problem.isArchived;
 
   const onSubmit = () => {
     if (canSubmit) submit({ problemId: problem._id, language, code });

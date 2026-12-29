@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router";
 
 import { logOut, useUser } from "../api/session";
+import { canOpenAdmin } from "../pages/Admin/sections";
 import errorMessage from "../utils/errorMessage";
 import { loginPath } from "../utils/nextPath";
 
@@ -41,6 +42,11 @@ function AccountMenu({ className = "btn btn-ghost btn-sm" }: { className?: strin
         <li>
           <Link to="/settings">Settings</Link>
         </li>
+        {canOpenAdmin(user) && (
+          <li>
+            <Link to="/admin">Admin panel</Link>
+          </li>
+        )}
         <li>
           <button onClick={() => logOut().catch((error) => setError(errorMessage(error)))}>Log out</button>
         </li>

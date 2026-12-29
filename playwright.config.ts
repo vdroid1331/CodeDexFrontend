@@ -5,12 +5,19 @@ export default defineConfig({
   testDir: "e2e",
   timeout: 90_000,
   fullyParallel: true,
-  expect: { timeout: 30_000 }, // code is compiled and judged
+  expect: { timeout: 20_000 }, // code is compiled and judged
   forbidOnly: Boolean(process.env.CI),
   reporter: "list",
+  // The admin test turns things off for everyone, so it goes last and alone
+  projects: [
+    { name: "pages", testIgnore: /admin/ },
+    { name: "admin", testMatch: /admin/, dependencies: ["pages"] },
+  ],
   use: {
     baseURL: process.env.E2E_URL ?? "http://localhost:8080",
     channel: "chrome",
+    actionTimeout: 15_000,
     trace: "retain-on-failure",
+    screenshot: "only-on-failure",
   },
 });

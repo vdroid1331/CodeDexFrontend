@@ -6,6 +6,7 @@ import { queryClient } from "./api/queries";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Navbar from "./components/Navbar";
 import RequireUser from "./components/RequireUser";
+import SiteBanner from "./components/SiteBanner";
 import { Loading } from "./components/States";
 import LoginPage from "./pages/Account/LoginPage";
 import { ForgotPasswordPage, ResetPasswordPage } from "./pages/Account/PasswordPages";
@@ -15,6 +16,7 @@ import ProblemPage from "./pages/Description/ProblemPage";
 import HomePage from "./pages/Home/HomePage";
 import ProblemList from "./pages/Problems/ProblemList";
 
+const AdminPages = lazy(() => import("./pages/Admin/AdminPages"));
 const ProfilePage = lazy(() => import("./pages/Profile/ProfilePage"));
 const SettingsPage = lazy(() => import("./pages/Account/SettingsPage"));
 const SubmissionPage = lazy(() => import("./pages/Submissions/SubmissionPage"));
@@ -24,6 +26,7 @@ const SubmissionsPage = lazy(() => import("./pages/Submissions/SubmissionsPage")
 function WithNavbar() {
   return (
     <>
+      <SiteBanner />
       <Navbar />
       <Suspense
         fallback={
@@ -69,6 +72,7 @@ function App() {
                 <Route path="/submissions" element={<SubmissionsPage />} />
                 <Route path="/submissions/:id" element={<SubmissionPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/admin/*" element={<AdminPages />} />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Route>

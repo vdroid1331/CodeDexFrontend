@@ -1,47 +1,11 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-const MAIL_URL = process.env.E2E_MAIL_URL ?? "http://localhost:8025";
-const PASSWORD = "only for this check";
+import { editor, register, write } from "./helpers";
 
 // Without indentation, because the editor adds its own while text is typed
 const WRONG = "class Solution: maxSubArray = lambda self, nums: max(nums)";
 const RIGHT = `from itertools import accumulate
 class Solution: maxSubArray = lambda self, nums: max(accumulate(nums, lambda best, num: max(num, best + num)))`;
-
-async function register(page: Page) {
-  const username = `e2e${Date.now()}${test.info().parallelIndex}`;
-  const email = `${username}@example.com`;
-  await page.goto("/register");
-  await page.getByLabel("Email address").fill(email);
-  await page.getByLabel("Username").fill(username);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
-
-  let link = "";
-  await expect(async () => {
-    const mail = await page.request.get(`${MAIL_URL}/view/latest.txt?query=to:${email}`);
-    link = (await mail.text()).match(/\/verify-email#token=[\w-]+/)?.[0] ?? "";
-    expect(link).not.toBe("");
-  }).toPass();
-  await page.goto(link);
-  await page.getByRole("button", { name: "Create my account" }).click();
-  await expect(page.getByRole("heading", { name: "Your account is ready" })).toBeVisible();
-  await page.getByRole("banner").getByRole("link", { name: "Log in" }).click();
-  await page.getByLabel("Email address").fill(email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page.getByRole("heading", { name: "Problems" })).toBeVisible();
-  return username;
-}
-
-const editor = (page: Page) => page.getByRole("region", { name: "Code", exact: true });
-
-async function write(page: Page, code: string) {
-  await editor(page).locator(".view-lines").click();
-  await page.keyboard.press("ControlOrMeta+A");
-  await page.keyboard.insertText(code);
-}
 
 test("sign up, get it wrong, submit again from the submission, and solve it", async ({ page }) => {
   const errors: string[] = [];
