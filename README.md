@@ -28,9 +28,11 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `/` | What CodeDex is for guests, and a dashboard for users |
 | `/problems` | All problems, with search, filters and what you solved |
 | `/problems/:slug` | One problem, with the editor |
+| `/lists`, `/lists/:id`, `/lists/:id/edit` | Problem lists and study plans: recommended, from others and your own |
+| `/notes` | Your notes about problems |
 | `/submissions` | Everything you submitted, in pages, by verdict and language |
-| `/submissions/:id` | One submission: status, verdict and code |
-| `/u/:username` | What a user solved, in pages, and a year of activity. Everyone can see it |
+| `/submissions/:id` | One submission: status, verdict, code, and how fast it is compared with others |
+| `/u/:username` | What a user solved, in pages, a year of activity, streaks and badges. Everyone can see it |
 | `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` | Accounts |
 | `/settings` | Two-factor login, password and the devices you are logged in on |
 | `/admin` | The admin panel, for problem setters, moderators and admins |
@@ -43,6 +45,8 @@ The problem page has two views, and remembers which one you use:
 Each view is loaded only when it is used, because the editors are large. Code is kept in the browser's local storage, per problem and language, and both views share it.
 
 **Run** tries the code on the sample tests, or on your own input if that is selected, and shows what it prints. **Submit** judges it on all tests. In the editor, the shortcuts are Cmd/Ctrl+' and Cmd/Ctrl+Enter.
+
+Next to the statement, you can bookmark a problem, add it to a list and write notes. Notes save themselves a moment after the last key.
 
 ## Submitting again
 

@@ -48,7 +48,7 @@ export type PageInfo = { page: number; limit: number; total: number; totalPages:
 export type ProblemPage = { problems: ProblemSummary[]; pagination: PageInfo };
 
 /** Empty text means no filter. */
-export type ProblemQuery = { page: number; search: string; difficulty: string; tag: string; progress: string };
+export type ProblemQuery = { page: number; search: string; difficulty: string; tag: string; progress: string; bookmarked: string };
 
 const request = async <T>(url: string): Promise<T> => (await send(url)).data;
 const requestAsUser = async <T>(url: string, body?: unknown): Promise<T> => (await sendAsUser(url, { body })).data;
@@ -79,7 +79,10 @@ export function fetchProblem(idOrSlug: string) {
 }
 
 export function createSubmission(submission: CreateSubmission) {
-  return requestAsUser<SubmissionResult>(`${SUBMISSION_SERVICE_URL}/api/v1/submissions`, submission);
+  return requestAsUser<SubmissionResult>(`${SUBMISSION_SERVICE_URL}/api/v1/submissions`, {
+    ...submission,
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  });
 }
 
 export function createRun(run: CreateRun) {

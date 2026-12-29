@@ -338,7 +338,8 @@
   font-size: 12px;
 }
 
-a.ws-chip:hover {
+a.ws-chip:hover,
+button.ws-chip:hover {
   background: var(--hover);
   color: var(--text);
 }
@@ -644,6 +645,15 @@ a.ws-chip:hover {
 .heatmap > [data-level="3"] { background: color-mix(in srgb, var(--good) 79%, var(--hover)); }
 .heatmap > [data-level="4"] { background: var(--good); }
 
+/* Every link of the top bar on a phone */
+@media (max-width: 479px) {
+  header > nav .ws-link,
+  header > nav .ws-logo {
+    padding: 6px;
+    font-size: 14px;
+  }
+}
+
 /* Phones: one below the other */
 @media (max-width: 767px) {
   .ws {
@@ -712,4 +722,77 @@ a.ws-chip:hover {
   font-size: 14px;
   text-align: center;
   overflow-wrap: anywhere;
+}
+
+/* A chip that does something */
+button.ws-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+button.ws-chip .ws-icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* How others did, with the own place marked */
+.histogram {
+  display: flex;
+  height: 80px;
+  margin-top: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* The whole height can be pointed at, not only the bar */
+.histogram > span {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  padding: 0 1px;
+}
+
+.histogram i {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--muted) 55%, var(--panel));
+}
+
+.histogram > span:hover i {
+  background: var(--muted);
+}
+
+.histogram > [data-own="true"] i,
+.histogram > [data-own="true"]:hover i,
+.histogram-key {
+  background: var(--accent);
+}
+
+.histogram-key {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+/* Badges, gray until they are earned */
+.badge-tile {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+
+.badge-tile > .ws-icon {
+  width: 40px;
+  height: 40px;
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--hover);
+  color: var(--muted);
+}
+
+.badge-tile[data-earned="true"] > .ws-icon {
+  background: var(--medium-soft);
+  color: var(--medium);
 }

@@ -1,11 +1,12 @@
 import type { SubmissionResult } from "codedex-shared/contracts";
 
 import { VERDICT_NAMES } from "../constants/Verdicts";
+import { formatMemory } from "../utils/format";
 
-type VerdictOf = Pick<SubmissionResult, "status" | "passed" | "total" | "timeMs" | "message">;
+type VerdictOf = Pick<SubmissionResult, "status" | "passed" | "total" | "timeMs" | "memoryKb" | "message">;
 
 /** The verdict, how far it got and what went wrong. */
-export function Verdict({ result: { status, passed = 0, total = 0, timeMs, message } }: { result: VerdictOf }) {
+export function Verdict({ result: { status, passed = 0, total = 0, timeMs, memoryKb, message } }: { result: VerdictOf }) {
   const hasRun = status !== "CE" && status !== "IE";
   const failed = message ? readWrongAnswer(message) : null;
   return (
@@ -14,7 +15,7 @@ export function Verdict({ result: { status, passed = 0, total = 0, timeMs, messa
       {hasRun && (
         <>
           <p className="ws-muted mt-1 text-sm">
-            {passed} of {total} tests passed · slowest {timeMs} ms
+            {passed} of {total} tests passed · slowest {timeMs} ms{memoryKb !== undefined && ` · ${formatMemory(memoryKb)}`}
           </p>
           <div className="ws-bar" aria-hidden="true">
             <div

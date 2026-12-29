@@ -17,6 +17,10 @@ import HomePage from "./pages/Home/HomePage";
 import ProblemList from "./pages/Problems/ProblemList";
 
 const AdminPages = lazy(() => import("./pages/Admin/AdminPages"));
+const EditListPage = lazy(() => import("./pages/Practice/EditListPage"));
+const ListPage = lazy(() => import("./pages/Practice/ListPage"));
+const ListsPage = lazy(() => import("./pages/Practice/ListsPage"));
+const NotesPage = lazy(() => import("./pages/Practice/NotesPage"));
 const ProfilePage = lazy(() => import("./pages/Profile/ProfilePage"));
 const SettingsPage = lazy(() => import("./pages/Account/SettingsPage"));
 const SubmissionPage = lazy(() => import("./pages/Submissions/SubmissionPage"));
@@ -62,6 +66,8 @@ function App() {
             <Route element={<WithNavbar />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/problems" element={<ProblemList />} />
+              <Route path="/lists" element={<ListsPage />} />
+              <Route path="/lists/:id" element={<ListPage />} />
               <Route path="/u/:username" element={<ProfilePage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
@@ -71,6 +77,8 @@ function App() {
               <Route element={<RequireUser />}>
                 <Route path="/submissions" element={<SubmissionsPage />} />
                 <Route path="/submissions/:id" element={<SubmissionPage />} />
+                <Route path="/lists/:id/edit" element={<EditListPage />} />
+                <Route path="/notes" element={<NotesPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/admin/*" element={<AdminPages />} />
               </Route>

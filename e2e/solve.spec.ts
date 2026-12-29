@@ -51,6 +51,7 @@ test("sign up, get it wrong, submit again from the submission, and solve it", as
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Accepted" })).toBeVisible();
   expect(submitted).toBe(1);
+  await expect(page.getByText(/passed · slowest \d+ ms · [\d.]+ MB/)).toBeVisible();
 
   await page.getByRole("link", { name: "Problems" }).click();
   await page.getByLabel("Progress").selectOption("solved");
@@ -61,6 +62,9 @@ test("sign up, get it wrong, submit again from the submission, and solve it", as
   await page.getByRole("link", { name: "Profile" }).click();
   await expect(page.getByText("2 submissions on 1 day in the last year")).toBeVisible();
   await expect(page.getByRole("link", { name: /Maximum Subarray/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Streaks" }).getByText("1 day", { exact: true })).toHaveCount(2);
+  await expect(page.getByRole("listitem").filter({ hasText: "First solve" })).toContainText("Earned");
+  await expect(page.getByRole("listitem").filter({ hasText: "Ten down" })).toContainText("1 / 10");
 
   expect(await page.evaluate(() => "notReloaded" in window)).toBe(true);
   expect(errors).toEqual([]);
@@ -93,7 +97,7 @@ test("guests are asked to log in to see submissions", async ({ page }) => {
 test("pages fit on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const username = await register(page);
-  for (const path of ["/", "/problems", "/submissions", "/settings", `/u/${username}`, "/problems/maximum-subarray"]) {
+  for (const path of ["/", "/problems", "/submissions", "/lists", "/lists?kind=mine", "/notes", "/settings", `/u/${username}`, "/problems/maximum-subarray"]) {
     await page.goto(path);
     await expect(page.getByRole("status").filter({ hasText: "Loading…" })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(375);

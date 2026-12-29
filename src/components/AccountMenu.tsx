@@ -40,6 +40,12 @@ function AccountMenu({ className = "btn btn-ghost btn-sm" }: { className?: strin
           <Link to="/submissions">Submissions</Link>
         </li>
         <li>
+          <Link to="/problems?bookmarked=true">Bookmarks</Link>
+        </li>
+        <li>
+          <Link to="/notes">Notes</Link>
+        </li>
+        <li>
           <Link to="/settings">Settings</Link>
         </li>
         {canOpenAdmin(user) && (

@@ -11,7 +11,7 @@ function Dialog({ title, onClose, children }: { title: string; onClose: () => vo
   return (
     <dialog ref={dialog} className="modal" aria-label={title} onCancel={(event) => (event.preventDefault(), onClose())}>
       <div className="modal-box flex flex-col gap-4">
-        <h2>{title}</h2>
+        <h2 className="text-lg font-bold">{title}</h2>
         {children}
       </div>
       <button className="modal-backdrop" tabIndex={-1} aria-label="Close" onClick={onClose} />

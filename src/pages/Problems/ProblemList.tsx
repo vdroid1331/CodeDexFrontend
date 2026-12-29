@@ -6,6 +6,7 @@ import { useSearchParams } from "react-router";
 import type { ProblemQuery } from "../../api";
 import { problemsQuery } from "../../api/queries";
 import { useUser } from "../../api/session";
+import DailyCard from "../../components/DailyCard";
 import Pagination from "../../components/Pagination";
 import ProblemRows from "../../components/ProblemRows";
 import { Empty, Failure, Loading } from "../../components/States";
@@ -24,6 +25,7 @@ function readQuery(searchParams: URLSearchParams): ProblemQuery {
     difficulty: oneOf("difficulty", DIFFICULTIES.map(({ value }) => value)),
     tag: read("tag"),
     progress: oneOf("progress", PROBLEM_PROGRESS),
+    bookmarked: oneOf("bookmarked", ["true"]),
   };
 }
 
@@ -32,7 +34,7 @@ function ProblemList() {
   const user = useUser();
   const [searchParams] = useSearchParams();
   const query = readQuery(searchParams);
-  if (user === null) query.progress = ""; // guests have none
+  if (user === null) query.progress = query.bookmarked = ""; // guests have none
   const { data, error, isPlaceholderData, refetch } = useQuery(problemsQuery(user === null ? null : user?.id, query));
 
   // The page links are at the bottom
@@ -64,6 +66,9 @@ function ProblemList() {
   return (
     <main className="page">
       <h1 className="mb-5">Problems</h1>
+      <div className="mb-5">
+        <DailyCard />
+      </div>
       <ProblemFilters {...query} hasProgress={Boolean(user)} />
       {renderResult()}
     </main>

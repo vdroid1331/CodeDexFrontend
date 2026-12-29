@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router";
 
 import type { ProblemQuery } from "../../api";
 import { tagsQuery } from "../../api/queries";
+import Icon from "../../components/Icon";
 import { DIFFICULTIES } from "../../constants/Difficulties";
 
 const SEARCH_DELAY_MS = 300;
@@ -17,7 +18,7 @@ type ProblemFiltersProps = Omit<ProblemQuery, "page"> & {
 };
 
 /** Changes the filters in the URL, which the list reads. */
-function ProblemFilters({ search, difficulty, tag, progress, hasProgress }: ProblemFiltersProps) {
+function ProblemFilters({ search, difficulty, tag, progress, bookmarked, hasProgress }: ProblemFiltersProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchText, setSearchText] = useState(search);
   // Without the tags the list still works, and it shows its own error if the service is down
@@ -111,7 +112,13 @@ function ProblemFilters({ search, difficulty, tag, progress, hasProgress }: Prob
           ))}
         </select>
       )}
-      {(search || difficulty || tag || progress) && (
+      {hasProgress && (
+        <button className={`btn btn-sm ${bookmarked ? "btn-active" : ""}`} aria-pressed={Boolean(bookmarked)} onClick={() => setFilter("bookmarked", bookmarked ? "" : "true")}>
+          <Icon name="bookmark" />
+          Bookmarked
+        </button>
+      )}
+      {(search || difficulty || tag || progress || bookmarked) && (
         <button className="btn btn-ghost btn-sm" onClick={() => setSearchParams({})}>
           Clear
         </button>
