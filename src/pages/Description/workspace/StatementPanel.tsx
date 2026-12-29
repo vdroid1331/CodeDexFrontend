@@ -5,7 +5,9 @@ import { Problem } from "../../../api";
 import Companies from "../../../components/Companies";
 import Statement from "../../../components/Statement";
 import SubmissionList from "../../../components/SubmissionList";
+import type { Solution } from "../../../hooks/useSolution";
 import { DIFFICULTIES } from "../../../constants/Difficulties";
+import Hints from "../Hints";
 import { KeepButtons, Notes } from "../MyProblem";
 import ProblemPosts from "../ProblemPosts";
 import Tabs from "./Tabs";
@@ -13,13 +15,14 @@ import Tabs from "./Tabs";
 const TABS = [
   { id: "description", name: "Description", icon: "description" },
   { id: "editorial", name: "Editorial", icon: "editorial" },
+  { id: "hints", name: "Hints", icon: "hint" },
   { id: "submissions", name: "Submissions", icon: "history" },
   { id: "discuss", name: "Discuss", icon: "comment" },
   { id: "notes", name: "Notes", icon: "edit" },
 ] as const;
 
 /** `hasHelp` is false in contests and interviews. */
-function StatementPanel({ problem, hasHelp }: { problem: Problem; hasHelp: boolean }) {
+function StatementPanel({ problem, solution, hasHelp }: { problem: Problem; solution: Solution; hasHelp: boolean }) {
   const { hash } = useLocation();
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>(hash === "#notes" && hasHelp ? "notes" : "description");
 
@@ -57,6 +60,8 @@ function StatementPanel({ problem, hasHelp }: { problem: Problem; hasHelp: boole
 
         {tab === "submissions" ? (
           <SubmissionList problemId={problem._id} pages="here" />
+        ) : tab === "hints" ? (
+          <Hints problem={problem} solution={solution} />
         ) : tab === "discuss" ? (
           <ProblemPosts problem={problem} />
         ) : tab === "notes" ? (

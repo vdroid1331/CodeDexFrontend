@@ -10,6 +10,7 @@ import type {
   AdminTest,
   AdminUser,
   AdminUserDetails,
+  AIUsage,
   AuditLogRow,
   CodeStub,
   DecideMatch,
@@ -35,7 +36,7 @@ import type {
 } from "codedex-shared/contracts";
 
 import type { PageInfo } from ".";
-import { AUTH_SERVICE_URL, PROBLEM_SERVICE_URL, SUBMISSION_SERVICE_URL } from "./config";
+import { AI_SERVICE_URL, AUTH_SERVICE_URL, PROBLEM_SERVICE_URL, SUBMISSION_SERVICE_URL } from "./config";
 import type { Options } from "./http";
 import { sendAsUser, useUser } from "./session";
 
@@ -189,6 +190,7 @@ export const decideReport = (id: string, body: DecideReport) => request<ReportCa
 // The judge
 export const useStats = () => useOne<AdminStats>("stats", `${JUDGE}/stats`, { every: 15000 });
 export const useQueues = () => useOne<{ queues: QueueInfo[]; workers: WorkerInfo[] }>("queues", `${JUDGE}/queues`, { every: 3000 });
+export const useAIUsage = () => useOne<AIUsage>("ai", `${AI_SERVICE_URL}/api/v1/admin/ai`, { every: 15000 });
 export const useFailedJobs = (queue: string, page: number) => useList<FailedJob>("failed", `${JUDGE}/queues/${queue}/failed`, { page, limit: 10 });
 export const pauseQueue = (queue: string, paused: boolean) => request(`${JUDGE}/queues/${queue}/${paused ? "pause" : "resume"}`, { method: "POST" });
 export const retryJob = (queue: string, jobId: string) => request(`${JUDGE}/queues/${queue}/jobs/${encodeURIComponent(jobId)}/retry`, { method: "POST" });

@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { type Contest, contestProblemQuery, contestQuery, isVirtualRunning } from "../../api/contests";
 import { forgetSubmissions, problemQuery, submissionQuery } from "../../api/queries";
 import { useUser } from "../../api/session";
+import AIFeedback from "../../components/AIFeedback";
 import DifficultyChip from "../../components/DifficultyChip";
 import Icon from "../../components/Icon";
 import Ranking from "../../components/Ranking";
@@ -96,6 +97,8 @@ function Submission({ submission }: { submission: SubmissionDetails }) {
           <>
             <Verdict result={submission} />
             {status === "AC" && <Ranking submissionId={submissionId} language={languageName(language)} />}
+            {/* Admins also see those of others */}
+            {(!submission.userId || submission.userId === user?.id) && <AIFeedback submissionId={submissionId} status={status} />}
           </>
         ) : (
           <p role="status" className="flex items-center gap-3">
