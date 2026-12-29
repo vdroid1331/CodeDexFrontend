@@ -1,6 +1,6 @@
 # CodeDex frontend
 
-The React app of CodeDex: find a problem, write a solution in C, C++, Go, Java, Python, JavaScript, TypeScript or SQL, and watch it being judged live. [codedex-infra](https://github.com/vdroid1331/codedex-infra) explains how to run it with the services it needs.
+The React app of CodeDex: find a problem, write a solution in C, C++, Go, Java, Python, JavaScript, TypeScript, SQL or Pandas, and watch it being judged live. [codedex-infra](https://github.com/vdroid1331/codedex-infra) explains how to run it with the services it needs.
 
 Built with React, TypeScript, Vite, TanStack Query, Tailwind CSS and DaisyUI.
 
@@ -109,7 +109,7 @@ Organizers work in `Admin/contest`.
 
 ## SQL problems
 
-What a query finds is shown as a table. The statement's inputs are the SQL that makes the tables, and your own input can be, too.
+They can be solved in PostgreSQL, MySQL and Pandas. What a solution finds is shown as a table. The statement's inputs are the SQL that makes the tables, and your own input can be, too.
 
 ## Premium
 

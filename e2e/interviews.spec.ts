@@ -36,6 +36,17 @@ test("an SQL interview, then premium with a test payment, and companies", async 
   // Practicing starts without the code of the interview
   await page.goto("/problems/customers-who-never-ordered");
   await expect(editor(page)).toContainText("Write your query here");
+
+  // The same problem in the other two languages
+  await editor(page).getByLabel("Language").selectOption({ label: "MySQL" });
+  await write(page, "SELECT name, `id` FROM customers ORDER BY name LIMIT 1;");
+  await button(page, "Run").click();
+  await expect(page.getByRole("table", { name: "Your output" }).getByRole("cell")).toHaveText(["Ann", "1"]);
+  await editor(page).getByLabel("Language").selectOption({ label: "Pandas" });
+  await expect(editor(page)).toContainText("def solve(customers: pd.DataFrame, orders: pd.DataFrame)");
+  await write(page, "def solve(customers, orders): return customers[~customers.id.isin(orders.customer_id)][['name']].sort_values('name')");
+  await button(page, "Submit").click();
+  await expect(page.getByRole("heading", { name: "Accepted" })).toBeVisible();
   await page.getByRole("link", { name: "Companies: with premium" }).click();
 
   // The first payment fails

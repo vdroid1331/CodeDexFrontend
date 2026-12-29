@@ -4,6 +4,7 @@ import "monaco-editor/languages/definitions/cpp/register.js";
 import "monaco-editor/languages/definitions/go/register.js";
 import "monaco-editor/languages/definitions/java/register.js";
 import "monaco-editor/languages/definitions/javascript/register.js";
+import "monaco-editor/languages/definitions/mysql/register.js";
 import "monaco-editor/languages/definitions/pgsql/register.js";
 import "monaco-editor/languages/definitions/python/register.js";
 import "monaco-editor/languages/definitions/typescript/register.js";

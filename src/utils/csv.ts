@@ -1,4 +1,4 @@
-/** Splits CSV as PostgreSQL writes it. Quoted fields can hold commas, quotes and new lines. */
+/** Splits CSV as the evaluator writes tables. Quoted fields can hold commas, quotes and new lines. */
 export function parseCsv(text: string): string[][] {
   const rows: string[][] = [[]];
   for (const [, quoted, plain, end] of text.trimEnd().matchAll(/(?:"((?:[^"]|"")*)"|([^",\n]*))(,|\n|$)/g)) {

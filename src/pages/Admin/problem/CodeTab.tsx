@@ -1,4 +1,4 @@
-import { type Checker, type CodeStub, type Language, METHOD_LANGUAGES, type ProblemContent } from "codedex-shared/contracts";
+import { type Checker, type CodeStub, type Language, type ProblemContent, TABLE_LANGUAGES, TABLE_STUBS } from "codedex-shared/contracts";
 import { useState } from "react";
 
 import { generateCode } from "../../../api/admin";
@@ -28,13 +28,14 @@ function LanguageCode({ problemId, language, draft }: { problemId: string; langu
   const { content, change } = draft;
   const { run, isBusy, error } = useAction();
   const stub = content.codeStubs.find((stub) => stub.language === language);
-  // Around a query, there is no code
-  const hasMethod = METHOD_LANGUAGES.some((value) => value === language);
+  // There is no code around a solution for tables
+  const tableLanguage = TABLE_LANGUAGES.find((value) => value === language);
+  const hasMethod = !tableLanguage;
   if (!stub) {
     const signature = hasMethod ? content.signature : undefined;
     const add = async () => {
       const made = signature && (await generateCode(signature)).find((stub) => stub.language === language);
-      const added = made ?? { language, startSnippet: "", userSnippet: hasMethod ? "" : "-- Write your query here\n", endSnippet: "" };
+      const added = made ?? { language, startSnippet: "", userSnippet: tableLanguage ? TABLE_STUBS[tableLanguage] : "", endSnippet: "" };
       change(({ codeStubs }) => (codeStubs.some((stub) => stub.language === language) ? {} : { codeStubs: [...codeStubs, added] }));
     };
     return (
@@ -42,7 +43,7 @@ function LanguageCode({ problemId, language, draft }: { problemId: string; langu
         <button className="btn btn-sm" disabled={isBusy} onClick={() => run(add)}>
           Add {languageName(language)}
         </button>
-        <p className="ws-muted text-sm">{!hasMethod ? "The input of each test is SQL that makes the tables, and the output is what the query finds, as CSV with the names of the columns." : signature ? "Its code is made from the method above. Then only a reference solution is missing." : "Describe the method above to get the code made for you, or write it yourself."}</p>
+        <p className="ws-muted text-sm">{!hasMethod ? "The input of each test is SQL that makes the tables, and the output is the table that a solution finds, as CSV with the names of the columns. For all of PostgreSQL, MySQL and Pandas, use only SQL that every database knows." : signature ? "Its code is made from the method above. Then only a reference solution is missing." : "Describe the method above to get the code made for you, or write it yourself."}</p>
         <ErrorText>{error}</ErrorText>
       </div>
     );

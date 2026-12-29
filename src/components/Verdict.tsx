@@ -1,4 +1,4 @@
-import type { SubmissionResult } from "codedex-shared/contracts";
+import { isTableLanguage, type SubmissionResult } from "codedex-shared/contracts";
 
 import { VERDICT_NAMES } from "../constants/Verdicts";
 import { formatMemory } from "../utils/format";
@@ -9,7 +9,7 @@ type VerdictOf = Pick<SubmissionResult, "status" | "language" | "passed" | "tota
 /** The verdict, how far it got and what went wrong. */
 export function Verdict({ result: { status, language, passed = 0, total = 0, timeMs, memoryKb, message } }: { result: VerdictOf }) {
   const hasRun = status !== "CE" && status !== "IE";
-  const isSql = language === "SQL";
+  const hasTables = isTableLanguage(language);
   const failed = message && hasRun ? readFailure(message) : null;
   return (
     <div role="status">
@@ -31,9 +31,9 @@ export function Verdict({ result: { status, language, passed = 0, total = 0, tim
         <>
           <p className="ws-muted my-3 text-sm">{failed.title}</p>
           {failed.error && <Block name="Error" text={failed.error} tone="bad" />}
-          {failed.input !== undefined && <Block name={isSql ? "Tables" : "Input"} text={failed.input} />}
-          {failed.actual !== undefined && <Output isSql={isSql} name="Your output" text={failed.actual} tone="bad" />}
-          {failed.expected !== undefined && <Output isSql={isSql} name="Expected output" text={failed.expected} tone="good" />}
+          {failed.input !== undefined && <Block name={hasTables ? "Tables" : "Input"} text={failed.input} />}
+          {failed.actual !== undefined && <Output hasTables={hasTables} name="Your output" text={failed.actual} tone="bad" />}
+          {failed.expected !== undefined && <Output hasTables={hasTables} name="Expected output" text={failed.expected} tone="good" />}
         </>
       ) : (
         message && <pre className={`ws-block mt-3 ${hasRun ? "" : "ws-bad"}`}>{message}</pre>
@@ -44,9 +44,9 @@ export function Verdict({ result: { status, language, passed = 0, total = 0, tim
 
 type BlockProps = { name: string; text: string; tone?: "good" | "bad" };
 
-/** What a program printed, or the table that a query found. */
-export function Output({ isSql, text, ...props }: BlockProps & { isSql: boolean }) {
-  return isSql ? <ResultTable csv={text} {...props} /> : <Block text={text} {...props} />;
+/** What a program printed, or the table that a solution found. */
+export function Output({ hasTables, text, ...props }: BlockProps & { hasTables: boolean }) {
+  return hasTables ? <ResultTable csv={text} {...props} /> : <Block text={text} {...props} />;
 }
 
 export function Block({ name, text, tone }: BlockProps) {

@@ -2,7 +2,7 @@ import { parseCsv } from "../utils/csv";
 
 const MAX_ROWS = 100;
 
-/** What a query found, as a table. */
+/** What a solution found, as a table. */
 function ResultTable({ name, csv, tone }: { name: string; csv: string; tone?: "good" | "bad" }) {
   const [columns, ...rows] = parseCsv(csv);
   return (
