@@ -37,8 +37,9 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `/submissions` | Everything you submitted, in pages, by verdict and language |
 | `/submissions/:id` | One submission: status, verdict, code, and how fast it is compared with others |
 | `/u/:username` | What a user solved, in pages, a year of activity, the contest rating, streaks and badges. Everyone can see it |
+| `/notifications` | What happened, in pages. The bell shows the latest on every page |
 | `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` | Accounts |
-| `/settings` | Two-factor login, password and the devices you are logged in on |
+| `/settings` | Two-factor login, password, what you are told about, and the devices you are logged in on |
 | `/admin` | The admin panel, for problem setters, moderators and admins |
 
 The problem page has two views, and remembers which one you use:
@@ -85,6 +86,10 @@ The colors are in `src/theme.css`, light and dark. The button in the top bar and
 `src/api/session.ts` knows who is logged in. The access token is only kept in memory. After a reload, the browser gets a new one with a cookie that scripts can't read. If a request is refused with a 401, it is tried once more with a new token.
 
 Guests can read problems and write code. **Run** and **Submit** ask them to log in, and their code is still there afterwards.
+
+## Notifications
+
+`SocketProvider` keeps one connection for all pages. When a notification arrives, the bell and the page it is about load again. `describeNotification` in codedex-shared makes the sentences, so they are the same in emails.
 
 ## Live results
 

@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto";
 
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-const MAIL_URL = process.env.E2E_MAIL_URL ?? "http://localhost:8025";
+export const MAIL_URL = process.env.E2E_MAIL_URL ?? "http://localhost:8025";
 const PASSWORD = "only for this check";
 
 export const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });

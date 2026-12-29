@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
-import { Navigate } from "react-router";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Navigate, useLocation } from "react-router";
 
 import { endSession, forgotPassword } from "../../api/auth";
 import { sessionsQuery } from "../../api/queries";
@@ -10,12 +10,19 @@ import { Failure, Loading } from "../../components/States";
 import useForm from "../../hooks/useForm";
 import errorMessage from "../../utils/errorMessage";
 import { loginPath } from "../../utils/nextPath";
+import NotificationChoices from "./NotificationChoices";
 import { FormError, SubmitButton } from "./parts";
 import TwoFactor from "./TwoFactor";
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+/** With an id, links can lead to it. */
+function Section({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
+  const { hash } = useLocation();
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (id && hash === `#${id}`) ref.current?.scrollIntoView();
+  }, [id, hash]);
   return (
-    <section className="flex flex-col gap-4 border-t border-base-300 pt-6">
+    <section ref={ref} id={id} className="flex flex-col gap-4 border-t border-base-300 pt-6">
       <h2 className="text-xl font-semibold">{title}</h2>
       {children}
     </section>
@@ -104,6 +111,9 @@ function SettingsPage() {
       </Section>
       <Section title="Password">
         <Password email={user.email} hasPassword={user.hasPassword} />
+      </Section>
+      <Section title="Notifications" id="notifications">
+        <NotificationChoices />
       </Section>
       <Section title="Where you are logged in">
         <Sessions />

@@ -4,6 +4,7 @@ import { useUser } from "../api/session";
 import { usePageTheme } from "../hooks/useEditorSettings";
 import AccountMenu from "./AccountMenu";
 import Icon from "./Icon";
+import NotificationBell from "./NotificationBell";
 
 const linkClass = ({ isActive }: { isActive: boolean }) => `ws-link ${isActive ? "font-semibold !text-base-content" : ""}`;
 
@@ -37,6 +38,7 @@ function Navbar() {
         )}
         <div className="ml-auto flex items-center gap-1">
           <ThemeButton />
+          <NotificationBell />
           <AccountMenu className="ws-link" />
         </div>
       </nav>

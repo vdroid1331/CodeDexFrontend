@@ -5,6 +5,7 @@ import { Problem } from "../../../api";
 import type { Contest } from "../../../api/contests";
 import AccountMenu from "../../../components/AccountMenu";
 import { ThemeButton } from "../../../components/Navbar";
+import NotificationBell from "../../../components/NotificationBell";
 import SiteBanner from "../../../components/SiteBanner";
 import type { Run } from "../../../hooks/useRun";
 import type { Solution } from "../../../hooks/useSolution";
@@ -93,6 +94,7 @@ function Workspace(props: WorkspaceProps) {
             <span className="md:hidden">Classic</span>
           </button>
           <ThemeButton />
+          <NotificationBell />
           <AccountMenu className="ws-link" />
         </div>
       </header>

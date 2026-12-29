@@ -7,6 +7,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import Navbar from "./components/Navbar";
 import RequireUser from "./components/RequireUser";
 import SiteBanner from "./components/SiteBanner";
+import SocketProvider from "./components/SocketProvider";
 import { Loading } from "./components/States";
 import WarningNotice from "./components/WarningNotice";
 import LoginPage from "./pages/Account/LoginPage";
@@ -28,6 +29,7 @@ const ListPage = lazy(() => import("./pages/Practice/ListPage"));
 const ListsPage = lazy(() => import("./pages/Practice/ListsPage"));
 const NewPostPage = lazy(() => import("./pages/Discuss/WritePostPage").then(({ NewPostPage }) => ({ default: NewPostPage })));
 const NotesPage = lazy(() => import("./pages/Practice/NotesPage"));
+const NotificationsPage = lazy(() => import("./pages/Account/NotificationsPage"));
 const PostPage = lazy(() => import("./pages/Discuss/PostPage"));
 const ProfilePage = lazy(() => import("./pages/Profile/ProfilePage"));
 const RatingsPage = lazy(() => import("./pages/Contests/RatingsPage"));
@@ -70,47 +72,50 @@ function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/problems/:idOrSlug" element={<ProblemPage />} />
-            <Route
-              path="/contests/:id/problems/:problemId"
-              element={
-                <Suspense fallback={<p className="p-8">Loading…</p>}>
-                  <ContestProblemPage />
-                </Suspense>
-              }
-            />
-            <Route element={<WithNavbar />}>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/problems" element={<ProblemList />} />
-              <Route path="/lists" element={<ListsPage />} />
-              <Route path="/lists/:id" element={<ListPage />} />
-              <Route path="/contests" element={<ContestsPage />} />
-              <Route path="/contests/:id" element={<ContestPage />} />
-              <Route path="/ratings" element={<RatingsPage />} />
-              <Route path="/discuss" element={<DiscussPage />} />
-              <Route path="/discuss/:id" element={<PostPage />} />
-              <Route path="/u/:username" element={<ProfilePage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/verify-email" element={<VerifyEmailPage />} />
-              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-              <Route path="/reset-password" element={<ResetPasswordPage />} />
-              <Route element={<RequireUser />}>
-                <Route path="/submissions" element={<SubmissionsPage />} />
-                <Route path="/submissions/:id" element={<SubmissionPage />} />
-                <Route path="/lists/:id/edit" element={<EditListPage />} />
-                <Route path="/discuss/new" element={<NewPostPage />} />
-                <Route path="/discuss/:id/edit" element={<EditPostPage />} />
-                <Route path="/notes" element={<NotesPage />} />
-                <Route path="/settings" element={<SettingsPage />} />
-                <Route path="/admin/*" element={<AdminPages />} />
+        <SocketProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/problems/:idOrSlug" element={<ProblemPage />} />
+              <Route
+                path="/contests/:id/problems/:problemId"
+                element={
+                  <Suspense fallback={<p className="p-8">Loading…</p>}>
+                    <ContestProblemPage />
+                  </Suspense>
+                }
+              />
+              <Route element={<WithNavbar />}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/problems" element={<ProblemList />} />
+                <Route path="/lists" element={<ListsPage />} />
+                <Route path="/lists/:id" element={<ListPage />} />
+                <Route path="/contests" element={<ContestsPage />} />
+                <Route path="/contests/:id" element={<ContestPage />} />
+                <Route path="/ratings" element={<RatingsPage />} />
+                <Route path="/discuss" element={<DiscussPage />} />
+                <Route path="/discuss/:id" element={<PostPage />} />
+                <Route path="/u/:username" element={<ProfilePage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/verify-email" element={<VerifyEmailPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route element={<RequireUser />}>
+                  <Route path="/submissions" element={<SubmissionsPage />} />
+                  <Route path="/submissions/:id" element={<SubmissionPage />} />
+                  <Route path="/lists/:id/edit" element={<EditListPage />} />
+                  <Route path="/discuss/new" element={<NewPostPage />} />
+                  <Route path="/discuss/:id/edit" element={<EditPostPage />} />
+                  <Route path="/notes" element={<NotesPage />} />
+                  <Route path="/notifications" element={<NotificationsPage />} />
+                  <Route path="/settings" element={<SettingsPage />} />
+                  <Route path="/admin/*" element={<AdminPages />} />
+                </Route>
+                <Route path="*" element={<NotFound />} />
               </Route>
-              <Route path="*" element={<NotFound />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
+            </Routes>
+          </BrowserRouter>
+        </SocketProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   );

@@ -68,6 +68,11 @@ test("a contest with a copied solution, from the draft to the ratings and a virt
   await expect(ann.getByText("You are in.")).toBeVisible();
   await expect(ann.getByRole("timer")).toContainText("day");
 
+  goTo(-10);
+  await expect(ann.getByRole("button", { name: "Notifications, 1 unread" })).toBeVisible();
+  await button(ann, "Notifications, 1 unread").click();
+  await expect(ann.getByRole("link", { name: `${title} starts soon` })).toBeVisible();
+
   goTo(20);
   await ann.reload();
   await ann.getByRole("link", { name: new RegExp(secret) }).click();
@@ -99,7 +104,7 @@ test("a contest with a copied solution, from the draft to the ratings and a virt
   await button(admin, "Announce it").click();
   await expect(admin.getByRole("listitem").filter({ hasText: "Ten minutes left" })).toBeVisible();
   await ann.goto(path);
-  await expect(ann.getByText("Ten minutes left")).toBeVisible();
+  await expect(ann.getByRole("main").getByText("Ten minutes left")).toBeVisible();
 
   goTo(91);
   await ann.reload();
@@ -119,7 +124,11 @@ test("a contest with a copied solution, from the draft to the ratings and a virt
   await expect(admin.getByText("The ratings are updated.")).toBeVisible();
 
   await bob.goto(path);
-  await expect(bob.getByText("The same solution as someone else")).toBeVisible();
+  await expect(bob.getByRole("main").getByText("The same solution as someone else")).toBeVisible();
+  await bob.goto("/notifications");
+  await expect(bob.getByRole("link", { name: `You were taken out of the standings of ${title}` })).toBeVisible();
+  await ann.goto("/notifications");
+  await expect(ann.getByRole("link", { name: `Your rating after ${title}: 1500 → 1500` })).toBeVisible();
   await ann.goto(`/u/${annName}`);
   await expect(ann.getByRole("region", { name: "Contest rating" }).getByRole("row", { name: new RegExp(`${title} 1 ±0 1500`) })).toBeVisible();
   await ann.goto("/ratings");

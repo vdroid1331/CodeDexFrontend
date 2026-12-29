@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { io, Socket } from "socket.io-client";
 
 import { SOCKET_SERVICE_URL } from "../api/config";
@@ -6,8 +6,15 @@ import { getAccessToken, refresh } from "../api/session";
 
 const RETRY_MS = 5000;
 
-/** The connection that progress and results arrive on. Guests have none. */
-export default function useSocket(userId: string | undefined) {
+export const SocketContext = createContext<Socket | null>(null);
+
+/** The connection that progress, results and notifications arrive on. Guests have none. */
+export default function useSocket() {
+  return useContext(SocketContext);
+}
+
+/** Only for SocketProvider. */
+export function useConnection(userId: string | undefined) {
   const [socket, setSocket] = useState<Socket | null>(null);
 
   useEffect(() => {
