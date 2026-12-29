@@ -9,9 +9,18 @@ import { KeepButtons, Notes } from "../MyProblem";
 import ProblemPosts from "../ProblemPosts";
 import Tabs from "./Tabs";
 
-function StatementPanel({ problem }: { problem: Problem }) {
+const TABS = [
+  { id: "description", name: "Description", icon: "description" },
+  { id: "editorial", name: "Editorial", icon: "editorial" },
+  { id: "submissions", name: "Submissions", icon: "history" },
+  { id: "discuss", name: "Discuss", icon: "comment" },
+  { id: "notes", name: "Notes", icon: "edit" },
+] as const;
+
+/** In a contest, there is nothing that could help. */
+function StatementPanel({ problem, isContest }: { problem: Problem; isContest: boolean }) {
   const { hash } = useLocation();
-  const [tab, setTab] = useState<"description" | "editorial" | "submissions" | "discuss" | "notes">(hash === "#notes" ? "notes" : "description");
+  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>(hash === "#notes" && !isContest ? "notes" : "description");
 
   const markdown = tab === "editorial" ? problem.editorial || "There is no editorial yet." : problem.description;
   const difficulty = DIFFICULTIES.find(({ value }) => value === problem.difficulty);
@@ -23,13 +32,7 @@ function StatementPanel({ problem }: { problem: Problem }) {
           label="Problem"
           active={tab}
           onChange={setTab}
-          tabs={[
-            { id: "description", name: "Description", icon: "description" },
-            { id: "editorial", name: "Editorial", icon: "editorial" },
-            { id: "submissions", name: "Submissions", icon: "history" },
-            { id: "discuss", name: "Discuss", icon: "comment" },
-            { id: "notes", name: "Notes", icon: "edit" },
-          ]}
+          tabs={TABS.filter(({ id }) => !isContest || id === "description" || id === "submissions")}
         />
       </div>
 
@@ -45,7 +48,7 @@ function StatementPanel({ problem }: { problem: Problem }) {
                   {tag}
                 </Link>
               ))}
-              <KeepButtons problemId={problem._id} />
+              {!isContest && <KeepButtons problemId={problem._id} />}
             </div>
           </>
         )}

@@ -57,7 +57,7 @@ function SubmissionList({ problemId, status, language, limit = 20, pages }: Subm
         {submissions.map((submission) => (
           <li key={submission.submissionId}>
             <Link className="row-link flex-wrap" to={`/submissions/${submission.submissionId}`}>
-              {!problemId && <span className="w-full font-semibold sm:w-auto sm:flex-1">{titles?.[submission.problemId]?.title ?? "Problem"}</span>}
+              {!problemId && <span className="w-full font-semibold sm:w-auto sm:flex-1">{titles?.[submission.problemId]?.title ?? (submission.contestId ? "Problem of a contest" : "Problem")}</span>}
               <span className={`${toneOf(submission.status)} ${problemId ? "flex-1" : "flex-1 sm:w-44 sm:flex-none"}`}>{VERDICT_NAMES[submission.status]}</span>
               <span className="ws-muted w-14">{languageName(submission.language)}</span>
               <time className="ws-muted w-24 text-right" dateTime={submission.createdAt} title={fullTime(submission.createdAt)}>

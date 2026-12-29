@@ -1,29 +1,12 @@
-import { execFileSync } from "node:child_process";
-import { createHmac } from "node:crypto";
-
 import { expect, type Page, test } from "@playwright/test";
 
-import { button, editor, press, register, write } from "./helpers";
-
-/** Where docker compose finds the system. */
-const INFRA = process.env.E2E_INFRA ?? "../codedex-infra";
-
-/** What an authenticator app shows. */
-function codeOf(secret: string) {
-  const bits = [...secret.replace(/\s/g, "")].map((char) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(char).toString(2).padStart(5, "0")).join("");
-  const key = Buffer.from(bits.match(/.{8}/g)!.map((byte) => parseInt(byte, 2)));
-  const step = Buffer.alloc(8);
-  step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
-  const hash = createHmac("sha1", key).update(step).digest();
-  return String((hash.readUInt32BE(hash[19] & 15) & 0x7fffffff) % 1000000).padStart(6, "0");
-}
+import { button, editor, inDialog, makeAdmin, register, write } from "./helpers";
 
 async function writeInto(page: Page, label: string, code: string) {
   await page.getByRole("group", { name: label }).locator(".view-lines").click();
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.insertText(code);
 }
-const inDialog = (page: Page, name: string | RegExp) => page.getByRole("dialog").getByRole("button", { name });
 
 test("a setter writes a problem, an admin publishes it, a user solves it, and all of it is in the audit log", async ({ page: admin, browser }) => {
   test.setTimeout(240_000);
@@ -36,13 +19,7 @@ test("a setter writes a problem, an admin publishes it, a user solves it, and al
   await admin.goto("/admin");
   await expect(admin.getByRole("heading", { name: "You can't open this page" })).toBeVisible();
 
-  // The first admin is made on the server, and needs two-factor login
-  execFileSync("docker", ["compose", "exec", "-T", "auth", "node", "dist/cli.js", "roles", `${adminName}@example.com`, "super-admin"], { cwd: INFRA });
-  await admin.goto("/settings");
-  await press(admin, "Set up", admin.locator("code"));
-  await admin.getByLabel("Code").fill(codeOf(await admin.locator("code").innerText()));
-  await press(admin, "Turn on", button(admin, "I saved them"));
-  await button(admin, "I saved them").click();
+  await makeAdmin(admin, adminName);
   await admin.goto("/admin");
   await expect(admin.getByRole("heading", { name: "Dashboard" })).toBeVisible();
 
@@ -111,6 +88,11 @@ test("a setter writes a problem, an admin publishes it, a user solves it, and al
   await admin.getByLabel("Status").selectOption("In review");
   await admin.getByRole("link", { name: title }).click();
   await admin.getByRole("tab", { name: "Checks and publishing" }).click();
+  // First for a contest, which nobody else can see
+  await button(admin, "Reserve for a contest").click();
+  await inDialog(admin, "Reserve").click();
+  await expect(admin.getByText("Reserved", { exact: true })).toBeVisible();
+  expect((await setter.request.get(`/api/v1/problems/${id}`)).status()).toBe(404);
   await admin.getByRole("button", { name: /^Publish version/ }).click();
   await inDialog(admin, "Publish").click();
   await expect(admin.getByText("Users see the latest version.")).toBeVisible();
@@ -192,7 +174,7 @@ test("a setter writes a problem, an admin publishes it, a user solves it, and al
   await expect(setter.getByText("Archived: takes no submissions")).toBeVisible();
 
   await admin.goto(`/admin/audit?target=problem:${id}`);
-  for (const action of ["create", "save", "add-test", "generate-outputs", "request-review", "publish", "archive"]) {
+  for (const action of ["create", "save", "add-test", "generate-outputs", "request-review", "reserve", "publish", "archive"]) {
     await expect(admin.getByRole("cell", { name: `problem.${action}`, exact: true }).first()).toBeVisible();
   }
   await expect(admin.getByRole("row", { name: new RegExp(`${setterName}.*problem.request-review`) })).toBeVisible();
@@ -202,7 +184,7 @@ test("a setter writes a problem, an admin publishes it, a user solves it, and al
   expect((await download).suggestedFilename()).toMatch(/^audit-log-.*\.csv$/);
 
   await admin.setViewportSize({ width: 375, height: 812 });
-  for (const path of ["dashboard", "problems", `problems/${id}`, `problems/${id}?tab=code`, "submissions", "rejudges", "reports", "users", "judge", "settings", "audit"]) {
+  for (const path of ["dashboard", "problems", "contests", `problems/${id}`, `problems/${id}?tab=code`, "submissions", "rejudges", "reports", "users", "judge", "settings", "audit"]) {
     await admin.goto(`/admin/${path}`);
     await expect(admin.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(admin.getByRole("status").filter({ hasText: "Loading…" })).toHaveCount(0);

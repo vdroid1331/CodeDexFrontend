@@ -22,7 +22,7 @@ const GROUPS = [
 /** Where the thing that was changed is, if it has a page. */
 function targetPath(target: string) {
   const [type, id] = target.split(":");
-  return { problem: `/admin/problems/${id}`, user: `/admin/users/${id}`, submission: `/submissions/${id}`, list: `/lists/${id}` }[id ? type : ""];
+  return { problem: `/admin/problems/${id}`, user: `/admin/users/${id}`, submission: `/submissions/${id}`, list: `/lists/${id}`, contest: `/admin/contests/${id}` }[id ? type : ""];
 }
 
 function Entry({ entry }: { entry: AuditLogRow }) {

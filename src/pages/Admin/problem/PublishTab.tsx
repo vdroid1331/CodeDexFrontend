@@ -37,6 +37,7 @@ function Results({ validation }: { validation: NonNullable<AdminProblem["validat
 
 const QUESTIONS: Record<ProblemStatus, { title: string; confirm: string; text: string }> = {
   published: { title: "Publish this version", confirm: "Publish", text: "Everyone sees it at once, and new submissions are judged with its tests. Old submissions keep their verdict until you judge them again." },
+  reserved: { title: "Reserve it for a contest", confirm: "Reserve", text: "It stays a secret, but can be added to a contest. Everyone sees it once that contest is over." },
   archived: { title: "Archive this problem", confirm: "Archive", text: "It leaves the list and takes no more submissions. The old ones stay, and you can publish it again." },
   review: { title: "Ask for a review", confirm: "Ask for a review", text: "An admin can then publish it." },
   draft: { title: "Back to a draft", confirm: "Back to a draft", text: "It leaves the list of problems that wait for a review." },
@@ -50,6 +51,7 @@ function PublishTab({ problem, update }: { problem: AdminProblem; update: Update
   const { id, status, version, publishedVersion, validation, missing } = problem;
   const isReady = missing.length === 0;
   const isLatest = status === "published" && publishedVersion === version;
+  const isReserved = status === "reserved";
 
   return (
     <div className="admin-pair">
@@ -78,6 +80,9 @@ function PublishTab({ problem, update }: { problem: AdminProblem; update: Update
             </ul>
           </div>
         )}
+        {isReserved && (
+          <p className="ws-muted text-sm">{publishedVersion === version ? "Contests use the latest version. It is published once a contest with it is over." : `Contests still use version ${publishedVersion}.`}</p>
+        )}
         {status === "published" && !isLatest && <p className="ws-muted text-sm">Users still see version {publishedVersion}.</p>}
         <div className="flex flex-wrap gap-2">
           {can(user, "problem:publish") && !isLatest && (
@@ -85,12 +90,17 @@ function PublishTab({ problem, update }: { problem: AdminProblem; update: Update
               Publish version {version}
             </button>
           )}
+          {can(user, "problem:publish") && (status === "draft" || status === "review" || (isReserved && publishedVersion !== version)) && (
+            <button className="btn btn-sm" disabled={!isReady} onClick={() => setAsking("reserved")}>
+              {isReserved ? `Use version ${version} in contests` : "Reserve for a contest"}
+            </button>
+          )}
           {status === "draft" && (
             <button className="btn btn-sm" disabled={!isReady} onClick={() => setAsking("review")}>
               Ask for a review
             </button>
           )}
-          {(status === "review" || (status === "archived" && !publishedVersion)) && (
+          {(status === "review" || isReserved || (status === "archived" && !publishedVersion)) && (
             <button className="btn btn-sm" onClick={() => setAsking("draft")}>
               Back to a draft
             </button>

@@ -3,6 +3,7 @@ import { isJudged, type SubmissionDetails } from "codedex-shared/contracts";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
+import { type Contest, contestProblemQuery, contestQuery, isVirtualRunning } from "../../api/contests";
 import { forgetSubmissions, problemQuery, submissionQuery } from "../../api/queries";
 import { useUser } from "../../api/session";
 import DifficultyChip from "../../components/DifficultyChip";
@@ -17,17 +18,27 @@ import { giveCode } from "../../utils/handOver";
 
 const CodeView = lazy(() => import("./CodeView"));
 
+const takesSubmissions = (contest: Contest) => (contest.phase === "running" ? Boolean(contest.isRegistered) : isVirtualRunning(contest));
+
 /** What was submitted and what became of it, with a way to go on from that code. */
 function Submission({ submission }: { submission: SubmissionDetails }) {
-  const { submissionId, problemId, language, code, status, createdAt } = submission;
+  const { submissionId, problemId, contestId, language, code, status, createdAt } = submission;
   const navigate = useNavigate();
-  const { data: problem, error } = useQuery(problemQuery(problemId));
+  const user = useUser();
+  // During a contest, only its page has the problem
+  const { data: contest } = useQuery(contestQuery(user?.id, contestId ?? ""));
+  const isInContest = contest !== undefined && takesSubmissions(contest);
+  const ofContest = useQuery(contestProblemQuery(user?.id, contestId ?? "", problemId));
+  const ofProblem = useQuery({ ...problemQuery(problemId), enabled: !contestId || ofContest.isError });
+  const problem = ofContest.data ?? ofProblem.data;
+  const error = ofProblem.error;
   useTitle(problem ? `Submission for ${problem.title}` : "Submission");
 
   const canSubmitAgain = !problem?.isArchived && problem?.codeStubs.some((stub) => stub.language === language);
+  const path = isInContest ? `/contests/${contestId}/problems/${problemId}` : `/problems/${problem?.slug ?? problemId}`;
   const editAgain = () => {
     giveCode({ problemId, language, code });
-    navigate(`/problems/${problem?.slug ?? problemId}`);
+    navigate(path);
   };
 
   return (
@@ -36,7 +47,7 @@ function Submission({ submission }: { submission: SubmissionDetails }) {
         <div className="mr-auto">
           <h1 className="flex flex-wrap items-center gap-3">
             {problem ? (
-              <Link className="hover:underline" to={`/problems/${problem.slug ?? problemId}`}>
+              <Link className="hover:underline" to={path}>
                 {problem.title}
               </Link>
             ) : (
@@ -46,9 +57,17 @@ function Submission({ submission }: { submission: SubmissionDetails }) {
           </h1>
           <p className="ws-muted mt-1 text-sm">
             {languageName(language)} · <time dateTime={createdAt}>{fullTime(createdAt)}</time>
+            {contest && (
+              <>
+                {" · "}
+                <Link className="link" to={`/contests/${contest.id}`}>
+                  {contest.title}
+                </Link>
+              </>
+            )}
           </p>
         </div>
-        {status === "AC" && problem && (
+        {status === "AC" && problem && (!contestId || contest?.phase === "finished") && !isInContest && (
           <Link className="btn btn-sm" to={`/discuss/new?${new URLSearchParams({ problem: problem.slug ?? problemId, submission: submissionId })}`}>
             Share this solution
           </Link>

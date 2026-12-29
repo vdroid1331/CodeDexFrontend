@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { PROBLEM_PROGRESS } from "codedex-shared/contracts";
 import { useEffect } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 import type { ProblemQuery } from "../../api";
 import { problemsQuery } from "../../api/queries";
@@ -65,7 +65,12 @@ function ProblemList() {
 
   return (
     <main className="page">
-      <h1 className="mb-5">Problems</h1>
+      <div className="mb-5 flex items-center justify-between gap-4">
+        <h1>Problems</h1>
+        <Link className="btn btn-sm sm:hidden" to="/lists">
+          Lists
+        </Link>
+      </div>
       <div className="mb-5">
         <DailyCard />
       </div>

@@ -20,3 +20,25 @@ export const fullTime = (date: string) => new Date(date).toLocaleString("en", { 
 export const formatMemory = (kb: number) => `${(kb / 1024).toLocaleString("en", { maximumFractionDigits: 1 })} MB`;
 
 export const plural = (count: number, one: string, many = `${one}s`) => `${count.toLocaleString("en")} ${count === 1 ? one : many}`;
+
+/** Such as "1:05:09", or "2 days 3 h" if it is long. */
+export function formatDuration(seconds: number) {
+  const days = Math.floor(seconds / 86400);
+  const hours = Math.floor((seconds % 86400) / 3600);
+  if (days > 0) return `${plural(days, "day")} ${hours} h`;
+  const [minutes, rest] = [Math.floor((seconds % 3600) / 60), String(seconds % 60).padStart(2, "0")];
+  return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}` : `${minutes}:${rest}`;
+}
+
+/** Such as "1 h 30 min". */
+export function formatMinutes(minutes: number) {
+  const parts = [
+    [Math.floor(minutes / 1440), "d"],
+    [Math.floor((minutes % 1440) / 60), "h"],
+    [minutes % 60, "min"],
+  ] as const;
+  return parts.filter(([count]) => count > 0).map(([count, unit]) => `${count} ${unit}`).join(" ") || "0 min";
+}
+
+export const toneOfChange = (change: number) => (change > 0 ? "ws-good" : change < 0 ? "ws-bad" : "ws-muted");
+export const signed = (change: number) => (change > 0 ? `+${change}` : change < 0 ? `−${-change}` : "±0");

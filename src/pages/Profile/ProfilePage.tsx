@@ -13,6 +13,7 @@ import { fullTime, timeAgo } from "../../utils/format";
 import { readPage } from "../../utils/page";
 import Badges from "./Badges";
 import Heatmap from "./Heatmap";
+import RatingCard from "./RatingCard";
 
 /** What everyone can see of a user. */
 function Profile({ user: { id, username, createdAt } }: { user: PublicUser }) {
@@ -47,6 +48,8 @@ function Profile({ user: { id, username, createdAt } }: { user: PublicUser }) {
       <section className="card-box" aria-label="Solved problems">
         {counts.data ? <SolvedCounts counts={counts.data} /> : counts.error ? <Failure error={counts.error} onRetry={counts.refetch} /> : <Loading rows={2} />}
       </section>
+
+      <RatingCard userId={id} />
 
       {activity.error && <Failure error={activity.error} onRetry={activity.refetch} />}
       {activity.isPending && <Loading rows={4} />}

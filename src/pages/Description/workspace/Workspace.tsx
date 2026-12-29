@@ -2,12 +2,14 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import { Problem } from "../../../api";
+import type { Contest } from "../../../api/contests";
 import AccountMenu from "../../../components/AccountMenu";
 import { ThemeButton } from "../../../components/Navbar";
 import SiteBanner from "../../../components/SiteBanner";
 import type { Run } from "../../../hooks/useRun";
 import type { Solution } from "../../../hooks/useSolution";
 import type { Submission } from "../../../hooks/useSubmission";
+import ContestBar from "../ContestBar";
 import CodePanel from "./CodePanel";
 import Icon from "../../../components/Icon";
 import ResultPanel, { CUSTOM, ResultTab } from "./ResultPanel";
@@ -16,6 +18,8 @@ import SplitPane from "./SplitPane";
 import StatementPanel from "./StatementPanel";
 
 type WorkspaceProps = {
+  /** If the problem is solved in one */
+  contest?: Contest;
   problem: Problem;
   solution: Solution;
   submission: Submission;
@@ -25,7 +29,7 @@ type WorkspaceProps = {
 
 /** The problem page: statement on the left, editor and results on the right. */
 function Workspace(props: WorkspaceProps) {
-  const { problem, solution, onUseClassic } = props;
+  const { contest, problem, solution, onUseClassic } = props;
   const { state, start: submit } = props.submission;
   const { state: runState, start: startRun } = props.run;
   const [settings, changeSettings] = useEditorSettings();
@@ -68,9 +72,9 @@ function Workspace(props: WorkspaceProps) {
             <Icon name="code" />
             CodeDex
           </Link>
-          <Link to="/problems" className="ws-link">
+          <Link to={contest ? `/contests/${contest.id}` : "/problems"} className="ws-link">
             <Icon name="back" />
-            <span className="max-md:sr-only">Problems</span>
+            <span className="max-md:sr-only">{contest ? "Contest" : "Problems"}</span>
           </Link>
         </nav>
         <div className="flex gap-1">
@@ -93,6 +97,7 @@ function Workspace(props: WorkspaceProps) {
         </div>
       </header>
 
+      {contest && <ContestBar contest={contest} problemId={problem._id} />}
       <main className="ws-main">
         <SplitPane
           direction="row"
@@ -101,7 +106,7 @@ function Workspace(props: WorkspaceProps) {
           label="Width of the statement"
           only={isExpanded ? 1 : undefined}
         >
-          <StatementPanel problem={problem} />
+          <StatementPanel problem={problem} isContest={contest !== undefined} />
           <SplitPane
             direction="column"
             storageKey="codedex.split.code"

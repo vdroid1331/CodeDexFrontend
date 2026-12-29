@@ -17,6 +17,7 @@ const QUEUES: Record<string, { name: string; text: string }> = {
   [EVALUATION_QUEUE]: { name: "Verdicts", text: "From the judge to the submissions" },
   [VALIDATION_QUEUE]: { name: "Problem checks", text: "Reference solutions of problems" },
   RejudgeQueue: { name: "Judge again", text: "Puts many old submissions into the first queue" },
+  ContestQueue: { name: "Contests", text: "Final standings, comparisons and ratings" },
 };
 const queueName = (name: string) => QUEUES[name]?.name ?? name;
 

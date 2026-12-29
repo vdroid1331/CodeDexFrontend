@@ -4,6 +4,8 @@ import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from "rea
 
 import { useUser } from "../../api/session";
 import AuditPage from "./AuditPage";
+import ContestEditorPage from "./contest/ContestEditorPage";
+import ContestsPage from "./contest/ContestsPage";
 import DashboardPage from "./DashboardPage";
 import JudgePage from "./JudgePage";
 import ProblemEditorPage from "./problem/ProblemEditorPage";
@@ -58,6 +60,8 @@ function AdminPages() {
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="problems" element={<ProblemsPage />} />
         <Route path="problems/:id" element={<ProblemEditorPage />} />
+        <Route path="contests" element={<ContestsPage />} />
+        <Route path="contests/:id" element={<ContestEditorPage />} />
         <Route path="submissions" element={<SubmissionsPage />} />
         <Route path="rejudges" element={<RejudgesPage />} />
         <Route path="reports" element={<ReportsPage />} />
