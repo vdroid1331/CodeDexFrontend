@@ -51,13 +51,36 @@ test("hints, an explanation and a review", async ({ page }) => {
   await expect(feedback.getByRole("heading", { name: "Code review" })).toBeVisible();
   await expect(feedback).toContainText("O(n)");
 
-  // In an interview, there is no help
+  // In an interview, there is no help, but somebody who asks
   await page.goto("/interviews");
   await button(page, "Start the interview").click();
   await page.locator("a[href*='/problems/']").first().click();
   await expect(page.getByRole("navigation", { name: "Interview" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Submissions" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Hints" })).toHaveCount(0);
+  await page.getByRole("tab", { name: "Interviewer" }).click();
+  const conversation = page.getByRole("list", { name: "Conversation" });
+  await expect(conversation.getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByText("The whole interview counts as one request.")).toBeVisible();
+  await page.getByLabel("Your message").fill("Can the list be empty?");
+  // What isn't sent yet stays
+  await page.getByRole("tab", { name: "Description" }).click();
+  await page.getByRole("tab", { name: "Interviewer" }).click();
+  await page.getByLabel("Your message").press("Enter");
+  await expect(conversation.getByRole("listitem")).toHaveText([/^Interviewer/, "YouCan the list be empty?", /This is a test answer/]);
+  await expect(page.getByLabel("Your message")).toHaveValue("");
+  await button(page, "Ask me about my code").click();
+  await expect(conversation.getByRole("listitem")).toHaveCount(5);
+  await expect(page.getByText("10 messages left")).toBeVisible();
+
+  await page.getByRole("link", { name: "Practice interview" }).click();
+  await button(page, "End it now").click();
+  const result = page.getByRole("region", { name: "Interviewer's feedback" });
+  await button(page, "Get feedback").click();
+  await expect(result.getByText("4 of 5")).toBeVisible();
+  await expect(result.getByText("No score", { exact: true })).toBeVisible();
+  await result.getByText(/^What you said about/).click();
+  await expect(result.getByText("Can the list be empty?")).toBeVisible();
 
   await makeAdmin(page, username);
   await page.goto("/admin/ai");

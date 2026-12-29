@@ -10,6 +10,7 @@ import { Failure, Loading } from "../../components/States";
 import useAction from "../../hooks/useAction";
 import useTitle from "../../hooks/useTitle";
 import { formatDuration, formatMinutes, fullTime, languageName, plural } from "../../utils/format";
+import Feedback from "./Feedback";
 import { KIND_NAMES } from "./kinds";
 
 const describeScore = (score: number) => (score >= 80 ? "You are ready." : score >= 50 ? "You are getting there." : "Keep going. Read the editorials, and try again.");
@@ -91,6 +92,8 @@ function Details({ interview }: { interview: Interview }) {
           )}
         </section>
       )}
+
+      {!isRunning && <Feedback interview={interview} />}
 
       <ul className="row-list">
         {problems.map(({ problemId, slug, title, difficulty, tries, solvedAt, passed, total, language }) => (
