@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type Comment as CommentData, type CommentSort, MAX_COMMENT_LENGTH } from "codedex-shared/contracts";
 import { useState } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useSearchParams } from "react-router";
 
 import { commentsQuery, createComment, forgetDiscussions, repliesQuery, saveComment } from "../../api/discussions";
 import { useUser } from "../../api/session";
@@ -136,7 +136,9 @@ const SORTS: { value: CommentSort; name: string }[] = [
 function Comments({ postId, count }: { postId: string; count: number }) {
   const user = useUser();
   const { pathname } = useLocation();
-  const [sort, setSort] = useState<CommentSort>("top");
+  const [searchParams] = useSearchParams();
+  // Notifications ask for the new ones
+  const [sort, setSort] = useState<CommentSort>(searchParams.get("sort") === "new" ? "new" : "top");
   const [page, setPage] = useState(1);
   const { data, error, isPlaceholderData, refetch } = useQuery(commentsQuery(user === null ? null : user?.id, postId, sort, page));
   const show = (sort: CommentSort) => {

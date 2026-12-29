@@ -37,7 +37,7 @@ export const queryClient = new QueryClient({
 export const forgetSubmissions = (client: QueryClient) => client.invalidateQueries({ queryKey: ["submissions"] });
 
 /** Keeps the last page while the next one loads, but never that of another user. Their id is third in the key. */
-const sameUser =
+export const sameUser =
   (userId: string | undefined) =>
   <Data>(previous: Data | undefined, previousQuery?: { queryKey: readonly unknown[] }) =>
     previousQuery?.queryKey[2] === userId ? previous : undefined;

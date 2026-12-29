@@ -28,7 +28,7 @@ export function Solve({ problem, contest }: { problem: Problem; contest?: Contes
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const solution = useSolution(problem);
-  const socket = useSocket(user?.id);
+  const socket = useSocket();
   const submission = useSubmission(socket);
   const run = useRun(socket);
 
