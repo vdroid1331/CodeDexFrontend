@@ -37,6 +37,12 @@
   color-scheme: light;
 }
 
+/* DaisyUI would show another color below short pages */
+:root,
+[data-theme] {
+  background: var(--page);
+}
+
 body {
   background: var(--page);
   color: var(--text);

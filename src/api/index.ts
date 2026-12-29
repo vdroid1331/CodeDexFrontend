@@ -6,6 +6,7 @@ import type {
   ProblemProgress,
   PublicUser,
   RunResult,
+  SiteSettings,
   SolvedCounts,
   SubmissionDetails,
   SubmissionResult,
@@ -33,6 +34,8 @@ export type Problem = {
   /** Only the sample tests: hidden ones are never sent */
   testCases?: { input: string; output: string }[];
   codeStubs: CodeStub[];
+  /** It can still be read, but not submitted */
+  isArchived?: boolean;
 };
 
 export type ProblemSummary = Pick<Problem, "_id" | "slug" | "title" | "difficulty"> & {
@@ -106,6 +109,9 @@ export async function fetchSubmissions({
   const { data, pagination } = await sendAsUser(`${SUBMISSION_SERVICE_URL}/api/v1/submissions?${params}`);
   return { submissions: data, pagination };
 }
+
+/** What is turned on right now, and the announcement. */
+export const fetchSettings = () => request<SiteSettings>(`${AUTH_SERVICE_URL}/api/v1/settings`);
 
 export const fetchUser = (username: string) =>
   request<PublicUser>(`${AUTH_SERVICE_URL}/api/v1/users/by-name/${encodeURIComponent(username)}`);

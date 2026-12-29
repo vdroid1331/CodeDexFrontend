@@ -7,6 +7,7 @@ import {
   fetchActivity,
   fetchProblem,
   fetchProblems,
+  fetchSettings,
   fetchSolvedCounts,
   fetchSubmission,
   fetchSubmissions,
@@ -47,6 +48,8 @@ export const problemsQuery = (userId: string | null | undefined, query: ProblemQ
 export const problemQuery = (idOrSlug: string) =>
   // Not again while someone is solving it
   queryOptions({ queryKey: ["problem", idOrSlug], queryFn: () => fetchProblem(idOrSlug), staleTime: Infinity });
+
+export const settingsQuery = queryOptions({ queryKey: ["settings"], queryFn: fetchSettings, staleTime: MINUTE, refetchInterval: MINUTE });
 
 export const tagsQuery = queryOptions({ queryKey: ["tags"], queryFn: fetchTags, staleTime: 10 * MINUTE });
 

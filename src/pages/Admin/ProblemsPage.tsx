@@ -1,0 +1,110 @@
+import { PROBLEM_STATUSES } from "codedex-shared/contracts";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+
+import { createProblem, useAdminProblems, useNames } from "../../api/admin";
+import { useUser } from "../../api/session";
+import Dialog from "../../components/Dialog";
+import DifficultyChip from "../../components/DifficultyChip";
+import { DIFFICULTIES } from "../../constants/Difficulties";
+import useFilters from "../../hooks/useFilters";
+import useForm from "../../hooks/useForm";
+import useTitle from "../../hooks/useTitle";
+import { ErrorText, FilterSelect, FilterText, Table, Time } from "./parts";
+import StatusChip, { STATUS_NAMES } from "./problem/StatusChip";
+import { can } from "./sections";
+
+function NewProblem({ onClose }: { onClose: () => void }) {
+  const navigate = useNavigate();
+  const { submit, isSending, error } = useForm(async ({ title }) => {
+    const { id } = await createProblem(title);
+    navigate(`/admin/problems/${id}`);
+  });
+  return (
+    <Dialog title="New problem" onClose={onClose}>
+      <form className="flex flex-col gap-4" onSubmit={submit}>
+        <label className="flex flex-col gap-1">
+          <span className="text-sm">Title</span>
+          <input className="input input-bordered" name="title" required maxLength={200} autoFocus />
+        </label>
+        <p className="ws-muted text-sm">It starts as a draft that only you and the admins can see.</p>
+        <ErrorText>{error}</ErrorText>
+        <button className="btn btn-primary btn-sm self-end" disabled={isSending}>
+          Create the draft
+        </button>
+      </form>
+    </Dialog>
+  );
+}
+
+const FILTERS = [...PROBLEM_STATUSES, "changed"] as const;
+
+function ProblemsPage() {
+  useTitle("Problems");
+  const user = useUser();
+  const { page, get, oneOf, set } = useFilters();
+  const [isCreating, setIsCreating] = useState(false);
+  const status = oneOf("status", FILTERS);
+  const difficulty = oneOf("difficulty", DIFFICULTIES.map(({ value }) => value));
+  const seesAll = can(user, "problem:update:any");
+  const own = get("own") === "true" ? "true" : "";
+  const query = useAdminProblems({ page, search: get("search"), status, difficulty, own });
+  const nameOf = useNames(query.data?.items.flatMap(({ authorId }) => authorId ?? []) ?? []);
+
+  return (
+    <>
+      <div className="mb-5 flex items-center justify-between gap-4">
+        <h1>{seesAll ? "Problems" : "Your problems"}</h1>
+        {can(user, "problem:create") && (
+          <button className="btn btn-primary btn-sm" onClick={() => setIsCreating(true)}>
+            New problem
+          </button>
+        )}
+      </div>
+      <div className="mb-4 flex flex-wrap gap-2" role="search">
+        <FilterText label="Search by title" value={get("search")} onSearch={(search) => set({ search })} />
+        <FilterSelect
+          label="Status"
+          any="Any status"
+          value={status}
+          options={FILTERS.map((value) => ({ value, name: value === "changed" ? "With unpublished changes" : STATUS_NAMES[value] }))}
+          onChange={(status) => set({ status })}
+        />
+        <FilterSelect label="Difficulty" any="Any difficulty" value={difficulty} options={DIFFICULTIES} onChange={(difficulty) => set({ difficulty })} />
+        {seesAll && (
+          <label className="ws-check">
+            <input type="checkbox" checked={Boolean(own)} onChange={(e) => set({ own: e.target.checked ? "true" : "" })} />
+            Only mine
+          </label>
+        )}
+      </div>
+      <Table
+        query={query}
+        page={page}
+        name={["problem", "problems"]}
+        empty="No problem matches these filters."
+        columns={["Title", "Status", "Difficulty", "Author", "Changed"]}
+        row={({ id, title, status, difficulty, authorId, updatedAt, hasChanges }) => (
+          <tr key={id}>
+            <td className="admin-text">
+              <Link className="font-medium hover:underline" to={`/admin/problems/${id}`}>
+                {title}
+              </Link>
+            </td>
+            <td>
+              <StatusChip status={status} /> {hasChanges && <span className="ws-chip ws-medium">Unpublished changes</span>}
+            </td>
+            <td>
+              <DifficultyChip difficulty={difficulty} />
+            </td>
+            <td>{authorId ? nameOf(authorId) : <span className="ws-muted">a script</span>}</td>
+            <td>{updatedAt ? <Time date={updatedAt} /> : "–"}</td>
+          </tr>
+        )}
+      />
+      {isCreating && <NewProblem onClose={() => setIsCreating(false)} />}
+    </>
+  );
+}
+
+export default ProblemsPage;

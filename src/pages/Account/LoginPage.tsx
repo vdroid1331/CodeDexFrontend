@@ -15,6 +15,7 @@ const PROVIDER_ERRORS: Record<string, string> = {
   cancelled: "The login was cancelled.",
   unverified: "Your email address is not verified there, so we can't use it.",
   suspended: "This account is suspended.",
+  closed: "New accounts can't be made right now.",
 };
 
 function ProviderButtons({ next }: { next: string }) {

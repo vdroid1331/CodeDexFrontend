@@ -6,6 +6,7 @@ import type { Problem } from "../../api";
 import { forgetSubmissions, problemQuery } from "../../api/queries";
 import { useUser } from "../../api/session";
 import Navbar from "../../components/Navbar";
+import SiteBanner from "../../components/SiteBanner";
 import { Failure, Loading } from "../../components/States";
 import useRun from "../../hooks/useRun";
 import useSavedToggle from "../../hooks/useSavedToggle";
@@ -57,6 +58,7 @@ function Solve({ problem }: { problem: Problem }) {
     <Suspense fallback={<p className="p-8">Loading…</p>}>
       {isClassic ? (
         <>
+          <SiteBanner />
           <Navbar />
           <ClassicDescription
             problem={problem}
@@ -86,6 +88,7 @@ function ProblemPage() {
   if (!problem) {
     return (
       <>
+        <SiteBanner />
         <Navbar />
         <main className="page">{error ? <Failure error={error} onRetry={refetch} /> : <Loading />}</main>
       </>

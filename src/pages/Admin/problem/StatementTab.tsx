@@ -1,0 +1,92 @@
+import type { Difficulty, ProblemContent } from "codedex-shared/contracts";
+import { useState } from "react";
+
+import Statement from "../../../components/Statement";
+import { DIFFICULTIES } from "../../../constants/Difficulties";
+import type { DraftState } from "./useDraft";
+
+function Tags({ tags, onChange }: { tags: string[]; onChange: (tags: string[]) => void }) {
+  const [text, setText] = useState("");
+  const add = () => {
+    const added = text.split(",").map((tag) => tag.trim()).filter(Boolean);
+    if (added.length > 0) onChange([...new Set([...tags, ...added])]);
+    setText("");
+  };
+  return (
+    <div>
+      <label className="flex flex-col gap-1">
+        <span className="font-medium">Tags</span>
+        <input
+          className="input input-bordered input-sm"
+          placeholder="Type a tag and press Enter"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={add}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            add();
+          }}
+        />
+      </label>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {tags.map((tag) => (
+          <button key={tag} className="ws-chip" aria-label={`Remove the tag ${tag}`} onClick={() => onChange(tags.filter((other) => other !== tag))}>
+            {tag} ×
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Markdown({ label, hint, value, onChange }: { label: string; hint: string; value: string; onChange: (value: string) => void }) {
+  return (
+    <div className="admin-pair">
+      <label className="flex flex-col gap-1">
+        <span className="font-medium">{label}</span>
+        <span className="ws-muted text-sm">{hint}</span>
+        <textarea className="textarea textarea-bordered min-h-[420px] flex-1" maxLength={100000} value={value} onChange={(e) => onChange(e.target.value)} />
+      </label>
+      <section className="flex flex-col gap-1" aria-label={`Preview of the ${label.toLowerCase()}`}>
+        <p className="font-medium">Preview</p>
+        <p className="ws-muted text-sm">As users will see it</p>
+        <div className="card-box max-h-[700px] min-h-[420px] overflow-auto">{value.trim() ? <Statement markdown={value} /> : <p className="ws-muted">Nothing yet</p>}</div>
+      </section>
+    </div>
+  );
+}
+
+function StatementTab({ draft: { content, change } }: { draft: DraftState }) {
+  const set = (changes: Partial<ProblemContent>) => change(() => changes);
+  return (
+    <div className="admin-form">
+      <div className="admin-pair">
+        <label className="flex flex-col gap-1">
+          <span className="font-medium">Title</span>
+          <input className="input input-bordered input-sm" maxLength={200} value={content.title} onChange={(e) => set({ title: e.target.value })} />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="font-medium">Name in the address</span>
+          <input className="input input-bordered input-sm admin-mono" maxLength={200} value={content.slug} onChange={(e) => set({ slug: e.target.value })} />
+          <span className="ws-muted text-xs">/problems/{content.slug}</span>
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="font-medium">Difficulty</span>
+          <select className="select select-bordered select-sm" value={content.difficulty} onChange={(e) => set({ difficulty: e.target.value as Difficulty })}>
+            {DIFFICULTIES.map(({ value, name }) => (
+              <option key={value} value={value}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Tags tags={content.tags} onChange={(tags) => set({ tags })} />
+      </div>
+      <Markdown label="Statement" hint="Markdown, with examples and constraints" value={content.description} onChange={(description) => set({ description })} />
+      <Markdown label="Editorial" hint="How to solve it. Everyone can read it, so it can stay empty" value={content.editorial} onChange={(editorial) => set({ editorial })} />
+    </div>
+  );
+}
+
+export default StatementTab;

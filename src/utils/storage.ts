@@ -9,7 +9,8 @@ export function readSaved(key: string): unknown {
 
 export function save(key: string, value: unknown) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
   } catch {
     // See above
   }

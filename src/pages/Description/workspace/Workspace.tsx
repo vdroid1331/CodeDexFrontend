@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { Problem } from "../../../api";
 import AccountMenu from "../../../components/AccountMenu";
 import { ThemeButton } from "../../../components/Navbar";
+import SiteBanner from "../../../components/SiteBanner";
 import type { Run } from "../../../hooks/useRun";
 import type { Solution } from "../../../hooks/useSolution";
 import type { Submission } from "../../../hooks/useSubmission";
@@ -37,7 +38,7 @@ function Workspace(props: WorkspaceProps) {
 
   const { language, code } = solution;
   const isBusy = state.phase === "judging" || runState.phase === "judging";
-  const canSubmit = language !== undefined && code.trim() !== "" && !isBusy;
+  const canSubmit = language !== undefined && code.trim() !== "" && !isBusy && !problem.isArchived;
 
   const showResult = (isRun: boolean) => {
     setIsRun(isRun);
@@ -60,6 +61,7 @@ function Workspace(props: WorkspaceProps) {
 
   return (
     <div className="ws">
+      <SiteBanner />
       <header className="ws-top">
         <nav className="flex items-center gap-1">
           <Link to="/" className="ws-logo">
