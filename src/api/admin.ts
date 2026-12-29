@@ -9,6 +9,7 @@ import type {
   AdminUser,
   AdminUserDetails,
   AuditLogRow,
+  DecideReport,
   FailedJob,
   Language,
   ProblemContent,
@@ -18,6 +19,7 @@ import type {
   QueueInfo,
   Rejudge,
   RejudgeBatch,
+  ReportCase,
   Role,
   SiteSettings,
   TestCase,
@@ -131,6 +133,11 @@ export const useRejudgeCount = (query: Omit<Rejudge, "expected">, enabled: boole
   useOne<{ count: number }>("rejudge-count", `${JUDGE}/rejudges/count?${toParams(query)}`, { enabled, staleTime: 0 });
 export const rejudgeOne = (submissionId: string) => request<RejudgeBatch>(`${JUDGE}/submissions/${submissionId}/rejudge`, { method: "POST" });
 export const rejudgeMany = (body: Rejudge) => request<RejudgeBatch>(`${JUDGE}/rejudges`, { body });
+
+// Reports
+const REPORTS = `${PROBLEM_SERVICE_URL}/api/v1/admin/reports`;
+export const useReports = (query: Query) => useList<ReportCase>("reports", REPORTS, { ...query, limit: 10 });
+export const decideReport = (id: string, body: DecideReport) => request<ReportCase>(`${REPORTS}/${id}`, { method: "PUT", body });
 
 // The judge
 export const useStats = () => useOne<AdminStats>("stats", `${JUDGE}/stats`, { every: 15000 });

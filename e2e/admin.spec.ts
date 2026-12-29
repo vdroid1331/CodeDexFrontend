@@ -124,6 +124,35 @@ test("a setter writes a problem, an admin publishes it, a user solves it, and al
   await solve();
   await expect(setter.getByRole("heading", { name: "Accepted" })).toBeVisible();
 
+  // Share the solution, which a moderator doesn't like
+  await setter.goto("/submissions");
+  await setter.getByRole("link", { name: new RegExp(title) }).first().click();
+  await setter.getByRole("link", { name: "Share this solution" }).click();
+  await setter.getByLabel("Title", { exact: true }).fill(`${title} fast`);
+  await expect(setter.getByRole("textbox", { name: "Text" })).toHaveValue(/return n \+ n/);
+  await button(setter, "Post").click();
+  await expect(setter.getByRole("heading", { name: `${title} fast` })).toBeVisible();
+  await admin.goto(new URL(setter.url()).pathname);
+  await button(admin, "Vote up").click();
+  await expect(admin.getByLabel("Score 1")).toBeVisible();
+  await button(admin, "Report").click();
+  await admin.getByLabel("Insults or hate").check();
+  await inDialog(admin, "Send the report").click();
+  await inDialog(admin, "Done").click();
+  await admin.goto("/admin/reports");
+  const reported = admin.getByRole("listitem", { name: `Reported post by ${setterName}` });
+  await expect(reported).toContainText("abuse");
+  await reported.getByRole("button", { name: "Hide…" }).click();
+  await admin.getByRole("dialog").getByLabel(/^Warning to/).fill("Please be kind");
+  await inDialog(admin, "Hide it").click();
+  await expect(reported).toHaveCount(0);
+  await setter.reload();
+  await expect(setter.getByText("A moderator has hidden this post")).toBeVisible();
+  await expect(setter.getByRole("alert")).toContainText("Please be kind");
+  await button(setter, "I understand").click();
+  await expect(setter.getByText("Please be kind")).toHaveCount(0);
+  await setter.goto(`/problems/${id}`);
+
   // Judge it again
   await admin.goto(`/admin/submissions?problem=${id}`);
   await expect(admin.getByText("1 submission", { exact: true })).toBeVisible();
@@ -173,7 +202,7 @@ test("a setter writes a problem, an admin publishes it, a user solves it, and al
   expect((await download).suggestedFilename()).toMatch(/^audit-log-.*\.csv$/);
 
   await admin.setViewportSize({ width: 375, height: 812 });
-  for (const path of ["dashboard", "problems", `problems/${id}`, `problems/${id}?tab=code`, "submissions", "rejudges", "users", "judge", "settings", "audit"]) {
+  for (const path of ["dashboard", "problems", `problems/${id}`, `problems/${id}?tab=code`, "submissions", "rejudges", "reports", "users", "judge", "settings", "audit"]) {
     await admin.goto(`/admin/${path}`);
     await expect(admin.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(admin.getByRole("status").filter({ hasText: "Loading…" })).toHaveCount(0);

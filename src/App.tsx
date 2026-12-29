@@ -8,6 +8,7 @@ import Navbar from "./components/Navbar";
 import RequireUser from "./components/RequireUser";
 import SiteBanner from "./components/SiteBanner";
 import { Loading } from "./components/States";
+import WarningNotice from "./components/WarningNotice";
 import LoginPage from "./pages/Account/LoginPage";
 import { ForgotPasswordPage, ResetPasswordPage } from "./pages/Account/PasswordPages";
 import RegisterPage from "./pages/Account/RegisterPage";
@@ -17,10 +18,14 @@ import HomePage from "./pages/Home/HomePage";
 import ProblemList from "./pages/Problems/ProblemList";
 
 const AdminPages = lazy(() => import("./pages/Admin/AdminPages"));
+const DiscussPage = lazy(() => import("./pages/Discuss/DiscussPage"));
 const EditListPage = lazy(() => import("./pages/Practice/EditListPage"));
+const EditPostPage = lazy(() => import("./pages/Discuss/WritePostPage").then(({ EditPostPage }) => ({ default: EditPostPage })));
 const ListPage = lazy(() => import("./pages/Practice/ListPage"));
 const ListsPage = lazy(() => import("./pages/Practice/ListsPage"));
+const NewPostPage = lazy(() => import("./pages/Discuss/WritePostPage").then(({ NewPostPage }) => ({ default: NewPostPage })));
 const NotesPage = lazy(() => import("./pages/Practice/NotesPage"));
+const PostPage = lazy(() => import("./pages/Discuss/PostPage"));
 const ProfilePage = lazy(() => import("./pages/Profile/ProfilePage"));
 const SettingsPage = lazy(() => import("./pages/Account/SettingsPage"));
 const SubmissionPage = lazy(() => import("./pages/Submissions/SubmissionPage"));
@@ -31,6 +36,7 @@ function WithNavbar() {
   return (
     <>
       <SiteBanner />
+      <WarningNotice />
       <Navbar />
       <Suspense
         fallback={
@@ -68,6 +74,8 @@ function App() {
               <Route path="/problems" element={<ProblemList />} />
               <Route path="/lists" element={<ListsPage />} />
               <Route path="/lists/:id" element={<ListPage />} />
+              <Route path="/discuss" element={<DiscussPage />} />
+              <Route path="/discuss/:id" element={<PostPage />} />
               <Route path="/u/:username" element={<ProfilePage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
@@ -78,6 +86,8 @@ function App() {
                 <Route path="/submissions" element={<SubmissionsPage />} />
                 <Route path="/submissions/:id" element={<SubmissionPage />} />
                 <Route path="/lists/:id/edit" element={<EditListPage />} />
+                <Route path="/discuss/new" element={<NewPostPage />} />
+                <Route path="/discuss/:id/edit" element={<EditPostPage />} />
                 <Route path="/notes" element={<NotesPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/admin/*" element={<AdminPages />} />
