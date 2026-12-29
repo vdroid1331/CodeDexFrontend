@@ -142,6 +142,40 @@ test("a setter writes a problem, an admin publishes it, a user solves it, and al
   await inDialog(admin, "Judge 1 again").click();
   await expect(admin.getByRole("row", { name: new RegExp(`${title}.*1 of 1`) })).toBeVisible();
 
+  // The code of a problem can be made from its method
+  await setter.goto("/admin");
+  await button(setter, "New problem").click();
+  await setter.getByRole("dialog").getByLabel("Title").fill(`${title} again`);
+  await button(setter, "Create the draft").click();
+  await setter.getByRole("tab", { name: "Code" }).click();
+  await setter.getByLabel("Name of the method").fill("delete");
+  await setter.getByLabel("Name of parameter 1").fill("rows");
+  await expect(setter.getByText("This name has a meaning in one of the languages")).toBeVisible();
+  await setter.getByLabel("Name of the method").fill("doubled");
+  await setter.getByLabel("Type of parameter 1").selectOption("int[][]");
+  await setter.getByLabel("Type of the answer").selectOption("int[][]");
+  for (const [language, code] of [
+    ["TypeScript", "function doubled(rows: number[][]): number[][] { return rows.map((row) => row.map((x) => 2 * x)); }"],
+    ["C++", "class Solution { public: vector<vector<int>> doubled(vector<vector<int>>& rows) { for (auto& row : rows) for (int& x : row) x *= 2; return rows; } };"],
+  ]) {
+    await button(setter, language).click();
+    await button(setter, `Add ${language}`).click();
+    await expect(setter.getByRole("group", { name: "What users start with" })).toContainText("doubled");
+    await writeInto(setter, "Reference solution", code);
+  }
+  await button(setter, "Save").click();
+  await expect(setter.getByText("Not saved yet")).toHaveCount(0);
+  await setter.getByRole("tab", { name: "Tests" }).click();
+  await button(setter, "Add a test").click();
+  await setter.getByRole("dialog").getByLabel("Input").fill("2\n2\n1 -2\n1\n5");
+  await setter.getByRole("dialog").getByLabel(/output/i).fill("[[2,-4],[10]]");
+  await button(setter, "Save the test").click();
+  await expect(setter.getByRole("row")).toHaveCount(2);
+  await setter.getByRole("tab", { name: "Checks and publishing" }).click();
+  await button(setter, "Check the solutions").click();
+  await expect(setter.getByText("1 of 1 test")).toHaveCount(2);
+  await setter.goto(`/problems/${id}`);
+
   // Everything can be turned off
   await admin.goto("/admin/settings");
   await admin.getByLabel("Maintenance").check();

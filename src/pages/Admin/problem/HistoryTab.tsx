@@ -26,11 +26,12 @@ const ACTIONS: Record<string, string> = {
 
 /** A version as one text, so that two can be compared line by line. */
 function toText({ content, tests }: ProblemVersionDetails) {
-  const { title, slug, difficulty, tags, checker, limits, codeStubs, solutions, description, editorial } = content;
+  const { title, slug, difficulty, tags, checker, limits, signature, codeStubs, solutions, description, editorial } = content;
   const { type, ...options } = checker;
   const part = (name: string, text: string) => `──── ${name} ────\n${text}\n`;
   return [
     part("Problem", [`Title: ${title}`, `Address: ${slug}`, `Difficulty: ${difficulty}`, `Tags: ${tags.join(", ")}`, `Checked by: ${type}`, ...Object.values(options), `Time: ${limits.timeMs ?? "as usual"}`, `Memory: ${limits.memoryMb ?? "as usual"}`].join("\n")),
+    ...(signature ? [part("Method", `${signature.name}(${signature.params.map(({ name, type }) => `${name}: ${type}`).join(", ")}): ${signature.returns}${signature.sortAnswer ? ", sorted" : ""}`)] : []),
     part("Tests", [`Tests: ${tests.count}`, `Samples: ${tests.samples}`, `Fingerprint: ${tests.hash.slice(0, 12)}`].join("\n")),
     part("Statement", description),
     part("Editorial", editorial),

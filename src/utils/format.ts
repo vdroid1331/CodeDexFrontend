@@ -1,8 +1,6 @@
-import type { Language } from "codedex-shared/contracts";
+import { type Language, LANGUAGE_INFO } from "codedex-shared/contracts";
 
-import Languages from "../constants/Languages";
-
-export const languageName = (language: Language) => Languages.find(({ value }) => value === language)?.languageName ?? language;
+export const languageName = (language: Language) => LANGUAGE_INFO[language].name;
 
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [["day", 86400], ["hour", 3600], ["minute", 60]];

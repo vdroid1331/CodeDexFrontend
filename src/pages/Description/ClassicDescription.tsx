@@ -7,7 +7,9 @@ import "ace-builds/src-noconflict/theme-monokai";
 import "ace-builds/src-noconflict/ace";
 import "ace-builds/src-noconflict/mode-c_cpp";
 import "ace-builds/src-noconflict/mode-java";
+import "ace-builds/src-noconflict/mode-javascript";
 import "ace-builds/src-noconflict/mode-python";
+import "ace-builds/src-noconflict/mode-typescript";
 import "ace-builds/src-noconflict/ext-language_tools";
 import "ace-builds/src-noconflict/theme-github";
 import "ace-builds/src-noconflict/theme-github_dark";
@@ -256,6 +258,7 @@ function ClassicDescription({
               enableLiveAutocompletion: true,
               showLineNumbers: true,
               fontSize: 16,
+              useWorker: false, // would load a file that isn't there
             }}
           />
         </div>
