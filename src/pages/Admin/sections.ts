@@ -7,6 +7,7 @@ export const can = (user: Pick<CurrentUser, "permissions"> | null | undefined, .
 export const SECTIONS: { path: string; name: string; anyOf: Permission[] }[] = [
   { path: "dashboard", name: "Dashboard", anyOf: ["queue:manage"] },
   { path: "problems", name: "Problems", anyOf: ["problem:update:own", "problem:update:any"] },
+  { path: "contests", name: "Contests", anyOf: ["contest:manage"] },
   { path: "submissions", name: "Submissions", anyOf: ["submission:read:any"] },
   { path: "reports", name: "Reports", anyOf: ["discussion:moderate"] },
   { path: "users", name: "Users", anyOf: ["user:suspend"] },

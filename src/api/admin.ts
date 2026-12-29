@@ -1,6 +1,8 @@
 // What the admin panel loads and changes. The services check the permissions of every request.
 import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 import type {
+  AdminContest,
+  AdminContestSummary,
   AdminProblem,
   AdminProblemSummary,
   AdminStats,
@@ -9,6 +11,7 @@ import type {
   AdminUser,
   AdminUserDetails,
   AuditLogRow,
+  DecideMatch,
   DecideReport,
   FailedJob,
   Language,
@@ -21,7 +24,10 @@ import type {
   RejudgeBatch,
   ReportCase,
   Role,
+  SaveContest,
   SiteSettings,
+  SolutionMatch,
+  SolutionMatchDetails,
   TestCase,
   WorkerInfo,
 } from "codedex-shared/contracts";
@@ -123,6 +129,43 @@ export const importTests = (id: string, baseVersion: number, zip: File, mode: "r
     method: "POST",
     body: new Blob([zip], { type: "application/zip" }), // browsers don't agree on the type of a ZIP file
   });
+
+// Contests
+const CONTESTS = `${JUDGE}/contests`;
+export const useAdminContests = (page: number) => useList<AdminContestSummary>("contests", CONTESTS, { page, limit: 20 });
+export function useAdminContest(id: string) {
+  const user = useUser();
+  return useQuery({
+    queryKey: contestKey(user?.id, id),
+    queryFn: () => request<AdminContest>(`${CONTESTS}/${id}`),
+    // While something happens in the background
+    refetchInterval: ({ state: { data } }) => {
+      if (!data?.isPublished || data.phase === "upcoming") return false;
+      if (data.phase === "running") return 15000;
+      return data.isCompared && data.ratings !== "running" ? false : 2000;
+    },
+  });
+}
+export const contestKey = (userId: string | undefined, id: string) => ["admin", userId, "contest", id];
+
+/** Each of these answers with the contest as it is afterwards. */
+export const createContest = (title: string) => request<AdminContest>(CONTESTS, { body: { title } });
+export const saveContest = (id: string, body: SaveContest) => request<AdminContest>(`${CONTESTS}/${id}`, { method: "PUT", body });
+export const publishContest = (id: string, baseVersion: number, isPublished: boolean) =>
+  request<AdminContest>(`${CONTESTS}/${id}/published`, { method: "PUT", body: { baseVersion, isPublished } });
+export const announce = (id: string, text: string) => request<AdminContest>(`${CONTESTS}/${id}/announcements`, { body: { text } });
+export const startRatings = (id: string) => request<AdminContest>(`${CONTESTS}/${id}/ratings`, { method: "POST" });
+
+export const deleteContest = (id: string) => request(`${CONTESTS}/${id}`, { method: "DELETE" });
+export const useMatches = (id: string, status: string | undefined, page: number) => useList<SolutionMatch>("matches", `${CONTESTS}/${id}/matches`, { status, page, limit: 20 });
+export const useMatch = (id: string, matchId: string) => useOne<SolutionMatchDetails>("match", `${CONTESTS}/${id}/matches/${matchId}`);
+export const decideMatch = (id: string, matchId: string, body: DecideMatch) => request<SolutionMatchDetails>(`${CONTESTS}/${id}/matches/${matchId}`, { method: "PUT", body });
+
+/** Problems that a contest can have. */
+export const searchForContest = async (search: string) => {
+  const found = await Promise.all(["reserved", "published"].map((status) => request<AdminProblemSummary[]>(`${PROBLEMS}?${toParams({ search, status, limit: 10 })}`)));
+  return found.flat();
+};
 
 // Submissions
 export const useAdminSubmissions = (query: Query) =>

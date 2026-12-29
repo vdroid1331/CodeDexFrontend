@@ -21,20 +21,6 @@
   font-weight: 600;
 }
 
-/* Wide tables scroll by themselves, not the page */
-.table-box {
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-}
-
-.table-box th {
-  color: var(--muted);
-  font-size: 12px;
-  text-align: left;
-}
-
 .table-box td .ws-chip,
 .table-box td:not(.admin-text) {
   white-space: nowrap;
@@ -143,4 +129,10 @@
   .share {
     grid-template-columns: 110px 1fr 74px;
   }
+}
+
+/* Lines that two solutions have in common */
+.alike {
+  background: var(--medium-soft);
+  box-shadow: inset 3px 0 var(--medium);
 }

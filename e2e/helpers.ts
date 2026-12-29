@@ -1,3 +1,6 @@
+import { execFileSync } from "node:child_process";
+import { createHmac } from "node:crypto";
+
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 const MAIL_URL = process.env.E2E_MAIL_URL ?? "http://localhost:8025";
@@ -47,3 +50,30 @@ export async function write(page: Page, code: string) {
   await page.keyboard.insertText(code);
 }
 
+export const inDialog = (page: Page, name: string | RegExp) => page.getByRole("dialog").getByRole("button", { name });
+
+/** Where docker compose finds the system. */
+const INFRA = process.env.E2E_INFRA ?? "../codedex-infra";
+
+/** What an authenticator app shows. */
+function codeOf(secret: string) {
+  const bits = [...secret.replace(/\s/g, "")].map((char) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(char).toString(2).padStart(5, "0")).join("");
+  const key = Buffer.from(bits.match(/.{8}/g)!.map((byte) => parseInt(byte, 2)));
+  const step = Buffer.alloc(8);
+  step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+  const hash = createHmac("sha1", key).update(step).digest();
+  return String((hash.readUInt32BE(hash[19] & 15) & 0x7fffffff) % 1000000).padStart(6, "0");
+}
+
+/** Runs something in a container. */
+export const inContainer = (...command: string[]) => execFileSync("docker", ["compose", "exec", "-T", ...command], { cwd: INFRA, encoding: "utf8" });
+
+/** The first admin is made on the server, and needs two-factor login. */
+export async function makeAdmin(page: Page, username: string) {
+  inContainer("auth", "node", "dist/cli.js", "roles", `${username}@example.com`, "super-admin");
+  await page.goto("/settings");
+  await press(page, "Set up", page.locator("code"));
+  await page.getByLabel("Code").fill(codeOf(await page.locator("code").innerText()));
+  await press(page, "Turn on", button(page, "I saved them"));
+  await button(page, "I saved them").click();
+}

@@ -19,7 +19,7 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `npm run dev` | Development server |
 | `npm run build` | Type check and production build |
 | `npm run lint` | ESLint |
-| `npm run test:e2e` | Tests in the installed Chrome. They need the whole system: `E2E_URL` and `E2E_MAIL_URL` say where, if not at http://localhost:8080 and http://localhost:8025. The admin test makes its first admin with Docker Compose in `../codedex-infra`, or in `E2E_INFRA` |
+| `npm run test:e2e` | Tests in the installed Chrome. They need the whole system: `E2E_URL` and `E2E_MAIL_URL` say where, if not at http://localhost:8080 and http://localhost:8025. The admin and contest tests use Docker Compose to make an admin and to move a contest in time, in `../codedex-infra`, or in `E2E_INFRA` |
 
 ## Pages
 
@@ -28,12 +28,15 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `/` | What CodeDex is for guests, and a dashboard for users |
 | `/problems` | All problems, with search, filters and what you solved |
 | `/problems/:slug` | One problem, with the editor |
+| `/contests`, `/contests/:id` | Contests, with their problems, standings and announcements |
+| `/contests/:id/problems/:problemId` | A problem in a contest, with the time that is left |
+| `/ratings` | The best users in contests |
 | `/lists`, `/lists/:id`, `/lists/:id/edit` | Problem lists and study plans: recommended, from others and your own |
 | `/notes` | Your notes about problems |
 | `/discuss`, `/discuss/:id`, `/discuss/new`, `/discuss/:id/edit` | Posts in general, questions and solutions, with votes, comments and replies |
 | `/submissions` | Everything you submitted, in pages, by verdict and language |
 | `/submissions/:id` | One submission: status, verdict, code, and how fast it is compared with others |
-| `/u/:username` | What a user solved, in pages, a year of activity, streaks and badges. Everyone can see it |
+| `/u/:username` | What a user solved, in pages, a year of activity, the contest rating, streaks and badges. Everyone can see it |
 | `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` | Accounts |
 | `/settings` | Two-factor login, password and the devices you are logged in on |
 | `/admin` | The admin panel, for problem setters, moderators and admins |
@@ -57,11 +60,19 @@ What users write is Markdown. `components/UserText.tsx` shows HTML as text and l
 
 ## Admin panel
 
-`src/pages/Admin` is only loaded when it is opened. `sections.ts` lists its pages with the permission each one needs: dashboard, problems, submissions, reports, users, judge, settings and audit log. That only hides them: the services check every request themselves.
+`src/pages/Admin` is only loaded when it is opened. `sections.ts` lists its pages with the permission each one needs: dashboard, problems, contests, submissions, reports, users, judge, settings and audit log. That only hides them: the services check every request themselves.
 
 A problem is edited in `Admin/problem`. **Save** makes a new version, and if someone else saved in the meantime, says so instead of overwriting it. Unsaved changes stay in the browser's local storage, so a reload loses nothing.
 
 Filters and page numbers are in the address, so a view can be bookmarked or sent to someone.
+
+## Contests
+
+`src/api/contests.ts` keeps how far the server's clock is ahead of the browser's, so countdowns are right even if the computer's clock isn't. A contest is loaded again when it starts, freezes or ends.
+
+A problem in a contest uses the same editor, but has no editorial, discussion, notes or link to share.
+
+Organizers work in `Admin/contest`.
 
 ## Data and colors
 

@@ -38,6 +38,8 @@ type themeStyle = {
 };
 
 type ClassicDescriptionProps = {
+  /** Then there is no editorial */
+  contestId?: string;
   problem: Problem;
   solution: Solution;
   submission: Submission;
@@ -46,6 +48,7 @@ type ClassicDescriptionProps = {
 };
 
 function ClassicDescription({
+  contestId,
   problem,
   solution,
   submission: { state: submission, start: submit },
@@ -139,13 +142,15 @@ function ClassicDescription({
           >
             Problem Statement
           </a>
-          <a
-            onClick={() => setActiveTab("editorial")}
-            role="tab"
-            className={isActiveTab("editorial")}
-          >
-            Editorial
-          </a>
+          {!contestId && (
+            <a
+              onClick={() => setActiveTab("editorial")}
+              role="tab"
+              className={isActiveTab("editorial")}
+            >
+              Editorial
+            </a>
+          )}
           <a
             onClick={() => setActiveTab("submissions")}
             role="tab"

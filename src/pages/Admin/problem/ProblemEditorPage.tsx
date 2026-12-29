@@ -72,7 +72,7 @@ function Editor({ problem }: { problem: AdminProblem }) {
         <h1>{draft.content.title || "Untitled"}</h1>
         <StatusChip status={status} />
         <span className="ws-muted text-sm">Version {version}</span>
-        {publishedVersion !== undefined && (
+        {publishedVersion !== undefined && status !== "reserved" && (
           <Link className="link text-sm" to={`/problems/${id}`}>
             See it as a user
           </Link>

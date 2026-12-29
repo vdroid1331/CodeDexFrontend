@@ -18,6 +18,9 @@ import HomePage from "./pages/Home/HomePage";
 import ProblemList from "./pages/Problems/ProblemList";
 
 const AdminPages = lazy(() => import("./pages/Admin/AdminPages"));
+const ContestPage = lazy(() => import("./pages/Contests/ContestPage"));
+const ContestProblemPage = lazy(() => import("./pages/Contests/ContestProblemPage"));
+const ContestsPage = lazy(() => import("./pages/Contests/ContestsPage"));
 const DiscussPage = lazy(() => import("./pages/Discuss/DiscussPage"));
 const EditListPage = lazy(() => import("./pages/Practice/EditListPage"));
 const EditPostPage = lazy(() => import("./pages/Discuss/WritePostPage").then(({ EditPostPage }) => ({ default: EditPostPage })));
@@ -27,11 +30,12 @@ const NewPostPage = lazy(() => import("./pages/Discuss/WritePostPage").then(({ N
 const NotesPage = lazy(() => import("./pages/Practice/NotesPage"));
 const PostPage = lazy(() => import("./pages/Discuss/PostPage"));
 const ProfilePage = lazy(() => import("./pages/Profile/ProfilePage"));
+const RatingsPage = lazy(() => import("./pages/Contests/RatingsPage"));
 const SettingsPage = lazy(() => import("./pages/Account/SettingsPage"));
 const SubmissionPage = lazy(() => import("./pages/Submissions/SubmissionPage"));
 const SubmissionsPage = lazy(() => import("./pages/Submissions/SubmissionsPage"));
 
-/** The problem page is not in here: it uses the whole window. */
+/** The problem pages are not in here: they use the whole window. */
 function WithNavbar() {
   return (
     <>
@@ -69,11 +73,22 @@ function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/problems/:idOrSlug" element={<ProblemPage />} />
+            <Route
+              path="/contests/:id/problems/:problemId"
+              element={
+                <Suspense fallback={<p className="p-8">Loading…</p>}>
+                  <ContestProblemPage />
+                </Suspense>
+              }
+            />
             <Route element={<WithNavbar />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/problems" element={<ProblemList />} />
               <Route path="/lists" element={<ListsPage />} />
               <Route path="/lists/:id" element={<ListPage />} />
+              <Route path="/contests" element={<ContestsPage />} />
+              <Route path="/contests/:id" element={<ContestPage />} />
+              <Route path="/ratings" element={<RatingsPage />} />
               <Route path="/discuss" element={<DiscussPage />} />
               <Route path="/discuss/:id" element={<PostPage />} />
               <Route path="/u/:username" element={<ProfilePage />} />
