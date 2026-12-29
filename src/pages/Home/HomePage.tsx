@@ -87,7 +87,7 @@ function Section({ title, more, children }: { title: string; more: string; child
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
   { icon: "run", title: "Run before you submit", text: "Try your code on the sample tests or on your own input." },
-  { icon: "testcase", title: "Verdicts as they happen", text: "Follow the judge test by test in C++, Java, Python, JavaScript and TypeScript." },
+  { icon: "testcase", title: "Verdicts as they happen", text: "Follow the judge test by test in C, C++, Java, Python, JavaScript and TypeScript." },
   { icon: "history", title: "Pick up where you left", text: "Every submission is kept, ready to be edited and sent again." },
 ];
 

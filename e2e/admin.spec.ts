@@ -157,6 +157,7 @@ test("a setter writes a problem, an admin publishes it, a user solves it, and al
   for (const [language, code] of [
     ["TypeScript", "function doubled(rows: number[][]): number[][] { return rows.map((row) => row.map((x) => 2 * x)); }"],
     ["C++", "class Solution { public: vector<vector<int>> doubled(vector<vector<int>>& rows) { for (auto& row : rows) for (int& x : row) x *= 2; return rows; } };"],
+    ["C", "int** doubled(int** rows, int rowsSize, int* rowsColSize, int* returnSize, int** returnColumnSizes) { for (int i = 0; i < rowsSize; i++) for (int j = 0; j < rowsColSize[i]; j++) rows[i][j] *= 2; *returnSize = rowsSize; *returnColumnSizes = rowsColSize; return rows; }"],
   ]) {
     await button(setter, language).click();
     await button(setter, `Add ${language}`).click();
@@ -173,7 +174,7 @@ test("a setter writes a problem, an admin publishes it, a user solves it, and al
   await expect(setter.getByRole("row")).toHaveCount(2);
   await setter.getByRole("tab", { name: "Checks and publishing" }).click();
   await button(setter, "Check the solutions").click();
-  await expect(setter.getByText("1 of 1 test")).toHaveCount(2);
+  await expect(setter.getByText("1 of 1 test")).toHaveCount(3);
   await setter.goto(`/problems/${id}`);
 
   // Everything can be turned off
