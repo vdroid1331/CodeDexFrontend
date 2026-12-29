@@ -1,6 +1,6 @@
 import { MAX_INPUT_LENGTH } from "codedex-shared/contracts";
 import { useState, DragEvent } from "react";
-import AceEditor from "react-ace";
+import ReactAce from "react-ace";
 import ReactMarkdown from "react-markdown";
 
 import "ace-builds/src-noconflict/theme-monokai";
@@ -35,6 +35,9 @@ import type { Run } from "../../hooks/useRun";
 import type { Solution } from "../../hooks/useSolution";
 import type { Submission } from "../../hooks/useSubmission";
 import toImageUrl from "../../utils/imageUrl";
+
+// react-ace is a CommonJS package. Vite gives us all of it, with the editor in `default`, unlike what its types say.
+const AceEditor = (ReactAce as unknown as { default?: typeof ReactAce }).default ?? ReactAce;
 
 type themeStyle = {
   themeName: string;
