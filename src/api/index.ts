@@ -31,6 +31,8 @@ export type Problem = {
   difficulty: Difficulty;
   editorial?: string;
   tags?: string[];
+  /** That companies ask it. Which ones is part of premium */
+  hasCompanies?: boolean;
   /** Only the sample tests: hidden ones are never sent */
   testCases?: { input: string; output: string }[];
   codeStubs: CodeStub[];
@@ -48,7 +50,7 @@ export type PageInfo = { page: number; limit: number; total: number; totalPages:
 export type ProblemPage = { problems: ProblemSummary[]; pagination: PageInfo };
 
 /** Empty text means no filter. */
-export type ProblemQuery = { page: number; search: string; difficulty: string; tag: string; progress: string; bookmarked: string };
+export type ProblemQuery = { page: number; search: string; difficulty: string; tag: string; company: string; progress: string; bookmarked: string };
 
 const request = async <T>(url: string): Promise<T> => (await send(url)).data;
 const requestAsUser = async <T>(url: string, body?: unknown): Promise<T> => (await sendAsUser(url, { body })).data;
@@ -71,6 +73,11 @@ export async function fetchTitles(ids: string[]): Promise<Record<string, Problem
 export function fetchTags() {
   return request<string[]>(`${PROBLEM_SERVICE_URL}/api/v1/problems/tags`);
 }
+
+/** Those with the most problems first. */
+export const fetchCompanies = () => request<{ name: string; count: number }[]>(`${PROBLEM_SERVICE_URL}/api/v1/problems/companies`);
+/** Only with premium. */
+export const fetchCompaniesOf = (problemId: string) => requestAsUser<string[]>(`${PROBLEM_SERVICE_URL}/api/v1/problems/${problemId}/companies`);
 
 export function fetchProblem(idOrSlug: string) {
   return request<Problem>(

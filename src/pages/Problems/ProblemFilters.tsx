@@ -1,12 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { PROBLEM_PROGRESS, type ProblemProgress } from "codedex-shared/contracts";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 import type { ProblemQuery } from "../../api";
-import { tagsQuery } from "../../api/queries";
+import { companiesQuery, tagsQuery } from "../../api/queries";
 import Icon from "../../components/Icon";
+import { useUser } from "../../api/session";
 import { DIFFICULTIES } from "../../constants/Difficulties";
+import { hasPremium } from "../../utils/premium";
 
 const SEARCH_DELAY_MS = 300;
 
@@ -18,11 +20,13 @@ type ProblemFiltersProps = Omit<ProblemQuery, "page"> & {
 };
 
 /** Changes the filters in the URL, which the list reads. */
-function ProblemFilters({ search, difficulty, tag, progress, bookmarked, hasProgress }: ProblemFiltersProps) {
+function ProblemFilters({ search, difficulty, tag, company, progress, bookmarked, hasProgress }: ProblemFiltersProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchText, setSearchText] = useState(search);
   // Without the tags the list still works, and it shows its own error if the service is down
   const { data: tags = [] } = useQuery(tagsQuery);
+  const { data: companies = [] } = useQuery(companiesQuery);
+  const isPremium = hasPremium(useUser());
   const searchField = useRef<HTMLInputElement>(null);
 
   const setFilter = useCallback(
@@ -97,6 +101,22 @@ function ProblemFilters({ search, difficulty, tag, progress, bookmarked, hasProg
           <option key={tag}>{tag}</option>
         ))}
       </select>
+      {companies.length > 0 &&
+        (isPremium ? (
+          <select className="select select-bordered select-sm max-w-52" aria-label="Company" value={company} onChange={(e) => setFilter("company", e.target.value)}>
+            <option value="">Any company</option>
+            {company && !companies.some(({ name }) => name === company) && <option>{company}</option>}
+            {companies.map(({ name, count }) => (
+              <option key={name} value={name}>
+                {name} ({count})
+              </option>
+            ))}
+          </select>
+        ) : (
+          <Link className="btn btn-sm" to="/premium" title={`Such as ${companies.slice(0, 3).map(({ name }) => name).join(", ")}. Part of premium`}>
+            By company
+          </Link>
+        ))}
       {hasProgress && (
         <select
           className="select select-bordered select-sm"
@@ -118,7 +138,7 @@ function ProblemFilters({ search, difficulty, tag, progress, bookmarked, hasProg
           Bookmarked
         </button>
       )}
-      {(search || difficulty || tag || progress || bookmarked) && (
+      {(search || difficulty || tag || company || progress || bookmarked) && (
         <button className="btn btn-ghost btn-sm" onClick={() => setSearchParams({})}>
           Clear
         </button>

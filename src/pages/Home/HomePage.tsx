@@ -13,7 +13,7 @@ import { Empty, Failure, Loading } from "../../components/States";
 import SubmissionList from "../../components/SubmissionList";
 import useTitle from "../../hooks/useTitle";
 
-const ALL: ProblemQuery = { page: 1, search: "", difficulty: "", tag: "", progress: "", bookmarked: "" };
+const ALL: ProblemQuery = { page: 1, search: "", difficulty: "", tag: "", company: "", progress: "", bookmarked: "" };
 const SHOWN = 5;
 
 function HomePage() {

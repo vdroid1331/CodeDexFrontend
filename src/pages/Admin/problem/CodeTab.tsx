@@ -1,4 +1,4 @@
-import type { Checker, CodeStub, Language, ProblemContent } from "codedex-shared/contracts";
+import { type Checker, type CodeStub, type Language, METHOD_LANGUAGES, type ProblemContent } from "codedex-shared/contracts";
 import { useState } from "react";
 
 import { generateCode } from "../../../api/admin";
@@ -28,11 +28,13 @@ function LanguageCode({ problemId, language, draft }: { problemId: string; langu
   const { content, change } = draft;
   const { run, isBusy, error } = useAction();
   const stub = content.codeStubs.find((stub) => stub.language === language);
+  // Around a query, there is no code
+  const hasMethod = METHOD_LANGUAGES.some((value) => value === language);
   if (!stub) {
-    const { signature } = content;
+    const signature = hasMethod ? content.signature : undefined;
     const add = async () => {
       const made = signature && (await generateCode(signature)).find((stub) => stub.language === language);
-      const added = made ?? { language, startSnippet: "", userSnippet: "", endSnippet: "" };
+      const added = made ?? { language, startSnippet: "", userSnippet: hasMethod ? "" : "-- Write your query here\n", endSnippet: "" };
       change(({ codeStubs }) => (codeStubs.some((stub) => stub.language === language) ? {} : { codeStubs: [...codeStubs, added] }));
     };
     return (
@@ -40,7 +42,7 @@ function LanguageCode({ problemId, language, draft }: { problemId: string; langu
         <button className="btn btn-sm" disabled={isBusy} onClick={() => run(add)}>
           Add {languageName(language)}
         </button>
-        <p className="ws-muted text-sm">{signature ? "Its code is made from the method above. Then only a reference solution is missing." : "Describe the method above to get the code made for you, or write it yourself."}</p>
+        <p className="ws-muted text-sm">{!hasMethod ? "The input of each test is SQL that makes the tables, and the output is what the query finds, as CSV with the names of the columns." : signature ? "Its code is made from the method above. Then only a reference solution is missing." : "Describe the method above to get the code made for you, or write it yourself."}</p>
         <ErrorText>{error}</ErrorText>
       </div>
     );
@@ -66,9 +68,9 @@ function LanguageCode({ problemId, language, draft }: { problemId: string; langu
   const editor = { language };
   return (
     <>
-      <CodeEditor {...editor} key={path("start")} path={path("start")} label="Before the solution" hint="Such as imports. Users don't see it" value={stub.startSnippet} onChange={(startSnippet) => setStub({ startSnippet })} />
+      {hasMethod && <CodeEditor {...editor} key={path("start")} path={path("start")} label="Before the solution" hint="Such as imports. Users don't see it" value={stub.startSnippet} onChange={(startSnippet) => setStub({ startSnippet })} />}
       <CodeEditor {...editor} key={path("user")} path={path("user")} label="What users start with" value={stub.userSnippet} onChange={(userSnippet) => setStub({ userSnippet })} />
-      <CodeEditor {...editor} key={path("end")} path={path("end")} label="After the solution" hint="Reads the input, calls the solution and prints the result. Users don't see it" value={stub.endSnippet} onChange={(endSnippet) => setStub({ endSnippet })} />
+      {hasMethod && <CodeEditor {...editor} key={path("end")} path={path("end")} label="After the solution" hint="Reads the input, calls the solution and prints the result. Users don't see it" value={stub.endSnippet} onChange={(endSnippet) => setStub({ endSnippet })} />}
       <CodeEditor
         {...editor}
         key={path("solution")}

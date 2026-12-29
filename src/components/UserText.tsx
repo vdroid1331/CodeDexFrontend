@@ -1,4 +1,5 @@
 import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 const components: Components = {
   a: ({ href, children }) => (
@@ -14,7 +15,7 @@ const components: Components = {
 function UserText({ markdown }: { markdown: string }) {
   return (
     <div className="ws-statement">
-      <ReactMarkdown components={components}>{markdown}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>{markdown}</ReactMarkdown>
     </div>
   );
 }

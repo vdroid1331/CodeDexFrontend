@@ -1,15 +1,22 @@
 import "../../../utils/monaco";
 
 import Editor, { OnMount } from "@monaco-editor/react";
+import { type Language, PAIR_DOCUMENT } from "codedex-shared/contracts";
+import type { editor } from "monaco-editor/editor/editor.api.js";
 import { useEffect, useRef, useState } from "react";
 
+import { MonacoBinding } from "y-monaco";
+import { UndoManager } from "yjs";
+
 import LoadedNotice from "../../../components/LoadedNotice";
+import type { Pair } from "../../../hooks/usePairRoom";
 import type { Solution } from "../../../hooks/useSolution";
 import Icon from "../../../components/Icon";
 import { EditorSettings, FONT_SIZES, TAB_SIZES, THEMES } from "../../../hooks/useEditorSettings";
 
 type CodePanelProps = {
-  problemId: string;
+  /** If the code belongs to a room */
+  pair?: Pair;
   solution: Solution;
   settings: EditorSettings;
   onChangeSettings: (changes: Partial<EditorSettings>) => void;
@@ -22,9 +29,10 @@ type CodePanelProps = {
 const COMMAND_KEY = /Mac/.test(navigator.userAgent) ? "⌘" : "Ctrl";
 
 function CodePanel(props: CodePanelProps) {
-  const { problemId, solution, settings, onChangeSettings, isExpanded, onToggleExpanded, onSubmit, onRun } = props;
+  const { pair, solution, settings, onChangeSettings, isExpanded, onToggleExpanded, onSubmit, onRun } = props;
   const [position, setPosition] = useState({ line: 1, column: 1 });
-  const [isReady, setIsReady] = useState(false);
+  const [mounted, setMounted] = useState<editor.IStandaloneCodeEditor | null>(null);
+  usePairEditor(mounted, pair, solution.language);
 
   // The editor keeps the first functions it gets, which would send old code
   const latest = useRef({ onSubmit, onRun });
@@ -49,12 +57,12 @@ function CodePanel(props: CodePanelProps) {
       setPosition({ line: position.lineNumber, column: position.column })
     );
     // The editor may still have older text for this language, from an earlier visit
-    if (editor.getValue() !== solution.code) editor.setValue(solution.code);
-    setIsReady(true);
+    if (!pair && editor.getValue() !== solution.code) editor.setValue(solution.code);
+    setMounted(editor);
   };
 
   const reset = () => {
-    if (window.confirm("Replace your code with the starter code?")) solution.reset();
+    if (window.confirm(pair ? "Replace the code of everyone with the starter code?" : "Replace your code with the starter code?")) solution.reset();
   };
 
   return (
@@ -100,9 +108,10 @@ function CodePanel(props: CodePanelProps) {
       <div className="min-h-0 flex-1">
         <Editor
           // One path per language, so that each keeps its own undo history
-          path={`${problemId}.${solution.language}`}
+          path={`${solution.path}.${solution.language}`}
           language={solution.monacoLanguage}
-          value={solution.code}
+          // In a room, the shared document changes the text
+          value={pair ? undefined : solution.code}
           theme={settings.theme}
           loading={<span className="ws-muted">Loading the editor…</span>}
           onMount={onMount}
@@ -133,9 +142,9 @@ function CodePanel(props: CodePanelProps) {
       </div>
 
       <div className="ws-footer">
-        <span>{solution.isChanged ? "Saved in this browser" : "Starter code"}</span>
+        <span>{pair ? "Shared with everyone in the room" : solution.isChanged ? "Saved in this browser" : "Starter code"}</span>
         <span className="ml-auto">{COMMAND_KEY} ' to run · {COMMAND_KEY} Enter to submit</span>
-        {isReady && (
+        {mounted && (
           <span className="tabular-nums">
             Ln {position.line}, Col {position.column}
           </span>
@@ -143,6 +152,37 @@ function CodePanel(props: CodePanelProps) {
       </div>
     </section>
   );
+}
+
+/** Connects the editor with the code of a room, and shows where the others are. */
+function usePairEditor(editor: editor.IStandaloneCodeEditor | null, pair: Pair | undefined, language: Language | undefined) {
+  const doc = pair?.doc;
+  const awareness = pair?.awareness;
+  useEffect(() => {
+    // By now, the editor has switched to the text of this language
+    const model = editor?.getModel();
+    if (!editor || !model || !doc || !awareness || !language) return;
+    const text = doc.getText(PAIR_DOCUMENT.code(language));
+    model.setEOL(0); // positions have to be the same on every system
+    const binding = new MonacoBinding(text, model, new Set([editor]), awareness);
+    // Undoes only what was written here. That of the editor would also undo the others
+    const undo = new UndoManager(text, { trackedOrigins: new Set([binding]) });
+    const keys = editor.onKeyDown((e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      const key = e.browserEvent.key.toLowerCase();
+      const isRedo = (key === "z" && e.shiftKey) || key === "y";
+      if (!isRedo && key !== "z") return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (isRedo) undo.redo();
+      else undo.undo();
+    });
+    return () => {
+      keys.dispose();
+      undo.destroy();
+      binding.destroy();
+    };
+  }, [editor, doc, awareness, language]);
 }
 
 type SettingsMenuProps = { settings: EditorSettings; onChange: (changes: Partial<EditorSettings>) => void };

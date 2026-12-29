@@ -1,10 +1,10 @@
-import { MAX_INPUT_LENGTH, type RunCase, type RunResult } from "codedex-shared/contracts";
+import { MAX_INPUT_LENGTH, type PairResult, type RunCase, type RunResult } from "codedex-shared/contracts";
 import { ReactNode, useState } from "react";
 import { Link } from "react-router";
 
 import { VERDICT_NAMES } from "../../../constants/Verdicts";
 import Ranking from "../../../components/Ranking";
-import { Block, Verdict } from "../../../components/Verdict";
+import { Block, Output, Verdict } from "../../../components/Verdict";
 import type { LiveState } from "../../../hooks/useLiveResult";
 import type { RunState } from "../../../hooks/useRun";
 import type { SubmissionState } from "../../../hooks/useSubmission";
@@ -22,17 +22,21 @@ type CasesProps = {
   onSelectCase: (selected: number | typeof CUSTOM) => void;
   customInput: string;
   onChangeCustomInput: (input: string) => void;
+  /** Outputs are tables then */
+  isSql: boolean;
 };
 
 type ResultPanelProps = CasesProps & {
   submission: SubmissionState;
   /** Shown instead of the submission, if there is one */
   run: RunState | null;
+  /** Shown instead of both: what someone else in the room ran or submitted */
+  shared: PairResult | null;
   tab: ResultTab;
   onChangeTab: (tab: ResultTab) => void;
 };
 
-function ResultPanel({ submission, run, tab, onChangeTab, ...cases }: ResultPanelProps) {
+function ResultPanel({ submission, run, shared, tab, onChangeTab, ...cases }: ResultPanelProps) {
   return (
     <section className="ws-panel" aria-label="Tests">
       <div className="ws-panel-header">
@@ -49,8 +53,15 @@ function ResultPanel({ submission, run, tab, onChangeTab, ...cases }: ResultPane
       <div className="ws-scroll p-4" role="tabpanel">
         {tab === "testcase" ? (
           <Cases {...cases} />
+        ) : shared ? (
+          <>
+            <p className="ws-muted mb-2 text-sm">
+              {shared.username} {shared.kind === "run" ? "ran" : "submitted"} this
+            </p>
+            {shared.kind === "run" ? <RunOutput key={shared.result.runId} result={shared.result} isSql={cases.isSql} /> : <Verdict result={shared.result} />}
+          </>
         ) : run ? (
-          <Result state={run} render={(result) => <RunOutput key={result.runId} result={result} />} />
+          <Result state={run} render={(result) => <RunOutput key={result.runId} result={result} isSql={cases.isSql} />} />
         ) : (
           <Result
             state={submission}
@@ -70,7 +81,7 @@ function ResultPanel({ submission, run, tab, onChangeTab, ...cases }: ResultPane
   );
 }
 
-function Cases({ samples, selectedCase, onSelectCase, customInput, onChangeCustomInput }: CasesProps) {
+function Cases({ samples, selectedCase, onSelectCase, customInput, onChangeCustomInput, isSql }: CasesProps) {
   return (
     <>
       <div className="mb-3 flex flex-wrap gap-2">
@@ -85,7 +96,7 @@ function Cases({ samples, selectedCase, onSelectCase, customInput, onChangeCusto
       </div>
       {selectedCase === CUSTOM ? (
         <label>
-          <span className="ws-label block">Input, written like in the samples</span>
+          <span className="ws-label block">{isSql ? "SQL that makes the tables" : "Input, written like in the samples"}</span>
           <textarea
             className="ws-block ws-input"
             spellCheck={false}
@@ -97,8 +108,8 @@ function Cases({ samples, selectedCase, onSelectCase, customInput, onChangeCusto
         </label>
       ) : (
         <>
-          <Block name="Input" text={samples[selectedCase].input} />
-          <Block name="Expected output" text={samples[selectedCase].output} />
+          <Block name={isSql ? "Tables" : "Input"} text={samples[selectedCase].input} />
+          <Output isSql={isSql} name="Expected output" text={samples[selectedCase].output} />
         </>
       )}
     </>
@@ -125,7 +136,7 @@ function Result<T>({ state, render }: { state: LiveState<T>; render: (result: T)
   return render(state.result);
 }
 
-function RunOutput({ result: { status, message, cases } }: { result: RunResult }) {
+function RunOutput({ result: { status, message, cases }, isSql }: { result: RunResult; isSql: boolean }) {
   const failed = cases.findIndex(({ verdict }) => verdict && verdict !== "AC");
   const [index, setIndex] = useState(Math.max(failed, 0));
 
@@ -151,9 +162,9 @@ function RunOutput({ result: { status, message, cases } }: { result: RunResult }
         ))}
         <span className="ws-muted text-sm">{timeMs} ms</span>
       </div>
-      <Block name="Input" text={input} />
-      <Block name="Your output" text={output} tone={verdict === "WA" ? "bad" : undefined} />
-      {expected !== undefined && <Block name="Expected output" text={expected} tone={verdict === "WA" ? "good" : undefined} />}
+      <Block name={isSql ? "Tables" : "Input"} text={input} />
+      <Output isSql={isSql} name="Your output" text={output} tone={verdict === "WA" ? "bad" : undefined} />
+      {expected !== undefined && <Output isSql={isSql} name="Expected output" text={expected} tone={verdict === "WA" ? "good" : undefined} />}
       {error && <Block name={verdict === "RE" || verdict === "MLE" ? "Error" : "Debug output (stderr)"} text={error} tone={verdict === "RE" ? "bad" : undefined} />}
     </div>
   );

@@ -12,6 +12,7 @@ import ProblemRows from "../../components/ProblemRows";
 import { Empty, Failure, Loading } from "../../components/States";
 import { DIFFICULTIES } from "../../constants/Difficulties";
 import useTitle from "../../hooks/useTitle";
+import { hasPremium } from "../../utils/premium";
 import { readPage } from "../../utils/page";
 import ProblemFilters from "./ProblemFilters";
 
@@ -24,6 +25,7 @@ function readQuery(searchParams: URLSearchParams): ProblemQuery {
     search: read("search"),
     difficulty: oneOf("difficulty", DIFFICULTIES.map(({ value }) => value)),
     tag: read("tag"),
+    company: read("company"),
     progress: oneOf("progress", PROBLEM_PROGRESS),
     bookmarked: oneOf("bookmarked", ["true"]),
   };
@@ -35,6 +37,7 @@ function ProblemList() {
   const [searchParams] = useSearchParams();
   const query = readQuery(searchParams);
   if (user === null) query.progress = query.bookmarked = ""; // guests have none
+  if (!hasPremium(user)) query.company = "";
   const { data, error, isPlaceholderData, refetch } = useQuery(problemsQuery(user === null ? null : user?.id, query));
 
   // The page links are at the bottom
@@ -67,9 +70,14 @@ function ProblemList() {
     <main className="page">
       <div className="mb-5 flex items-center justify-between gap-4">
         <h1>Problems</h1>
-        <Link className="btn btn-sm sm:hidden" to="/lists">
-          Lists
-        </Link>
+        <div className="flex gap-2 lg:hidden">
+          <Link className="btn btn-sm sm:hidden" to="/lists">
+            Lists
+          </Link>
+          <Link className="btn btn-sm" to="/interviews">
+            Interviews
+          </Link>
+        </div>
       </div>
       <div className="mb-5">
         <DailyCard />

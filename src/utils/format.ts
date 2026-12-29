@@ -17,6 +17,10 @@ export const fullTime = (date: string) => new Date(date).toLocaleString("en", { 
 
 export const formatMemory = (kb: number) => `${(kb / 1024).toLocaleString("en", { maximumFractionDigits: 1 })} MB`;
 
+/** From the smallest unit, such as paise. */
+export const formatPrice = (amount: number, currency: string) =>
+  new Intl.NumberFormat("en-IN", { style: "currency", currency, minimumFractionDigits: amount % 100 ? 2 : 0 }).format(amount / 100);
+
 export const plural = (count: number, one: string, many = `${one}s`) => `${count.toLocaleString("en")} ${count === 1 ? one : many}`;
 
 /** Such as "1:05:09", or "2 days 3 h" if it is long. */

@@ -22,7 +22,7 @@ const takesSubmissions = (contest: Contest) => (contest.phase === "running" ? Bo
 
 /** What was submitted and what became of it, with a way to go on from that code. */
 function Submission({ submission }: { submission: SubmissionDetails }) {
-  const { submissionId, problemId, contestId, language, code, status, createdAt } = submission;
+  const { submissionId, problemId, contestId, interviewId, language, code, status, createdAt } = submission;
   const navigate = useNavigate();
   const user = useUser();
   // During a contest, only its page has the problem
@@ -57,6 +57,14 @@ function Submission({ submission }: { submission: SubmissionDetails }) {
           </h1>
           <p className="ws-muted mt-1 text-sm">
             {languageName(language)} · <time dateTime={createdAt}>{fullTime(createdAt)}</time>
+            {interviewId && (
+              <>
+                {" · "}
+                <Link className="link" to={`/interviews/${interviewId}`}>
+                  Practice interview
+                </Link>
+              </>
+            )}
             {contest && (
               <>
                 {" · "}

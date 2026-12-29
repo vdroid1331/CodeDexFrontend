@@ -1,16 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
 import { Problem } from "../../../api";
-import type { Contest } from "../../../api/contests";
 import AccountMenu from "../../../components/AccountMenu";
 import { ThemeButton } from "../../../components/Navbar";
 import NotificationBell from "../../../components/NotificationBell";
 import SiteBanner from "../../../components/SiteBanner";
+import type { Pair } from "../../../hooks/usePairRoom";
 import type { Run } from "../../../hooks/useRun";
 import type { Solution } from "../../../hooks/useSolution";
 import type { Submission } from "../../../hooks/useSubmission";
-import ContestBar from "../ContestBar";
+import type { During } from "../during";
 import CodePanel from "./CodePanel";
 import Icon from "../../../components/Icon";
 import ResultPanel, { CUSTOM, ResultTab } from "./ResultPanel";
@@ -19,18 +19,23 @@ import SplitPane from "./SplitPane";
 import StatementPanel from "./StatementPanel";
 
 type WorkspaceProps = {
-  /** If the problem is solved in one */
-  contest?: Contest;
+  /** If the problem is solved in a contest or something else */
+  during?: During;
+  /** If the code belongs to a room */
+  pair?: Pair;
   problem: Problem;
   solution: Solution;
   submission: Submission;
   run: Run;
-  onUseClassic: () => void;
+  /** Missing in a room, because the classic editor can't share code */
+  onUseClassic?: () => void;
+  /** Missing if rooms make no sense here */
+  onPair?: () => void;
 };
 
 /** The problem page: statement on the left, editor and results on the right. */
 function Workspace(props: WorkspaceProps) {
-  const { contest, problem, solution, onUseClassic } = props;
+  const { during, pair, problem, solution, onUseClassic, onPair } = props;
   const { state, start: submit } = props.submission;
   const { state: runState, start: startRun } = props.run;
   const [settings, changeSettings] = useEditorSettings();
@@ -40,6 +45,16 @@ function Workspace(props: WorkspaceProps) {
   const [selectedCase, setSelectedCase] = useState<number | typeof CUSTOM>(problem.testCases?.length ? 0 : CUSTOM);
   const [customInput, setCustomInput] = useState(problem.testCases?.[0]?.input ?? "");
   const [isExpanded, setIsExpanded] = useState(false);
+  const [hidesShared, setHidesShared] = useState(false);
+
+  // Someone else in the room has a result
+  const shared = pair?.shared ?? null;
+  useEffect(() => {
+    if (!shared) return;
+    setHidesShared(false);
+    setResultTab("result");
+    setIsExpanded(false);
+  }, [shared]);
 
   const { language, code } = solution;
   const isBusy = state.phase === "judging" || runState.phase === "judging";
@@ -47,6 +62,7 @@ function Workspace(props: WorkspaceProps) {
 
   const showResult = (isRun: boolean) => {
     setIsRun(isRun);
+    setHidesShared(true);
     setResultTab("result");
     setIsExpanded(false); // or the result would be hidden
   };
@@ -73,9 +89,9 @@ function Workspace(props: WorkspaceProps) {
             <Icon name="code" />
             CodeDex
           </Link>
-          <Link to={contest ? `/contests/${contest.id}` : "/problems"} className="ws-link">
+          <Link to={during?.back.to ?? "/problems"} className="ws-link">
             <Icon name="back" />
-            <span className="max-md:sr-only">{contest ? "Contest" : "Problems"}</span>
+            <span className="max-md:sr-only">{during?.back.name ?? "Problems"}</span>
           </Link>
         </nav>
         <div className="flex gap-1">
@@ -89,17 +105,28 @@ function Workspace(props: WorkspaceProps) {
           </button>
         </div>
         <div className="flex items-center gap-1 justify-self-end">
-          <button className="ws-link" onClick={onUseClassic}>
-            <span className="max-md:hidden">Classic view</span>
-            <span className="md:hidden">Classic</span>
-          </button>
-          <ThemeButton />
+          {onPair && (
+            <button className="ws-link" onClick={onPair} title="Solve this together with others, in one editor" aria-label="Code together">
+              <Icon name="people" />
+              <span className="max-lg:hidden">Code together</span>
+            </button>
+          )}
+          {onUseClassic && (
+            <button className="ws-link" onClick={onUseClassic}>
+              <span className="max-md:hidden">Classic view</span>
+              <span className="md:hidden">Classic</span>
+            </button>
+          )}
+          {/* Phones have no room for it. All other pages have one */}
+          <span className="max-md:hidden">
+            <ThemeButton />
+          </span>
           <NotificationBell />
           <AccountMenu className="ws-link" />
         </div>
       </header>
 
-      {contest && <ContestBar contest={contest} problemId={problem._id} />}
+      {during?.bar}
       <main className="ws-main">
         <SplitPane
           direction="row"
@@ -108,7 +135,7 @@ function Workspace(props: WorkspaceProps) {
           label="Width of the statement"
           only={isExpanded ? 1 : undefined}
         >
-          <StatementPanel problem={problem} isContest={contest !== undefined} />
+          <StatementPanel problem={problem} hasHelp={during?.hasHelp ?? true} />
           <SplitPane
             direction="column"
             storageKey="codedex.split.code"
@@ -117,7 +144,7 @@ function Workspace(props: WorkspaceProps) {
             only={isExpanded ? 0 : undefined}
           >
             <CodePanel
-              problemId={problem._id}
+              pair={pair}
               solution={solution}
               settings={settings}
               onChangeSettings={changeSettings}
@@ -134,6 +161,8 @@ function Workspace(props: WorkspaceProps) {
               onChangeCustomInput={setCustomInput}
               submission={state}
               run={isRun ? runState : null}
+              shared={hidesShared ? null : shared}
+              isSql={language === "SQL"}
               tab={resultTab}
               onChangeTab={setResultTab}
             />

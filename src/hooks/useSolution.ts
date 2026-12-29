@@ -14,13 +14,16 @@ function readDrafts(key: string): Partial<Record<Language, string>> {
   return Object.fromEntries(Object.entries(saved).filter(([, code]) => typeof code === "string"));
 }
 
-/** The chosen language, and the user's code in each one. Both are kept after leaving the page. */
-export default function useSolution(problem: Problem) {
-  // Only languages this problem has driver code for can be judged
-  const languages = Languages.filter(({ value }) =>
-    problem.codeStubs.some((stub) => stub.language === value)
-  );
-  const draftsKey = `codedex.code.${problem._id}`;
+/** Only languages this problem has driver code for can be judged. */
+export const languagesOf = ({ codeStubs }: Problem) => Languages.filter(({ value }) => codeStubs.some((stub) => stub.language === value));
+
+/**
+ * The chosen language, and the user's code in each one. Both are kept after leaving the page.
+ * With `draftsOf`, such as an interview, it starts without the code from elsewhere.
+ */
+export default function useSolution(problem: Problem, draftsOf?: string) {
+  const languages = languagesOf(problem);
+  const draftsKey = `codedex.code.${draftsOf ? `${draftsOf}.` : ""}${problem._id}`;
   // An earlier submission that was opened to submit it again. From the very first render on, because
   // the editor would miss a change while it starts
   const [given] = useState(() => peekCode(problem._id));
@@ -59,6 +62,8 @@ export default function useSolution(problem: Problem) {
             dismiss: () => setIsLoaded(false),
           }
         : null,
+    /** Where the editor keeps this code, together with the language */
+    path: draftsKey,
     languages,
     language,
     editorMode: current?.editorMode ?? "text",
@@ -69,9 +74,10 @@ export default function useSolution(problem: Problem) {
       setChosen(value);
       save(LANGUAGE_KEY, value);
     },
-    setCode: (code: string) => language && saveDrafts({ ...drafts, [language]: code }),
-    reset: () => language && saveDrafts({ ...drafts, [language]: undefined }),
+    setCode: (code: string) => void (language && saveDrafts({ ...drafts, [language]: code })),
+    reset: () => void (language && saveDrafts({ ...drafts, [language]: undefined })),
   };
 }
 
-export type Solution = ReturnType<typeof useSolution>;
+type Loaded = { canUndo: boolean; undo: () => void; dismiss: () => void };
+export type Solution = Omit<ReturnType<typeof useSolution>, "loaded"> & { loaded: Loaded | null };

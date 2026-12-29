@@ -97,7 +97,7 @@ test("guests are asked to log in to see submissions", async ({ page }) => {
 test("pages fit on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const username = await register(page);
-  for (const path of ["/", "/problems", "/submissions", "/lists", "/lists?kind=mine", "/notes", "/settings", `/u/${username}`, "/problems/maximum-subarray"]) {
+  for (const path of ["/", "/problems", "/submissions", "/lists", "/lists?kind=mine", "/notes", "/settings", `/u/${username}`, "/interviews", "/premium", "/problems/maximum-subarray", "/problems/customers-who-never-ordered"]) {
     await page.goto(path);
     await expect(page.getByRole("status").filter({ hasText: "Loading…" })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(375);

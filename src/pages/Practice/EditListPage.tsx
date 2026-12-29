@@ -136,7 +136,7 @@ function AddProblems({ isFull, added, onAdd }: { isFull: boolean; added: Set<str
   const user = useUser();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const query = { page, search: search.trim(), difficulty: "", tag: "", progress: "", bookmarked: "" };
+  const query = { page, search: search.trim(), difficulty: "", tag: "", company: "", progress: "", bookmarked: "" };
   const { data, error, refetch } = useQuery(problemsQuery(user?.id, query));
   return (
     <section>
