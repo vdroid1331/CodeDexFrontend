@@ -1,6 +1,6 @@
 # CodeDex frontend
 
-The React app of CodeDex: find a problem, write a solution in C, C++, Java, Python, JavaScript or TypeScript, and watch it being judged live. [codedex-infra](https://github.com/vdroid1331/codedex-infra) explains how to run it with the services it needs.
+The React app of CodeDex: find a problem, write a solution in C, C++, Go, Java, Python, JavaScript or TypeScript, and watch it being judged live. [codedex-infra](https://github.com/vdroid1331/codedex-infra) explains how to run it with the services it needs.
 
 Built with React, TypeScript, Vite, TanStack Query, Tailwind CSS and DaisyUI.
 

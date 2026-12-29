@@ -136,7 +136,7 @@ function CodeTab({ problemId, draft }: { problemId: string; draft: DraftState })
 
       <h2 className="mt-4">Limits for each test</h2>
       <div className="admin-pair">
-        <NumberField label="Time in milliseconds" hint="100 to 10000. Empty for the usual one. All languages but C and C++ get twice as much" min={100} max={10000} value={limits.timeMs} onChange={(timeMs) => setLimits({ timeMs })} />
+        <NumberField label="Time in milliseconds" hint="100 to 10000. Empty for the usual one. All languages but C, C++ and Go get twice as much" min={100} max={10000} value={limits.timeMs} onChange={(timeMs) => setLimits({ timeMs })} />
         <NumberField label="Memory in MB" hint="128 to 1024. Empty for the usual one" min={128} max={1024} value={limits.memoryMb} onChange={(memoryMb) => setLimits({ memoryMb })} />
       </div>
     </div>
