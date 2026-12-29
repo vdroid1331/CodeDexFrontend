@@ -12,7 +12,7 @@ You need Node.js 24, and the services running.
     cp .env.example .env
     npm run dev
 
-Then open http://localhost:5173. `.env` holds the addresses of the problem, submission, socket and auth services.
+Then open http://localhost:5173. `.env` holds the addresses of the problem, submission, socket, auth and AI services.
 
 | Command | What it does |
 |---|---|
@@ -59,13 +59,19 @@ Next to the statement, you can bookmark a problem, add it to a list and write no
 
 What users write is Markdown. `components/UserText.tsx` shows HTML as text and loads no images, because their owner would learn who reads them.
 
+## AI feedback
+
+The **Hints** tab of a problem has three hints that are opened one by one. After a submission, there is **Explain my failure** or **Review my code**, also on its page. All of them say who sees the code and how many requests are left. Without a configured model, or when an admin has turned it off, the buttons aren't there.
+
+`useAIFeedback` asks, and waits for the answer from the socket. It also asks the server now and then, in case the connection was lost.
+
 ## Submitting again
 
 **Edit and submit again** on a submission opens its problem with that code in that language, and does not submit it. If you had other code there, you can bring it back. `src/utils/handOver.ts` hands the code over in memory, so a reload keeps your latest changes.
 
 ## Admin panel
 
-`src/pages/Admin` is only loaded when it is opened. `sections.ts` lists its pages with the permission each one needs: dashboard, problems, contests, submissions, reports, users, judge, settings and audit log. That only hides them: the services check every request themselves.
+`src/pages/Admin` is only loaded when it is opened. `sections.ts` lists its pages with the permission each one needs: dashboard, problems, contests, submissions, reports, users, judge, AI, settings and audit log. That only hides them: the services check every request themselves.
 
 A problem is edited in `Admin/problem`. **Save** makes a new version, and if someone else saved in the meantime, says so instead of overwriting it. Unsaved changes stay in the browser's local storage, so a reload loses nothing.
 

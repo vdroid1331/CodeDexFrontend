@@ -10,11 +10,12 @@ import useTitle from "../../hooks/useTitle";
 import { ConfirmDialog, ErrorText } from "./parts";
 
 type Editable = Omit<SiteSettings, "languages">;
-const SWITCHES: { name: "registration" | "submissions" | "runs" | "maintenance"; label: string; hint: string }[] = [
+const SWITCHES: { name: "registration" | "submissions" | "runs" | "ai" | "maintenance"; label: string; hint: string }[] = [
   { name: "registration", label: "New accounts", hint: "Whether people can sign up" },
   { name: "submissions", label: "Submissions", hint: "Whether code can be submitted" },
   { name: "runs", label: "Runs", hint: "Whether code can be tried out without submitting it" },
-  { name: "maintenance", label: "Maintenance", hint: "Turns all three off, except for admins, and says so on every page" },
+  { name: "ai", label: "AI feedback", hint: "Explanations, hints and code reviews by a language model. Judging works without it" },
+  { name: "maintenance", label: "Maintenance", hint: "Turns all of these off, except for admins, and says so on every page" },
 ];
 
 function Form({ settings }: { settings: Editable }) {
@@ -74,8 +75,8 @@ function SettingsPage() {
   useTitle("Site settings");
   const { data, error, refetch } = useQuery(settingsQuery);
   const form = () => {
-    const { announcement, maintenance, registration, submissions, runs } = data!;
-    return <Form settings={{ announcement, maintenance, registration, submissions, runs }} />;
+    const { announcement, maintenance, registration, submissions, runs, ai } = data!;
+    return <Form settings={{ announcement, maintenance, registration, submissions, runs, ai }} />;
   };
   return (
     <>

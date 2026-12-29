@@ -2,6 +2,7 @@ const PATHS = {
   code: "M8 7l-5 5 5 5M16 7l5 5-5 5",
   description: "M6 3h9l4 4v14H6zM9 11h7M9 15h7",
   editorial: "M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14",
+  hint: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z",
   history: "M12 7v5l3 2M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.5h4.5",
   testcase: "M4 4h16v16H4zM8 12l3 3 5-6",
   result: "M5 21V4M5 5h13l-3 4 3 4H5",

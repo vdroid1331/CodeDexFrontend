@@ -3,6 +3,7 @@ import "./admin.css";
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from "react-router";
 
 import { useUser } from "../../api/session";
+import AIPage from "./AIPage";
 import AuditPage from "./AuditPage";
 import ContestEditorPage from "./contest/ContestEditorPage";
 import ContestsPage from "./contest/ContestsPage";
@@ -68,6 +69,7 @@ function AdminPages() {
         <Route path="users" element={<UsersPage />} />
         <Route path="users/:id" element={<UserPage />} />
         <Route path="judge" element={<JudgePage />} />
+        <Route path="ai" element={<AIPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="audit" element={<AuditPage />} />
         <Route path="*" element={null} />

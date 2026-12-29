@@ -12,6 +12,7 @@ export const SECTIONS: { path: string; name: string; anyOf: Permission[] }[] = [
   { path: "reports", name: "Reports", anyOf: ["discussion:moderate"] },
   { path: "users", name: "Users", anyOf: ["user:suspend"] },
   { path: "judge", name: "Judge", anyOf: ["queue:manage"] },
+  { path: "ai", name: "AI", anyOf: ["queue:manage"] },
   { path: "settings", name: "Settings", anyOf: ["settings:manage"] },
   { path: "audit", name: "Audit log", anyOf: ["audit:read"] },
 ];

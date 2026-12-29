@@ -3,6 +3,7 @@ import { ReactNode, useState } from "react";
 import { Link } from "react-router";
 
 import { VERDICT_NAMES } from "../../../constants/Verdicts";
+import AIFeedback from "../../../components/AIFeedback";
 import Ranking from "../../../components/Ranking";
 import { Block, Output, Verdict } from "../../../components/Verdict";
 import type { LiveState } from "../../../hooks/useLiveResult";
@@ -27,6 +28,8 @@ type CasesProps = {
 };
 
 type ResultPanelProps = CasesProps & {
+  /** False in contests and interviews */
+  hasHelp: boolean;
   submission: SubmissionState;
   /** Shown instead of the submission, if there is one */
   run: RunState | null;
@@ -36,7 +39,7 @@ type ResultPanelProps = CasesProps & {
   onChangeTab: (tab: ResultTab) => void;
 };
 
-function ResultPanel({ submission, run, shared, tab, onChangeTab, ...cases }: ResultPanelProps) {
+function ResultPanel({ hasHelp, submission, run, shared, tab, onChangeTab, ...cases }: ResultPanelProps) {
   return (
     <section className="ws-panel" aria-label="Tests">
       <div className="ws-panel-header">
@@ -69,6 +72,7 @@ function ResultPanel({ submission, run, shared, tab, onChangeTab, ...cases }: Re
               <>
                 <Verdict result={result} />
                 {result.status === "AC" && <Ranking submissionId={result.submissionId} language={languageName(result.language)} />}
+                {hasHelp && <AIFeedback key={result.submissionId} submissionId={result.submissionId} status={result.status} />}
                 <Link className="link mt-3 inline-block text-sm" to={`/submissions/${result.submissionId}`}>
                   View this submission
                 </Link>

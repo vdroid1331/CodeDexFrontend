@@ -181,6 +181,7 @@ test("a setter writes a problem, an admin publishes it, a user solves it, and al
   // Everything can be turned off
   await admin.goto("/admin/settings");
   await admin.getByLabel("Maintenance").check();
+  await admin.getByLabel("AI feedback").uncheck();
   await button(admin, "Save").click();
   await inDialog(admin, "Start").click();
   await expect(admin.getByText(/^Saved/)).toBeVisible();
@@ -193,7 +194,11 @@ test("a setter writes a problem, an admin publishes it, a user solves it, and al
     await solve();
     await expect(setter.getByText("CodeDex is being worked on. Please try again later.")).toBeVisible();
   } finally {
+    await admin.goto("/admin/ai");
+    await expect(admin.getByText("AI feedback is turned off")).toBeVisible();
+    await admin.goto("/admin/settings");
     await admin.getByLabel("Maintenance").uncheck();
+    await admin.getByLabel("AI feedback").check();
     await button(admin, "Save").click();
     await expect(admin.getByText(/^Saved/)).toBeVisible();
   }
@@ -220,7 +225,7 @@ test("a setter writes a problem, an admin publishes it, a user solves it, and al
   expect((await download).suggestedFilename()).toMatch(/^audit-log-.*\.csv$/);
 
   await admin.setViewportSize({ width: 375, height: 812 });
-  for (const path of ["dashboard", "problems", "contests", `problems/${id}`, `problems/${id}?tab=code`, "submissions", "rejudges", "reports", "users", "judge", "settings", "audit"]) {
+  for (const path of ["dashboard", "problems", "contests", `problems/${id}`, `problems/${id}?tab=code`, "submissions", "rejudges", "reports", "users", "judge", "ai", "settings", "audit"]) {
     await admin.goto(`/admin/${path}`);
     await expect(admin.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(admin.getByRole("status").filter({ hasText: "Loading…" })).toHaveCount(0);
