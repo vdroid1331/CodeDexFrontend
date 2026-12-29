@@ -85,6 +85,12 @@ export function fetchProblem(idOrSlug: string) {
   );
 }
 
+/** Up to five, the most similar first. */
+export async function fetchSimilar(problemId: string): Promise<ProblemSummary[]> {
+  const token = await getAccessToken().catch(() => null);
+  return (await (token ? sendAsUser : send)(`${PROBLEM_SERVICE_URL}/api/v1/problems/${problemId}/similar`)).data;
+}
+
 export function createSubmission(submission: CreateSubmission) {
   return requestAsUser<SubmissionResult>(`${SUBMISSION_SERVICE_URL}/api/v1/submissions`, {
     ...submission,

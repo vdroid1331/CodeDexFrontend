@@ -10,7 +10,7 @@ import useTitle from "../../hooks/useTitle";
 const number = (value: number) => value.toLocaleString("en");
 const KINDS = { explain: "Explanations", hints: "Hints", review: "Code reviews", interview: "Answers of the interviewer", rubric: "Feedback on interviews", tests: "Ideas for tests", draft: "Drafts of problems", match: "Compared solutions" };
 
-function Usage({ usage: { models, kinds, perUser, perMinute, promptVersion, resetsAt } }: { usage: AIUsage }) {
+function Usage({ usage: { models, kinds, embedding, perUser, perMinute, promptVersion, resetsAt } }: { usage: AIUsage }) {
   return (
     <>
       <section className="card-box mb-5" aria-label="Models">
@@ -43,6 +43,12 @@ function Usage({ usage: { models, kinds, perUser, perMinute, promptVersion, rese
               </tbody>
             </table>
           </div>
+        )}
+        {embedding && (
+          <p className="ws-muted mt-3 text-sm">
+            Similar problems are found with <span className="admin-mono">{embedding.name}</span> from {embedding.provider}: {number(embedding.used)} of {number(embedding.limit)} requests used today, one for each new
+            problem{embedding.isSpent && ". The rest has to wait until tomorrow"}.
+          </p>
         )}
       </section>
       <section className="card-box mb-5" aria-label="Last 7 days">

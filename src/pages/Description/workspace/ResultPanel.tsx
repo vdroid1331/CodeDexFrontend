@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { VERDICT_NAMES } from "../../../constants/Verdicts";
 import AIFeedback from "../../../components/AIFeedback";
 import Ranking from "../../../components/Ranking";
+import { TryNext } from "../../../components/SimilarProblems";
 import { Block, Output, Verdict } from "../../../components/Verdict";
 import type { LiveState } from "../../../hooks/useLiveResult";
 import type { RunState } from "../../../hooks/useRun";
@@ -76,6 +77,7 @@ function ResultPanel({ hasHelp, submission, run, shared, tab, onChangeTab, ...ca
                 <Link className="link mt-3 inline-block text-sm" to={`/submissions/${result.submissionId}`}>
                   View this submission
                 </Link>
+                {hasHelp && result.status === "AC" && <TryNext problemId={result.problemId} />}
               </>
             )}
           />

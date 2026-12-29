@@ -58,6 +58,7 @@ test("hints, an explanation and a review", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Interview" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Submissions" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Hints" })).toHaveCount(0);
+  await expect(page.getByText("Similar problems")).toHaveCount(0);
   await page.getByRole("tab", { name: "Interviewer" }).click();
   const conversation = page.getByRole("list", { name: "Conversation" });
   await expect(conversation.getByRole("listitem")).toHaveCount(1);
