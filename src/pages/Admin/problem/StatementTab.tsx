@@ -5,7 +5,8 @@ import Statement from "../../../components/Statement";
 import { DIFFICULTIES } from "../../../constants/Difficulties";
 import type { DraftState } from "./useDraft";
 
-function Tags({ tags, onChange }: { tags: string[]; onChange: (tags: string[]) => void }) {
+/** `one` is what a single one is called. */
+function Tags({ name, one, hint, tags, onChange }: { name: string; one: string; hint?: string; tags: string[]; onChange: (tags: string[]) => void }) {
   const [text, setText] = useState("");
   const add = () => {
     const added = text.split(",").map((tag) => tag.trim()).filter(Boolean);
@@ -15,10 +16,10 @@ function Tags({ tags, onChange }: { tags: string[]; onChange: (tags: string[]) =
   return (
     <div>
       <label className="flex flex-col gap-1">
-        <span className="font-medium">Tags</span>
+        <span className="font-medium">{name}</span>
         <input
           className="input input-bordered input-sm"
-          placeholder="Type a tag and press Enter"
+          placeholder={`Type a ${one} and press Enter`}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onBlur={add}
@@ -28,10 +29,11 @@ function Tags({ tags, onChange }: { tags: string[]; onChange: (tags: string[]) =
             add();
           }}
         />
+        {hint && <span className="ws-muted text-xs">{hint}</span>}
       </label>
       <div className="mt-2 flex flex-wrap gap-2">
         {tags.map((tag) => (
-          <button key={tag} className="ws-chip" aria-label={`Remove the tag ${tag}`} onClick={() => onChange(tags.filter((other) => other !== tag))}>
+          <button key={tag} className="ws-chip" aria-label={`Remove the ${one} ${tag}`} onClick={() => onChange(tags.filter((other) => other !== tag))}>
             {tag} ×
           </button>
         ))}
@@ -81,7 +83,8 @@ function StatementTab({ draft: { content, change } }: { draft: DraftState }) {
             ))}
           </select>
         </label>
-        <Tags tags={content.tags} onChange={(tags) => set({ tags })} />
+        <Tags name="Tags" one="tag" tags={content.tags} onChange={(tags) => set({ tags })} />
+        <Tags name="Companies" one="company" hint="Who asks it in interviews. Shown to users with premium" tags={content.companies} onChange={(companies) => set({ companies })} />
       </div>
       <Markdown label="Statement" hint="Markdown, with examples and constraints" value={content.description} onChange={(description) => set({ description })} />
       <Markdown label="Editorial" hint="How to solve it. Everyone can read it, so it can stay empty" value={content.editorial} onChange={(editorial) => set({ editorial })} />

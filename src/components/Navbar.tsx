@@ -23,6 +23,10 @@ function Navbar() {
         <NavLink to="/contests" className={linkClass}>
           Contests
         </NavLink>
+        {/* The page with the problems has a link, too */}
+        <NavLink to="/interviews" className={(state) => `${linkClass(state)} max-lg:!hidden`}>
+          Interviews
+        </NavLink>
         {/* Phones have no room for it. The page with the problems has a link, too */}
         <NavLink to="/lists" className={(state) => `${linkClass(state)} max-sm:!hidden`}>
           Lists

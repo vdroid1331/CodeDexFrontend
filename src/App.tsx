@@ -25,12 +25,17 @@ const ContestsPage = lazy(() => import("./pages/Contests/ContestsPage"));
 const DiscussPage = lazy(() => import("./pages/Discuss/DiscussPage"));
 const EditListPage = lazy(() => import("./pages/Practice/EditListPage"));
 const EditPostPage = lazy(() => import("./pages/Discuss/WritePostPage").then(({ EditPostPage }) => ({ default: EditPostPage })));
+const InterviewPage = lazy(() => import("./pages/Interviews/InterviewPage"));
+const InterviewProblemPage = lazy(() => import("./pages/Interviews/InterviewProblemPage"));
+const InterviewsPage = lazy(() => import("./pages/Interviews/InterviewsPage"));
 const ListPage = lazy(() => import("./pages/Practice/ListPage"));
 const ListsPage = lazy(() => import("./pages/Practice/ListsPage"));
 const NewPostPage = lazy(() => import("./pages/Discuss/WritePostPage").then(({ NewPostPage }) => ({ default: NewPostPage })));
 const NotesPage = lazy(() => import("./pages/Practice/NotesPage"));
 const NotificationsPage = lazy(() => import("./pages/Account/NotificationsPage"));
+const PairPage = lazy(() => import("./pages/Pair/PairPage"));
 const PostPage = lazy(() => import("./pages/Discuss/PostPage"));
+const PremiumPage = lazy(() => import("./pages/Premium/PremiumPage"));
 const ProfilePage = lazy(() => import("./pages/Profile/ProfilePage"));
 const RatingsPage = lazy(() => import("./pages/Contests/RatingsPage"));
 const SettingsPage = lazy(() => import("./pages/Account/SettingsPage"));
@@ -77,13 +82,16 @@ function App() {
             <Routes>
               <Route path="/problems/:idOrSlug" element={<ProblemPage />} />
               <Route
-                path="/contests/:id/problems/:problemId"
                 element={
                   <Suspense fallback={<p className="p-8">Loading…</p>}>
-                    <ContestProblemPage />
+                    <Outlet />
                   </Suspense>
                 }
-              />
+              >
+                <Route path="/contests/:id/problems/:problemId" element={<ContestProblemPage />} />
+                <Route path="/interviews/:id/problems/:problemId" element={<InterviewProblemPage />} />
+                <Route path="/pair/:roomId" element={<PairPage />} />
+              </Route>
               <Route element={<WithNavbar />}>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/problems" element={<ProblemList />} />
@@ -92,6 +100,7 @@ function App() {
                 <Route path="/contests" element={<ContestsPage />} />
                 <Route path="/contests/:id" element={<ContestPage />} />
                 <Route path="/ratings" element={<RatingsPage />} />
+                <Route path="/premium" element={<PremiumPage />} />
                 <Route path="/discuss" element={<DiscussPage />} />
                 <Route path="/discuss/:id" element={<PostPage />} />
                 <Route path="/u/:username" element={<ProfilePage />} />
@@ -101,6 +110,8 @@ function App() {
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route element={<RequireUser />}>
+                  <Route path="/interviews" element={<InterviewsPage />} />
+                  <Route path="/interviews/:id" element={<InterviewPage />} />
                   <Route path="/submissions" element={<SubmissionsPage />} />
                   <Route path="/submissions/:id" element={<SubmissionPage />} />
                   <Route path="/lists/:id/edit" element={<EditListPage />} />

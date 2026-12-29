@@ -423,6 +423,25 @@ button.ws-chip:hover {
   text-decoration: underline;
 }
 
+.ws-statement table {
+  display: block;
+  overflow-x: auto;
+  width: fit-content;
+  max-width: 100%;
+  font-size: 14px;
+}
+
+.ws-statement :is(th, td) {
+  padding: 4px 14px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.ws-statement th {
+  background: var(--raised);
+  font-weight: 600;
+}
+
 .ws-statement img {
   max-width: 100%;
   border-radius: 8px;
@@ -892,4 +911,74 @@ button.ws-chip .ws-icon {
   min-width: 0;
   padding: 8px 20px 0;
   font-size: 14px;
+}
+
+/* What a query found */
+.result-table {
+  overflow: auto;
+  max-height: 320px;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  font: 13px/1.5 "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+
+.result-table.ws-good {
+  border-color: color-mix(in srgb, var(--good) 45%, transparent);
+}
+
+.result-table.ws-bad {
+  border-color: color-mix(in srgb, var(--bad) 45%, transparent);
+}
+
+.result-table :is(th, td) {
+  padding: 4px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: pre;
+}
+
+.result-table td {
+  color: var(--text);
+}
+
+.result-table td.ws-muted {
+  color: var(--muted);
+}
+
+.result-table p {
+  padding: 4px 14px;
+}
+
+/* The cursors of the others in a room. Their colors and names are set in PairCursors */
+.yRemoteSelection {
+  background: color-mix(in srgb, var(--cursor) 30%, transparent);
+}
+
+.yRemoteSelectionHead {
+  position: absolute;
+  box-sizing: border-box;
+  height: 100%;
+  border-left: 2px solid var(--cursor);
+}
+
+.yRemoteSelectionHead::after {
+  position: absolute;
+  top: -1.1em;
+  left: -2px;
+  z-index: 5;
+  padding: 0 5px;
+  border-radius: 4px 4px 4px 0;
+  background: var(--cursor);
+  color: #fff;
+  font: 600 10px/1.5 system-ui, sans-serif;
+  white-space: nowrap;
+  content: var(--cursor-name);
+}
+
+/* On the first line, there is no room above */
+.view-line[style*="top:0px"] .yRemoteSelectionHead::after {
+  top: 1.2em;
 }

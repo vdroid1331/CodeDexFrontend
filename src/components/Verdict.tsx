@@ -2,12 +2,14 @@ import type { SubmissionResult } from "codedex-shared/contracts";
 
 import { VERDICT_NAMES } from "../constants/Verdicts";
 import { formatMemory } from "../utils/format";
+import ResultTable from "./ResultTable";
 
-type VerdictOf = Pick<SubmissionResult, "status" | "passed" | "total" | "timeMs" | "memoryKb" | "message">;
+type VerdictOf = Pick<SubmissionResult, "status" | "language" | "passed" | "total" | "timeMs" | "memoryKb" | "message">;
 
 /** The verdict, how far it got and what went wrong. */
-export function Verdict({ result: { status, passed = 0, total = 0, timeMs, memoryKb, message } }: { result: VerdictOf }) {
+export function Verdict({ result: { status, language, passed = 0, total = 0, timeMs, memoryKb, message } }: { result: VerdictOf }) {
   const hasRun = status !== "CE" && status !== "IE";
+  const isSql = language === "SQL";
   const failed = message ? readWrongAnswer(message) : null;
   return (
     <div role="status">
@@ -29,8 +31,8 @@ export function Verdict({ result: { status, passed = 0, total = 0, timeMs, memor
         <>
           <p className="ws-muted my-3 text-sm">{failed.title}</p>
           <Block name="Input" text={failed.input} />
-          <Block name="Your output" text={failed.actual} tone="bad" />
-          <Block name="Expected output" text={failed.expected} tone="good" />
+          <Output isSql={isSql} name="Your output" text={failed.actual} tone="bad" />
+          <Output isSql={isSql} name="Expected output" text={failed.expected} tone="good" />
         </>
       ) : (
         message && <pre className={`ws-block mt-3 ${hasRun ? "" : "ws-bad"}`}>{message}</pre>
@@ -39,7 +41,14 @@ export function Verdict({ result: { status, passed = 0, total = 0, timeMs, memor
   );
 }
 
-export function Block({ name, text, tone }: { name: string; text: string; tone?: "good" | "bad" }) {
+type BlockProps = { name: string; text: string; tone?: "good" | "bad" };
+
+/** What a program printed, or the table that a query found. */
+export function Output({ isSql, text, ...props }: BlockProps & { isSql: boolean }) {
+  return isSql ? <ResultTable csv={text} {...props} /> : <Block text={text} {...props} />;
+}
+
+export function Block({ name, text, tone }: BlockProps) {
   return (
     <div className="mb-3">
       <div className="ws-label">{name}</div>

@@ -1,6 +1,6 @@
 # CodeDex frontend
 
-The React app of CodeDex: find a problem, write a solution in C, C++, Go, Java, Python, JavaScript or TypeScript, and watch it being judged live. [codedex-infra](https://github.com/vdroid1331/codedex-infra) explains how to run it with the services it needs.
+The React app of CodeDex: find a problem, write a solution in C, C++, Go, Java, Python, JavaScript, TypeScript or SQL, and watch it being judged live. [codedex-infra](https://github.com/vdroid1331/codedex-infra) explains how to run it with the services it needs.
 
 Built with React, TypeScript, Vite, TanStack Query, Tailwind CSS and DaisyUI.
 
@@ -19,7 +19,7 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `npm run dev` | Development server |
 | `npm run build` | Type check and production build |
 | `npm run lint` | ESLint |
-| `npm run test:e2e` | Tests in the installed Chrome. They need the whole system: `E2E_URL` and `E2E_MAIL_URL` say where, if not at http://localhost:8080 and http://localhost:8025. The admin and contest tests use Docker Compose to make an admin and to move a contest in time, in `../codedex-infra`, or in `E2E_INFRA` |
+| `npm run test:e2e` | Tests in the installed Chrome. They need the whole system, with its test payments: `E2E_URL` and `E2E_MAIL_URL` say where, if not at http://localhost:8080 and http://localhost:8025. The admin and contest tests use Docker Compose to make an admin and to move a contest in time, in `../codedex-infra`, or in `E2E_INFRA` |
 
 ## Pages
 
@@ -30,6 +30,10 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `/problems/:slug` | One problem, with the editor |
 | `/contests`, `/contests/:id` | Contests, with their problems, standings and announcements |
 | `/contests/:id/problems/:problemId` | A problem in a contest, with the time that is left |
+| `/interviews`, `/interviews/:id` | Practice interviews: random problems and a clock, and afterwards a score |
+| `/interviews/:id/problems/:problemId` | A problem in an interview, without anything that helps |
+| `/pair/:roomId` | A problem that several users solve in the same editor |
+| `/premium` | What premium has, the plans and your orders |
 | `/ratings` | The best users in contests |
 | `/lists`, `/lists/:id`, `/lists/:id/edit` | Problem lists and study plans: recommended, from others and your own |
 | `/notes` | Your notes about problems |
@@ -74,6 +78,26 @@ Filters and page numbers are in the address, so a view can be bookmarked or sent
 A problem in a contest uses the same editor, but has no editorial, discussion, notes or link to share.
 
 Organizers work in `Admin/contest`.
+
+## Interviews
+
+`src/api/interviews.ts` knows the server's clock, too. Code in an interview has drafts of its own, so it starts without what you wrote before.
+
+`During` (`src/pages/Description/during.ts`) is all that the editor knows about contests, interviews and rooms: what is sent along, the bar above the problem, and whether there is help.
+
+## Coding together
+
+**Code together** on a problem opens a room with your code. Everyone who gets the link can write in it, choose the language and run the code, and all see the results.
+
+`usePairRoom` keeps the shared document ([Yjs](https://github.com/yjs/yjs)) and sends changes over the Socket.io connection. After a lost connection, both sides send each other what they missed. `y-monaco` connects it with the editor. It asks for an old address of Monaco, which `vite.config.ts` maps to the current one. The classic view can't share code.
+
+## SQL problems
+
+What a query finds is shown as a table. The statement's inputs are the SQL that makes the tables, and your own input can be, too.
+
+## Premium
+
+**Buy** leads to the page of the payment provider, and back to `/premium?order=…`. That page waits until the server has heard from the provider, then gets a new access token with the new permissions.
 
 ## Data and colors
 

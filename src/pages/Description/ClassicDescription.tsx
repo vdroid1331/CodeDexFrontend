@@ -9,6 +9,7 @@ import "ace-builds/src-noconflict/mode-c_cpp";
 import "ace-builds/src-noconflict/mode-golang";
 import "ace-builds/src-noconflict/mode-java";
 import "ace-builds/src-noconflict/mode-javascript";
+import "ace-builds/src-noconflict/mode-pgsql";
 import "ace-builds/src-noconflict/mode-python";
 import "ace-builds/src-noconflict/mode-typescript";
 import "ace-builds/src-noconflict/ext-language_tools";
@@ -41,8 +42,8 @@ type themeStyle = {
 };
 
 type ClassicDescriptionProps = {
-  /** Then there is no editorial */
-  contestId?: string;
+  /** Without it, there is no editorial */
+  hasHelp: boolean;
   problem: Problem;
   solution: Solution;
   submission: Submission;
@@ -51,7 +52,7 @@ type ClassicDescriptionProps = {
 };
 
 function ClassicDescription({
-  contestId,
+  hasHelp,
   problem,
   solution,
   submission: { state: submission, start: submit },
@@ -145,7 +146,7 @@ function ClassicDescription({
           >
             Problem Statement
           </a>
-          {!contestId && (
+          {hasHelp && (
             <a
               onClick={() => setActiveTab("editorial")}
               role="tab"

@@ -5,6 +5,8 @@ import { isJudged } from "codedex-shared/contracts";
 
 import {
   fetchActivity,
+  fetchCompanies,
+  fetchCompaniesOf,
   fetchProblem,
   fetchProblems,
   fetchSettings,
@@ -53,6 +55,10 @@ export const problemQuery = (idOrSlug: string) =>
 export const settingsQuery = queryOptions({ queryKey: ["settings"], queryFn: fetchSettings, staleTime: MINUTE, refetchInterval: MINUTE });
 
 export const tagsQuery = queryOptions({ queryKey: ["tags"], queryFn: fetchTags, staleTime: 10 * MINUTE });
+
+export const companiesQuery = queryOptions({ queryKey: ["companies"], queryFn: fetchCompanies, staleTime: 10 * MINUTE });
+export const companiesOfQuery = (problemId: string) =>
+  queryOptions({ queryKey: ["companies", problemId], queryFn: () => fetchCompaniesOf(problemId), staleTime: 10 * MINUTE });
 
 export const titlesQuery = (ids: string[]) => {
   const sorted = [...new Set(ids)].sort();

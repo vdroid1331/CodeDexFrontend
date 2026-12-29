@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router";
 
 import { Problem } from "../../../api";
+import Companies from "../../../components/Companies";
 import Statement from "../../../components/Statement";
 import SubmissionList from "../../../components/SubmissionList";
 import { DIFFICULTIES } from "../../../constants/Difficulties";
@@ -17,10 +18,10 @@ const TABS = [
   { id: "notes", name: "Notes", icon: "edit" },
 ] as const;
 
-/** In a contest, there is nothing that could help. */
-function StatementPanel({ problem, isContest }: { problem: Problem; isContest: boolean }) {
+/** `hasHelp` is false in contests and interviews. */
+function StatementPanel({ problem, hasHelp }: { problem: Problem; hasHelp: boolean }) {
   const { hash } = useLocation();
-  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>(hash === "#notes" && !isContest ? "notes" : "description");
+  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>(hash === "#notes" && hasHelp ? "notes" : "description");
 
   const markdown = tab === "editorial" ? problem.editorial || "There is no editorial yet." : problem.description;
   const difficulty = DIFFICULTIES.find(({ value }) => value === problem.difficulty);
@@ -32,7 +33,7 @@ function StatementPanel({ problem, isContest }: { problem: Problem; isContest: b
           label="Problem"
           active={tab}
           onChange={setTab}
-          tabs={TABS.filter(({ id }) => !isContest || id === "description" || id === "submissions")}
+          tabs={TABS.filter(({ id }) => hasHelp || id === "description" || id === "submissions")}
         />
       </div>
 
@@ -43,12 +44,13 @@ function StatementPanel({ problem, isContest }: { problem: Problem; isContest: b
             <div className="mt-3 mb-5 flex flex-wrap gap-2">
               <span className={`ws-chip ws-${problem.difficulty}`}>{difficulty?.name ?? problem.difficulty}</span>
               {problem.isArchived && <span className="ws-chip">Archived: takes no submissions</span>}
-              {problem.tags?.map((tag) => (
+              {hasHelp && problem.tags?.map((tag) => (
                 <Link key={tag} className="ws-chip" to={`/problems?tag=${encodeURIComponent(tag)}`}>
                   {tag}
                 </Link>
               ))}
-              {!isContest && <KeepButtons problemId={problem._id} />}
+              {hasHelp && <Companies problem={problem} />}
+              {hasHelp && <KeepButtons problemId={problem._id} />}
             </div>
           </>
         )}

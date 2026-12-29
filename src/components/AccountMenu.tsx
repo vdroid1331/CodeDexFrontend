@@ -40,6 +40,9 @@ function AccountMenu({ className = "btn btn-ghost btn-sm" }: { className?: strin
           <Link to="/submissions">Submissions</Link>
         </li>
         <li>
+          <Link to="/interviews">Interviews</Link>
+        </li>
+        <li>
           <Link to="/problems?bookmarked=true">Bookmarks</Link>
         </li>
         <li>
@@ -50,6 +53,9 @@ function AccountMenu({ className = "btn btn-ghost btn-sm" }: { className?: strin
         </li>
         <li>
           <Link to="/notifications">Notifications</Link>
+        </li>
+        <li>
+          <Link to="/premium">Premium</Link>
         </li>
         <li>
           <Link to="/settings">Settings</Link>
