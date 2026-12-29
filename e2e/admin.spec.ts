@@ -225,7 +225,7 @@ test("a setter writes a problem, an admin publishes it, a user solves it, and al
   expect((await download).suggestedFilename()).toMatch(/^audit-log-.*\.csv$/);
 
   await admin.setViewportSize({ width: 375, height: 812 });
-  for (const path of ["dashboard", "problems", "contests", `problems/${id}`, `problems/${id}?tab=code`, "submissions", "rejudges", "reports", "users", "judge", "ai", "settings", "audit"]) {
+  for (const path of ["dashboard", "problems", "contests", `problems/${id}`, `problems/${id}?tab=code`, `problems/${id}?tab=tests`, "submissions", "rejudges", "reports", "users", "judge", "ai", "settings", "audit"]) {
     await admin.goto(`/admin/${path}`);
     await expect(admin.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(admin.getByRole("status").filter({ hasText: "Loading…" })).toHaveCount(0);

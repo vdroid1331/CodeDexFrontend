@@ -65,3 +65,43 @@ test("hints, an explanation and a review", async ({ page }) => {
   await expect(page.getByRole("row", { name: /Explanations/ })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("a draft becomes a problem, and more tests are suggested", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await makeAdmin(page, await register(page));
+  await page.goto("/admin/problems");
+  await button(page, "Draft with AI").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText(/^(Test mode|This text goes)/)).toBeVisible();
+  test.skip(!(await dialog.getByText("Test mode").isVisible()), "needs AI_MOCK=true");
+  await dialog.getByLabel("What is it about?").fill("Neighbors in a list");
+  await button(page, "Write a draft").click();
+  await expect(dialog.getByRole("heading", { name: /Largest Step/ })).toBeVisible();
+  await dialog.getByText("3 tests").click();
+  await expect(dialog.getByLabel("Sample: A small example")).toBeChecked();
+  await button(page, "Use this draft").click();
+
+  await expect(page.getByRole("heading", { name: "Test Draft: Largest Step", level: 1 })).toBeVisible();
+  await expect(page.getByText("Draft", { exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: "Tests" }).click();
+  await expect(page.getByText("3 of 3 tests were added.")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("row", { name: /1 4 2/ }).getByRole("cell").nth(2)).toHaveText("3");
+
+  await button(page, "Suggest tests").click();
+  await dialog.getByRole("button", { name: "Suggest tests" }).click();
+  await expect(dialog.getByLabel("Code for: Made up, but it works")).toHaveValue("test([7])");
+  await dialog.getByLabel("Code for: Made up, but it works").fill("test([-1000, 1000])");
+  await button(page, "Make 2 tests").click();
+  await expect(page.getByText("1 of 2 tests were added.")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("status").filter({ hasText: "ValueError: made up" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "2000", exact: true })).toBeVisible();
+
+  await page.getByRole("tab", { name: "Checks and publishing" }).click();
+  await expect(page.getByRole("button", { name: /^Publish version/ })).toBeDisabled();
+  await button(page, "Check the solutions").click();
+  await expect(page.getByText("4 of 4 tests")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("button", { name: /^Publish version/ })).toBeEnabled();
+  expect(errors).toEqual([]);
+});

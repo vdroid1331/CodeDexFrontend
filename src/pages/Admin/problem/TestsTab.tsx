@@ -1,12 +1,17 @@
+import { useQuery } from "@tanstack/react-query";
 import { type AdminProblem, type Language, MAX_TESTS_BYTES, type TestCase } from "codedex-shared/contracts";
 import { type FormEvent, useState } from "react";
 
 import { deleteTest, fetchTest, generateOutputs, importTests, moveTest, saveTest, useProblemTests } from "../../../api/admin";
+import { allowanceQuery } from "../../../api/ai";
+import { useUser } from "../../../api/session";
 import Dialog from "../../../components/Dialog";
 import { Block } from "../../../components/Verdict";
 import useAction from "../../../hooks/useAction";
 import { languageName } from "../../../utils/format";
 import { ConfirmDialog, ErrorText, Table } from "../parts";
+import { solvedLanguages } from "./solvedLanguages";
+import SuggestDialog from "./SuggestDialog";
 
 /** Runs a change, and shows the problem as it is afterwards. */
 export type Update = (action: (version: number) => Promise<AdminProblem>) => Promise<unknown>;
@@ -68,7 +73,7 @@ function ImportDialog({ problem, update, onClose }: { problem: AdminProblem; upd
 }
 
 function OutputsDialog({ problem, update, onClose }: { problem: AdminProblem; update: Update; onClose: () => void }) {
-  const languages = problem.content.solutions.map(({ language }) => language).filter((language) => problem.content.codeStubs.some((stub) => stub.language === language));
+  const languages = solvedLanguages(problem);
   const [language, setLanguage] = useState<Language | undefined>(languages[0]);
   return (
     <ConfirmDialog
@@ -96,14 +101,34 @@ function OutputsDialog({ problem, update, onClose }: { problem: AdminProblem; up
   );
 }
 
+/** What became of the last tests that were made from code. */
+function MadeTests({ validation }: { validation: NonNullable<AdminProblem["validation"]> }) {
+  const [{ verdict, passed, total, message }] = validation.results;
+  return (
+    <section className="card-box mb-4" aria-label="Made tests" role="status">
+      {!verdict ? (
+        <span className="flex items-center gap-3">
+          <span className="ws-spinner" /> The tests are being made, with the outputs of your solution…
+        </span>
+      ) : (
+        <>
+          <p>{verdict === "IE" ? "The judge could not make the tests. Please try again." : verdict === "CE" ? "Your reference solution doesn't compile, so there are no new tests." : `${passed} of ${total} tests were added.`}</p>
+          {message && verdict !== "IE" && <pre className="ws-block mt-2">{message}</pre>}
+        </>
+      )}
+    </section>
+  );
+}
+
 function TestsTab({ problem, update }: { problem: AdminProblem; update: Update }) {
-  const { id, version, tests } = problem;
+  const { id, version, tests, validation } = problem;
+  const { data: allowance } = useQuery(allowanceQuery(useUser()?.id));
   const [page, setPage] = useState(1);
   const query = useProblemTests(id, version, page);
   const { run, isBusy, error } = useAction();
   const [open, setOpen] = useState<{ index?: number; test: TestCase } | null>(null);
   const [viewing, setViewing] = useState<{ index: number; test: TestCase } | null>(null);
-  const [asking, setAsking] = useState<"import" | "outputs" | { delete: number } | null>(null);
+  const [asking, setAsking] = useState<"import" | "outputs" | "suggest" | { delete: number } | null>(null);
 
   const edit = (index: number) =>
     run(async () => {
@@ -119,6 +144,11 @@ function TestsTab({ problem, update }: { problem: AdminProblem; update: Update }
         <p className="mr-auto">
           {tests.samples} {tests.samples === 1 ? "sample" : "samples"} · {Math.ceil(tests.bytes / 1024).toLocaleString("en")} KB of {MAX_TESTS_BYTES / 1024 / 1024} MB used
         </p>
+        {allowance?.isOn && (
+          <button className="btn btn-sm" onClick={() => setAsking("suggest")}>
+            Suggest tests
+          </button>
+        )}
         <button className="btn btn-sm" onClick={() => setAsking("import")}>
           Upload a ZIP
         </button>
@@ -130,6 +160,7 @@ function TestsTab({ problem, update }: { problem: AdminProblem; update: Update }
         </button>
       </div>
       <ErrorText>{error}</ErrorText>
+      {validation?.kind === "tests" && <MadeTests key={validation.id} validation={validation} />}
       <Table
         query={query}
         page={page}
@@ -172,6 +203,7 @@ function TestsTab({ problem, update }: { problem: AdminProblem; update: Update }
           <Block name="Expected output" text={viewing.test.output.slice(0, LARGE)} />
         </Dialog>
       )}
+      {asking === "suggest" && <SuggestDialog problem={problem} update={update} onClose={() => setAsking(null)} />}
       {asking === "import" && <ImportDialog problem={problem} update={update} onClose={() => setAsking(null)} />}
       {asking === "outputs" && <OutputsDialog problem={problem} update={update} onClose={() => setAsking(null)} />}
       {asking !== null && typeof asking === "object" && (

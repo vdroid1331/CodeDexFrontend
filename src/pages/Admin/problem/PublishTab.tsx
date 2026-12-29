@@ -62,7 +62,7 @@ function PublishTab({ problem, update }: { problem: AdminProblem; update: Update
           Check the solutions
         </button>
         <ErrorText>{error}</ErrorText>
-        {validation && <Results validation={validation} />}
+        {validation && validation.kind !== "tests" && <Results validation={validation} />}
       </section>
       <section className="card-box admin-form" aria-label="Publishing">
         <h2>Publishing</h2>

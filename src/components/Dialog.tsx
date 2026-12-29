@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
 /** A window above the page. Escape and a click next to it close it. */
-function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+function Dialog({ title, isWide, onClose, children }: { title: string; isWide?: boolean; onClose: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current!;
@@ -10,7 +10,7 @@ function Dialog({ title, onClose, children }: { title: string; onClose: () => vo
   }, []);
   return (
     <dialog ref={dialog} className="modal" aria-label={title} onCancel={(event) => (event.preventDefault(), onClose())}>
-      <div className="modal-box flex flex-col gap-4">
+      <div className={`modal-box flex flex-col gap-4 ${isWide ? "max-w-3xl" : ""}`}>
         <h2 className="text-lg font-bold">{title}</h2>
         {children}
       </div>

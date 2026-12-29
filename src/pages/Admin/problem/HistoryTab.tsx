@@ -21,6 +21,7 @@ const ACTIONS: Record<string, string> = {
   "move-test": "Moved a test",
   "import-tests": "Uploaded tests",
   "generate-outputs": "Generated outputs",
+  "generate-tests": "Made tests from code",
   restore: "Restored an old version",
 };
 
