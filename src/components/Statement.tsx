@@ -1,4 +1,5 @@
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 import useSavedToggle from "../hooks/useSavedToggle";
 import toImageUrl from "../utils/imageUrl";
@@ -17,7 +18,7 @@ function Statement({ markdown }: { markdown: string }) {
       )}
       <div className={`ws-statement ${whiteImages ? "ws-white-images" : ""}`}>
         {/* Safe as it is: ReactMarkdown shows HTML as text and drops javascript: links */}
-        <ReactMarkdown urlTransform={toImageUrl}>{markdown}</ReactMarkdown>
+        <ReactMarkdown remarkPlugins={[remarkGfm]} urlTransform={toImageUrl}>{markdown}</ReactMarkdown>
       </div>
     </>
   );
