@@ -53,6 +53,8 @@ The problem page has two views, and remembers which one you use:
 
 Each view is loaded only when it is used, because the editors are large. Code is kept in the browser's local storage, per problem and language, and both views share it.
 
+The editor settings (theme, font size, tab size, wrapping and scope lines) are kept in the browser, too. The submission and admin editors follow them, and the classic view follows the one for scope lines.
+
 **Run** tries the code on the sample tests, or on your own input if that is selected, and shows what it prints. **Submit** judges it on all tests. In the editor, the shortcuts are Cmd/Ctrl+' and Cmd/Ctrl+Enter.
 
 Next to the statement, you can bookmark a problem, add it to a list and write notes. Notes save themselves a moment after the last key. The Discuss tab has solutions and questions of others, and an accepted submission has a button to share it.

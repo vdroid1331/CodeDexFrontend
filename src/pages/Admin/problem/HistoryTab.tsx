@@ -46,7 +46,7 @@ function toText({ content, tests }: ProblemVersionDetails) {
 }
 
 function Comparison({ id, from, to }: { id: string; from: number; to: number }) {
-  const [{ theme, fontSize }] = useEditorSettings();
+  const [{ theme, fontSize, scopeLines }] = useEditorSettings();
   const older = useProblemVersion(id, from);
   const newer = useProblemVersion(id, to);
   const error = older.error ?? newer.error;
@@ -69,6 +69,7 @@ function Comparison({ id, from, to }: { id: string; from: number; to: number }) 
           readOnly: true,
           domReadOnly: true,
           fontSize,
+          guides: { indentation: scopeLines },
           minimap: { enabled: false },
           automaticLayout: true,
           scrollBeyondLastLine: false,

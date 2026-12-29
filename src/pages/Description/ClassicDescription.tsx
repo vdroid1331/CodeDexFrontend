@@ -30,6 +30,7 @@ import LoadedNotice from "../../components/LoadedNotice";
 import SubmissionList from "../../components/SubmissionList";
 import SubmissionStatus from "../../components/SubmissionStatus";
 import Themes from "../../constants/Themes";
+import useEditorSettings from "../../hooks/useEditorSettings";
 import useSavedToggle from "../../hooks/useSavedToggle";
 import type { Run } from "../../hooks/useRun";
 import type { Solution } from "../../hooks/useSolution";
@@ -64,6 +65,7 @@ function ClassicDescription({
 }: ClassicDescriptionProps) {
   const { languages, language, editorMode, code, setLanguage, setCode } = solution;
 
+  const [{ scopeLines }] = useEditorSettings();
   const [activeTab, setActiveTab] = useState("statement");
   const [leftWidth, setLeftWidth] = useState(50);
   const [isDragging, setIsDragging] = useState(false);
@@ -263,6 +265,7 @@ function ClassicDescription({
               enableLiveAutocompletion: true,
               showLineNumbers: true,
               fontSize: 16,
+              displayIndentGuides: scopeLines,
               useWorker: false, // would load a file that isn't there
             }}
           />

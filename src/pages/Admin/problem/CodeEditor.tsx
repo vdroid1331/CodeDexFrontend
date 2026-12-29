@@ -9,7 +9,7 @@ type CodeEditorProps = { path: string; label: string; language: Language; value:
 
 /** As high as its code. */
 function CodeEditor({ path, label, language, value, onChange, hint }: CodeEditorProps) {
-  const [{ theme, fontSize, tabSize, wordWrap }] = useEditorSettings();
+  const [{ theme, fontSize, tabSize, wordWrap, scopeLines }] = useEditorSettings();
   const lines = Math.min(Math.max(value.split("\n").length + 1, 4), 26);
   return (
     <div role="group" aria-label={label}>
@@ -32,6 +32,7 @@ function CodeEditor({ path, label, language, value, onChange, hint }: CodeEditor
             tabSize,
             detectIndentation: false,
             wordWrap: wordWrap ? "on" : "off",
+            guides: { indentation: scopeLines },
             minimap: { enabled: false },
             automaticLayout: true,
             scrollBeyondLastLine: false,
