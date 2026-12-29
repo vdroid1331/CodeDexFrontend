@@ -6,6 +6,7 @@ import { Problem } from "../../../api";
 import { allowanceQuery } from "../../../api/ai";
 import { useUser } from "../../../api/session";
 import Companies from "../../../components/Companies";
+import SimilarProblems from "../../../components/SimilarProblems";
 import Statement from "../../../components/Statement";
 import SubmissionList from "../../../components/SubmissionList";
 import type { Solution } from "../../../hooks/useSolution";
@@ -76,7 +77,10 @@ function StatementPanel({ problem, solution, hasHelp, interviewId }: { problem: 
         ) : tab === "notes" ? (
           <Notes problemId={problem._id} />
         ) : (
-          <Statement markdown={markdown} />
+          <>
+            <Statement markdown={markdown} />
+            {tab === "description" && hasHelp && <SimilarProblems problemId={problem._id} />}
+          </>
         )}
       </div>
     </section>

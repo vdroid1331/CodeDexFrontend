@@ -65,6 +65,10 @@ The **Hints** tab of a problem has three hints that are opened one by one. After
 
 `useAIFeedback` asks, and waits for the answer from the socket. It also asks the server now and then, in case the connection was lost.
 
+## Similar problems
+
+`src/components/SimilarProblems.tsx` shows them below the statement, closed at first, because a name can already say how to solve this one. After an accepted solution, `TryNext` shows up to three that the user hasn't solved. Both are missing in contests and interviews, and in the classic view.
+
 ## Submitting again
 
 **Edit and submit again** on a submission opens its problem with that code in that language, and does not submit it. If you had other code there, you can bring it back. `src/utils/handOver.ts` hands the code over in memory, so a reload keeps your latest changes.

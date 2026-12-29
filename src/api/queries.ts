@@ -10,6 +10,7 @@ import {
   fetchProblem,
   fetchProblems,
   fetchSettings,
+  fetchSimilar,
   fetchSolvedCounts,
   fetchSubmission,
   fetchSubmissions,
@@ -51,6 +52,10 @@ export const problemsQuery = (userId: string | null | undefined, query: ProblemQ
 export const problemQuery = (idOrSlug: string) =>
   // Not again while someone is solving it
   queryOptions({ queryKey: ["problem", idOrSlug], queryFn: () => fetchProblem(idOrSlug), staleTime: Infinity });
+
+// Below "submissions", because these show the user's progress
+export const similarQuery = (userId: string | null | undefined, problemId: string) =>
+  queryOptions({ queryKey: ["submissions", "similar", userId, problemId], queryFn: () => fetchSimilar(problemId), enabled: userId !== undefined });
 
 export const settingsQuery = queryOptions({ queryKey: ["settings"], queryFn: fetchSettings, staleTime: MINUTE, refetchInterval: MINUTE });
 

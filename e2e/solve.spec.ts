@@ -53,6 +53,14 @@ test("sign up, get it wrong, submit again from the submission, and solve it", as
   expect(submitted).toBe(1);
   await expect(page.getByText(/passed · slowest \d+ ms · [\d.]+ MB/)).toBeVisible();
 
+  // Closed at first, because names can already give something away
+  const next = page.getByRole("region", { name: "Try next" }).getByRole("link");
+  await expect(next.first()).toBeVisible();
+  const similar = page.getByRole("tabpanel").getByRole("group").filter({ hasText: "Similar problems" });
+  await expect(similar.getByRole("link")).toHaveCount(0);
+  await similar.getByText("Similar problems").click();
+  await expect(similar.getByRole("link").first()).toBeVisible();
+
   await page.getByRole("link", { name: "Problems" }).click();
   await page.getByLabel("Progress").selectOption("solved");
   await expect(page.getByText("1 problem", { exact: true })).toBeVisible();
