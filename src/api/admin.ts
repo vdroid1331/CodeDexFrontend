@@ -18,6 +18,7 @@ import type {
   FailedJob,
   Language,
   ProblemContent,
+  ProblemDraft,
   ProblemStatus,
   ProblemVersion,
   ProblemVersionDetails,
@@ -32,6 +33,7 @@ import type {
   SolutionMatch,
   SolutionMatchDetails,
   TestCase,
+  TestGenerator,
   WorkerInfo,
 } from "codedex-shared/contracts";
 
@@ -108,7 +110,7 @@ export const useProblemVersions = (id: string, version: number, page: number) =>
 export const useProblemVersion = (id: string, version: number) => useOne<ProblemVersionDetails>("version", `${PROBLEMS}/${id}/versions/${version}`, { staleTime: Infinity });
 
 /** Each of these answers with the problem as it is afterwards. */
-export const createProblem = (title: string) => request<AdminProblem>(PROBLEMS, { body: { title } });
+export const createProblem = (title: string, draft?: ProblemDraft) => request<AdminProblem>(PROBLEMS, { body: { title, draft } });
 /** The code around the solution, and what users start with, in every language. Saves nothing. */
 export const generateCode = (signature: Signature) => request<CodeStub[]>(`${PROBLEMS}/driver-code`, { body: { signature } });
 export const saveProblem = (id: string, baseVersion: number, content: ProblemContent) =>
@@ -118,6 +120,9 @@ export const changeProblemStatus = (id: string, baseVersion: number, status: Pro
 export const checkProblem = (id: string, baseVersion: number) => request<AdminProblem>(`${PROBLEMS}/${id}/check`, { body: { baseVersion } });
 export const generateOutputs = (id: string, baseVersion: number, language: Language) =>
   request<AdminProblem>(`${PROBLEMS}/${id}/outputs`, { body: { baseVersion, language } });
+/** Runs the code that makes inputs, and then the reference solution on them. */
+export const generateTests = (id: string, baseVersion: number, language: Language, generators: (TestGenerator & { isSample: boolean })[]) =>
+  request<AdminProblem>(`${PROBLEMS}/${id}/tests/generate`, { body: { baseVersion, language, generators } });
 export const restoreVersion = (id: string, baseVersion: number, version: number) =>
   request<AdminProblem>(`${PROBLEMS}/${id}/restore`, { body: { baseVersion, version } });
 

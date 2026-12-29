@@ -1,8 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
 import { PROBLEM_STATUSES } from "codedex-shared/contracts";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { createProblem, useAdminProblems, useNames } from "../../api/admin";
+import { allowanceQuery } from "../../api/ai";
 import { useUser } from "../../api/session";
 import Dialog from "../../components/Dialog";
 import DifficultyChip from "../../components/DifficultyChip";
@@ -10,6 +12,7 @@ import { DIFFICULTIES } from "../../constants/Difficulties";
 import useFilters from "../../hooks/useFilters";
 import useForm from "../../hooks/useForm";
 import useTitle from "../../hooks/useTitle";
+import DraftDialog from "./DraftDialog";
 import { ErrorText, FilterSelect, FilterText, Table, Time } from "./parts";
 import StatusChip, { STATUS_NAMES } from "./problem/StatusChip";
 import { can } from "./sections";
@@ -43,7 +46,8 @@ function ProblemsPage() {
   useTitle("Problems");
   const user = useUser();
   const { page, get, oneOf, set } = useFilters();
-  const [isCreating, setIsCreating] = useState(false);
+  const [creating, setCreating] = useState<"empty" | "draft" | null>(null);
+  const { data: allowance } = useQuery(allowanceQuery(user?.id));
   const status = oneOf("status", FILTERS);
   const difficulty = oneOf("difficulty", DIFFICULTIES.map(({ value }) => value));
   const seesAll = can(user, "problem:update:any");
@@ -53,12 +57,19 @@ function ProblemsPage() {
 
   return (
     <>
-      <div className="mb-5 flex items-center justify-between gap-4">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
         <h1>{seesAll ? "Problems" : "Your problems"}</h1>
         {can(user, "problem:create") && (
-          <button className="btn btn-primary btn-sm" onClick={() => setIsCreating(true)}>
-            New problem
-          </button>
+          <div className="flex gap-2">
+            {allowance?.isOn && (
+              <button className="btn btn-sm" onClick={() => setCreating("draft")}>
+                Draft with AI
+              </button>
+            )}
+            <button className="btn btn-primary btn-sm" onClick={() => setCreating("empty")}>
+              New problem
+            </button>
+          </div>
         )}
       </div>
       <div className="mb-4 flex flex-wrap gap-2" role="search">
@@ -102,7 +113,8 @@ function ProblemsPage() {
           </tr>
         )}
       />
-      {isCreating && <NewProblem onClose={() => setIsCreating(false)} />}
+      {creating === "empty" && <NewProblem onClose={() => setCreating(null)} />}
+      {creating === "draft" && <DraftDialog onClose={() => setCreating(null)} />}
     </>
   );
 }

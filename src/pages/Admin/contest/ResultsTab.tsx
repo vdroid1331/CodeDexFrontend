@@ -13,6 +13,7 @@ import { fullTime, languageName, plural } from "../../../utils/format";
 import { ConfirmDialog, ErrorText, FilterSelect, Table, Time } from "../parts";
 import { can } from "../sections";
 import type { UpdateContest } from "./ContestEditorPage";
+import MatchSummary from "./MatchSummary";
 
 const STATUS_NAMES: Record<MatchStatus, string> = { open: "Open", cleared: "Means nothing", confirmed: "Disqualified" };
 const TONES: Record<MatchStatus, string> = { open: "ws-medium", cleared: "", confirmed: "ws-hard" };
@@ -176,6 +177,7 @@ function Comparison({ contest, match }: { contest: AdminContest; match: Solution
         </Link>
         , too.
       </p>
+      <MatchSummary contestId={contest.id} matchId={id} />
       <section className="card-box admin-form" aria-label="Decision">
         <h2>Decision</h2>
         {decidedAt && (

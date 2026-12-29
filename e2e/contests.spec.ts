@@ -114,6 +114,14 @@ test("a contest with a copied solution, from the draft to the ratings and a virt
   await admin.getByRole("tab", { name: "Matches and ratings" }).click();
   await admin.getByRole("link", { name: "Compare" }).click();
   await expect(admin.getByRole("heading", { name: "Problem A in Python, 100% alike" })).toBeVisible();
+  // Only with test answers, so that the free limit of a real model is never used up
+  const summary = admin.getByRole("region", { name: "AI summary" });
+  const isTest = await summary.getByText("Test mode").waitFor({ timeout: 5000 }).then(() => true, () => false);
+  if (isTest) {
+    await button(admin, "Compare them with AI").click();
+    await expect(summary.getByRole("heading", { name: "If nobody copied" })).toBeVisible();
+    await expect(admin.getByLabel(`Disqualify ${bobName}`)).not.toBeChecked();
+  }
   await admin.getByLabel(`Disqualify ${bobName}`).check();
   await admin.getByLabel("Reason, which they will see").fill("The same solution as someone else");
   await button(admin, "Disqualify one user").click();

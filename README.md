@@ -75,6 +75,8 @@ The **Hints** tab of a problem has three hints that are opened one by one. After
 
 A problem is edited in `Admin/problem`. **Save** makes a new version, and if someone else saved in the meantime, says so instead of overwriting it. Unsaved changes stay in the browser's local storage, so a reload loses nothing.
 
+The AI only suggests. **Draft with AI** writes a problem from a topic, **Suggest tests** writes code that makes inputs, and **Compare them with AI** describes two solutions of a contest that look alike. People see and change it first, and nothing is made, published or decided until they press a button.
+
 Filters and page numbers are in the address, so a view can be bookmarked or sent to someone.
 
 ## Contests

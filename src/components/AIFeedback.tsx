@@ -4,28 +4,28 @@ import { type ReactNode } from "react";
 import useAIFeedback from "../hooks/useAIFeedback";
 import UserText from "./UserText";
 
-/** Who gets to see the code, and what it costs. */
-export function AINote({ allowance: { sentTo, left, limit } }: { allowance: AIAllowance }) {
+/** Who gets to see the code, and what it costs. `what` is what is sent, with "goes" or "go". */
+export function AINote({ allowance: { sentTo, left, limit }, what = "Your code goes" }: { allowance: AIAllowance; what?: string }) {
   return (
     <p className="ws-muted mt-2 text-sm">
       {sentTo.length > 0
-        ? `Your code goes to ${sentTo.join(" or ")}, who may use it to improve their models, so leave out anything private.`
-        : "Test mode: the answers are made up, and your code goes nowhere."}
+        ? `${what} to ${sentTo.join(" or ")}, who may use it to improve their models, so leave out anything private.`
+        : "Test mode: the answers are made up, and nothing is sent anywhere."}
       {left !== undefined && ` ${left} of ${limit} AI requests left today.`}
     </p>
   );
 }
 
 /** Below every answer. */
-export function AIDisclaimer({ model }: { model?: string }) {
-  return <p className="ws-muted mt-3 text-xs">Written by an AI{model && ` (${model})`}, which can be wrong. The verdict comes from the tests alone.</p>;
+export function AIDisclaimer({ model, note = "The verdict comes from the tests alone." }: { model?: string; note?: string }) {
+  return <p className="ws-muted mt-3 text-xs">Written by an AI{model && ` (${model})`}, which can be wrong. {note}</p>;
 }
 
-export function AIWaiting() {
+export function AIWaiting({ what = "reading your code" }: { what?: string }) {
   return (
     <p role="status" className="flex items-center gap-3">
       <span className="ws-spinner" />
-      The AI is reading your code. This can take a minute…
+      The AI is {what}. This can take a minute…
     </p>
   );
 }
