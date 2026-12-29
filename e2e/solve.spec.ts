@@ -181,3 +181,30 @@ test("submissions, solved problems and devices come in pages", async ({ page }) 
   await page.getByRole("button", { name: "Next" }).click();
   await expect(devices).toHaveCount(2);
 });
+
+test("says what went wrong, and shows everything about a sample test", async ({ page }) => {
+  await register(page);
+  await page.goto("/problems/maximum-subarray");
+  await editor(page).getByLabel("Language").selectOption("PYTHON");
+  const result = page.getByRole("tabpanel").filter({ has: page.getByRole("status") });
+  const submit = async (method: string, verdict: string) => {
+    await write(page, `class Solution: maxSubArray = lambda self, nums: ${method}`);
+    await page.getByRole("button", { name: "Submit", exact: true }).click();
+    await expect(result.getByRole("heading", { name: verdict })).toBeVisible();
+  };
+
+  await submit("5", "Wrong answer");
+  await expect(result).toContainText("Wrong output on sample test 1");
+  await expect(result).toContainText(/Input.*-2 1 -3 4.*Your output.*5.*Expected output.*6/s);
+
+  await submit("nums[99]", "Runtime error");
+  await expect(result).toContainText(/Crashed on sample test 1.*Error.*IndexError.*Input.*-2 1 -3 4/s);
+
+  await submit("max(nums) if len(nums) != 9 else max(iter(int, 1))", "Time limit exceeded");
+  await expect(result).toContainText(/Took longer than 4 s on sample test 1.*Input.*-2 1 -3 4/s);
+
+  // The third test is the first hidden one. Its input stays a secret
+  await submit("{9: 6, 1: 5}[len(nums)]", "Runtime error");
+  await expect(result).toContainText("Crashed on hidden test 3");
+  await expect(result).not.toContainText("Input");
+});

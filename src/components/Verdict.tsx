@@ -10,7 +10,7 @@ type VerdictOf = Pick<SubmissionResult, "status" | "language" | "passed" | "tota
 export function Verdict({ result: { status, language, passed = 0, total = 0, timeMs, memoryKb, message } }: { result: VerdictOf }) {
   const hasRun = status !== "CE" && status !== "IE";
   const isSql = language === "SQL";
-  const failed = message ? readWrongAnswer(message) : null;
+  const failed = message && hasRun ? readFailure(message) : null;
   return (
     <div role="status">
       <h2 className={`ws-verdict ${status === "AC" ? "ws-good" : "ws-bad"}`}>{VERDICT_NAMES[status]}</h2>
@@ -30,9 +30,10 @@ export function Verdict({ result: { status, language, passed = 0, total = 0, tim
       {failed ? (
         <>
           <p className="ws-muted my-3 text-sm">{failed.title}</p>
-          <Block name="Input" text={failed.input} />
-          <Output isSql={isSql} name="Your output" text={failed.actual} tone="bad" />
-          <Output isSql={isSql} name="Expected output" text={failed.expected} tone="good" />
+          {failed.error && <Block name="Error" text={failed.error} tone="bad" />}
+          {failed.input !== undefined && <Block name={isSql ? "Tables" : "Input"} text={failed.input} />}
+          {failed.actual !== undefined && <Output isSql={isSql} name="Your output" text={failed.actual} tone="bad" />}
+          {failed.expected !== undefined && <Output isSql={isSql} name="Expected output" text={failed.expected} tone="good" />}
         </>
       ) : (
         message && <pre className={`ws-block mt-3 ${hasRun ? "" : "ws-bad"}`}>{message}</pre>
@@ -57,8 +58,17 @@ export function Block({ name, text, tone }: BlockProps) {
   );
 }
 
-/** Splits the evaluator's message for a wrong answer on a sample test, see describeFailure there. */
-function readWrongAnswer(message: string) {
-  const match = message.match(/^(.*)\n\nInput:\n([\s\S]*?)\n\nExpected:\n([\s\S]*?)\n\nYour output:\n?([\s\S]*)$/);
-  return match && { title: match[1], input: match[2], expected: match[3], actual: match[4] };
+type Failure = { title: string; error?: string; input?: string; expected?: string; actual?: string };
+
+/**
+ * Splits the evaluator's message, see describeFailure there. The first line says what happened. For
+ * sample tests, the error, the input, the expected output and the user's output can follow.
+ */
+function readFailure(message: string): Failure {
+  const wrong = message.match(/^(.*)\n\nInput:\n([\s\S]*?)\n\nExpected:\n([\s\S]*?)\n\nYour output:\n?([\s\S]*)$/);
+  if (wrong) return { title: wrong[1], input: wrong[2], expected: wrong[3], actual: wrong[4] };
+  const [title, ...rest] = message.split("\n\n");
+  const details = rest.join("\n\n");
+  const input = details.match(/^(?:([\s\S]*)\n\n)?Input:\n([\s\S]*)$/);
+  return input ? { title, error: input[1], input: input[2] } : { title, error: details };
 }
