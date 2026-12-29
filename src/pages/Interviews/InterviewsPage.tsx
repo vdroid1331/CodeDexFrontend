@@ -3,6 +3,7 @@ import { type Difficulty, FREE_INTERVIEW_DAYS, INTERVIEW_MINUTES, type Interview
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
+import { allowanceQuery as aiQuery } from "../../api/ai";
 import { allowanceQuery, forgetInterviews, interviewsQuery, startInterview } from "../../api/interviews";
 import { companiesQuery } from "../../api/queries";
 import { useUser } from "../../api/session";
@@ -21,11 +22,12 @@ function InterviewsPage() {
   const user = useUser();
   const { page } = useFilters();
   const { data, error, isPlaceholderData, refetch } = useQuery(interviewsQuery(user?.id, page));
+  const { data: ai } = useQuery(aiQuery(user?.id));
 
   return (
     <main className="page">
       <h1>Practice interviews</h1>
-      <p className="ws-muted mb-5 mt-1">A few problems you haven&apos;t solved yet, and a clock. No hints, no editorials.</p>
+      <p className="ws-muted mb-5 mt-1">A few problems you haven&apos;t solved yet, and a clock. No hints, no editorials.{ai?.isOn && " If you like, an AI interviewer asks about your ideas and your code."}</p>
       <Start />
       <h2 className="mb-3 mt-8">Your interviews</h2>
       {!data ? (

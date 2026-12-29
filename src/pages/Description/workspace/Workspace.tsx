@@ -135,7 +135,7 @@ function Workspace(props: WorkspaceProps) {
           label="Width of the statement"
           only={isExpanded ? 1 : undefined}
         >
-          <StatementPanel problem={problem} solution={solution} hasHelp={during?.hasHelp ?? true} />
+          <StatementPanel problem={problem} solution={solution} hasHelp={during?.hasHelp ?? true} interviewId={during?.ids.interviewId} />
           <SplitPane
             direction="column"
             storageKey="codedex.split.code"

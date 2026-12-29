@@ -982,3 +982,38 @@ button.ws-chip .ws-icon {
 .view-line[style*="top:0px"] .yRemoteSelectionHead::after {
   top: 1.2em;
 }
+
+/* What an interviewer and a user say */
+.chat-said {
+  max-width: 90%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--raised);
+  overflow-wrap: anywhere;
+}
+
+.chat-said .ws-statement {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.chat-mine {
+  align-self: flex-end;
+  border: 1px solid var(--line);
+  background: transparent;
+}
+
+.rubric-bar {
+  display: block;
+  height: 6px;
+  margin: 6px 0;
+  border-radius: 3px;
+  background: var(--raised);
+}
+
+.rubric-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}

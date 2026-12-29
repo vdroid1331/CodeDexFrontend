@@ -89,6 +89,8 @@ Organizers work in `Admin/contest`.
 
 ## Interviews
 
+`src/pages/Interviews/Interviewer.tsx` is a tab next to the problem, where an AI asks about the user's ideas and code. `useInterviewChat` keeps the conversation. Once the interview is over, `Feedback.tsx` shows what the AI thinks of it, apart from the score, and what was said. Without AI, both are missing. The classic view doesn't have the tab.
+
 `src/api/interviews.ts` knows the server's clock, too. Code in an interview has drafts of its own, so it starts without what you wrote before.
 
 `During` (`src/pages/Description/during.ts`) is all that the editor knows about contests, interviews and rooms: what is sent along, the bar above the problem, and whether there is help.

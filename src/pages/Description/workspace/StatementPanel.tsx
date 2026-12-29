@@ -1,12 +1,16 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
 
 import { Problem } from "../../../api";
+import { allowanceQuery } from "../../../api/ai";
+import { useUser } from "../../../api/session";
 import Companies from "../../../components/Companies";
 import Statement from "../../../components/Statement";
 import SubmissionList from "../../../components/SubmissionList";
 import type { Solution } from "../../../hooks/useSolution";
 import { DIFFICULTIES } from "../../../constants/Difficulties";
+import Interviewer from "../../Interviews/Interviewer";
 import Hints from "../Hints";
 import { KeepButtons, Notes } from "../MyProblem";
 import ProblemPosts from "../ProblemPosts";
@@ -16,13 +20,16 @@ const TABS = [
   { id: "description", name: "Description", icon: "description" },
   { id: "editorial", name: "Editorial", icon: "editorial" },
   { id: "hints", name: "Hints", icon: "hint" },
+  { id: "interviewer", name: "Interviewer", icon: "comment" },
   { id: "submissions", name: "Submissions", icon: "history" },
   { id: "discuss", name: "Discuss", icon: "comment" },
   { id: "notes", name: "Notes", icon: "edit" },
 ] as const;
 
-/** `hasHelp` is false in contests and interviews. */
-function StatementPanel({ problem, solution, hasHelp }: { problem: Problem; solution: Solution; hasHelp: boolean }) {
+/** `hasHelp` is false in contests and interviews. In an interview, there is an AI that asks questions instead. */
+function StatementPanel({ problem, solution, hasHelp, interviewId }: { problem: Problem; solution: Solution; hasHelp: boolean; interviewId?: string }) {
+  const user = useUser();
+  const { data: allowance } = useQuery(allowanceQuery(interviewId && user?.id));
   const { hash } = useLocation();
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>(hash === "#notes" && hasHelp ? "notes" : "description");
 
@@ -36,7 +43,7 @@ function StatementPanel({ problem, solution, hasHelp }: { problem: Problem; solu
           label="Problem"
           active={tab}
           onChange={setTab}
-          tabs={TABS.filter(({ id }) => hasHelp || id === "description" || id === "submissions")}
+          tabs={TABS.filter(({ id }) => (id === "interviewer" ? interviewId && allowance?.isOn : hasHelp || id === "description" || id === "submissions"))}
         />
       </div>
 
@@ -62,6 +69,8 @@ function StatementPanel({ problem, solution, hasHelp }: { problem: Problem; solu
           <SubmissionList problemId={problem._id} pages="here" />
         ) : tab === "hints" ? (
           <Hints problem={problem} solution={solution} />
+        ) : tab === "interviewer" && interviewId ? (
+          <Interviewer interviewId={interviewId} problemId={problem._id} solution={solution} />
         ) : tab === "discuss" ? (
           <ProblemPosts problem={problem} />
         ) : tab === "notes" ? (
