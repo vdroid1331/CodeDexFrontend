@@ -5,6 +5,7 @@ import { Link, Navigate, useSearchParams } from "react-router";
 import type { ProblemQuery } from "../../api";
 import { problemsQuery, solvedCountsQuery } from "../../api/queries";
 import { useUser } from "../../api/session";
+import DailyCard from "../../components/DailyCard";
 import Icon, { type IconName } from "../../components/Icon";
 import ProblemRows from "../../components/ProblemRows";
 import SolvedCounts from "../../components/SolvedCounts";
@@ -12,7 +13,7 @@ import { Empty, Failure, Loading } from "../../components/States";
 import SubmissionList from "../../components/SubmissionList";
 import useTitle from "../../hooks/useTitle";
 
-const ALL: ProblemQuery = { page: 1, search: "", difficulty: "", tag: "", progress: "" };
+const ALL: ProblemQuery = { page: 1, search: "", difficulty: "", tag: "", progress: "", bookmarked: "" };
 const SHOWN = 5;
 
 function HomePage() {
@@ -46,6 +47,7 @@ function Dashboard({ userId, username }: { userId: string; username: string }) {
       <section className="card-box -mt-3" aria-label="Solved problems">
         {counts.data ? <SolvedCounts counts={counts.data} /> : counts.error ? <Failure error={counts.error} onRetry={counts.refetch} /> : <Loading rows={2} />}
       </section>
+      <DailyCard />
       {unfinished.length > 0 && (
         <Section title="Not solved yet" more="/problems?progress=attempted">
           <ProblemRows problems={unfinished} />
@@ -118,6 +120,7 @@ function Landing() {
           </li>
         ))}
       </ul>
+      <DailyCard />
       {data && data.problems.length > 0 && (
         <Section title="Start with one of these" more="/problems">
           <ProblemRows problems={data.problems.slice(0, SHOWN)} />

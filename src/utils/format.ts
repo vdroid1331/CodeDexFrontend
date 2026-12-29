@@ -16,3 +16,7 @@ export function timeAgo(date: string) {
 }
 
 export const fullTime = (date: string) => new Date(date).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" });
+
+export const formatMemory = (kb: number) => `${(kb / 1024).toLocaleString("en", { maximumFractionDigits: 1 })} MB`;
+
+export const plural = (count: number, one: string, many = `${one}s`) => `${count.toLocaleString("en")} ${count === 1 ? one : many}`;

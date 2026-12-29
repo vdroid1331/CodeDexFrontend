@@ -11,6 +11,7 @@ import { DateFilters, ErrorText, FilterChip, FilterSelect, Table } from "./parts
 
 const GROUPS = [
   { value: "problem.", name: "Problems" },
+  { value: "list.", name: "Lists" },
   { value: "submission.", name: "Submissions" },
   { value: "queue.", name: "Queues" },
   { value: "user.", name: "Users" },
@@ -21,7 +22,7 @@ const GROUPS = [
 /** Where the thing that was changed is, if it has a page. */
 function targetPath(target: string) {
   const [type, id] = target.split(":");
-  return { problem: `/admin/problems/${id}`, user: `/admin/users/${id}`, submission: `/submissions/${id}` }[id ? type : ""];
+  return { problem: `/admin/problems/${id}`, user: `/admin/users/${id}`, submission: `/submissions/${id}`, list: `/lists/${id}` }[id ? type : ""];
 }
 
 function Entry({ entry }: { entry: AuditLogRow }) {

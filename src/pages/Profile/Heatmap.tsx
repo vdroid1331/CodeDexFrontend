@@ -9,10 +9,10 @@ const levelOf = (count: number) => (count === 0 ? 0 : count < 3 ? 1 : count < 6 
 const plural = (count: number) => `${count || "No"} ${count === 1 ? "submission" : "submissions"}`;
 const format = (date: string, options: Intl.DateTimeFormatOptions) => new Date(date).toLocaleDateString("en", { timeZone: "UTC", ...options });
 
-/** Every day of the last year in UTC, like the counts. The first one is a Sunday, so that rows are weekdays. */
-function listDays(days: Day[]) {
+/** Every day of the last year, up to the one it is where the user was last. The first one is a Sunday, so that rows are weekdays. */
+function listDays(days: Day[], lastDay?: string) {
   const counts = new Map(days.map(({ date, count }) => [date, count]));
-  const today = Math.floor(Date.now() / DAY_MS);
+  const today = Math.floor((lastDay ? Date.parse(lastDay) : Date.now()) / DAY_MS);
   const weekday = (today + 4) % 7; // day 0 was a Thursday
   const first = today - weekday - (WEEKS - 1) * 7;
   return Array.from({ length: today - first + 1 }, (_, i): Day => {
@@ -22,8 +22,8 @@ function listDays(days: Day[]) {
 }
 
 /** How many submissions there were on each day of the last year. */
-function Heatmap({ days }: { days: Day[] }) {
-  const all = listDays(days);
+function Heatmap({ days, today }: { days: Day[]; today?: string }) {
+  const all = listDays(days, today);
   const [shown, setShown] = useState<Day | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const total = all.reduce((sum, { count }) => sum + count, 0);

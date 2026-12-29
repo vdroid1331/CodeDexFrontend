@@ -19,6 +19,7 @@ import {
 } from ".";
 import { fetchSessions } from "./auth";
 import { ApiError } from "./http";
+import { fetchDaily, fetchList, fetchLists, fetchMyProblem, fetchNotes, fetchRanking, type ListQuery } from "./practice";
 
 const MINUTE = 60 * 1000;
 
@@ -83,3 +84,26 @@ export const sessionsQuery = (userId: string | undefined, page: number) =>
   queryOptions({ queryKey: ["sessions", "list", userId, page], queryFn: () => fetchSessions(page), placeholderData: sameUser(userId), enabled: userId !== undefined });
 export const solvedCountsQuery = (userId: string) =>
   queryOptions({ queryKey: ["submissions", "counts", userId], queryFn: () => fetchSolvedCounts(userId) });
+
+// With `userId` like problemsQuery, because these show the user's progress
+export const dailyQuery = (userId: string | null | undefined) =>
+  queryOptions({ queryKey: ["submissions", "daily", userId], queryFn: fetchDaily, enabled: userId !== undefined });
+export const listsQuery = (userId: string | null | undefined, query: ListQuery) =>
+  queryOptions({ queryKey: ["lists", "all", userId, query], queryFn: () => fetchLists(query), placeholderData: keepPreviousData, enabled: userId !== undefined });
+export const listQuery = (userId: string | null | undefined, id: string, page: number, limit: number) =>
+  queryOptions({
+    queryKey: ["submissions", "list-of-problems", userId, id, page, limit],
+    queryFn: () => fetchList(id, page, limit),
+    placeholderData: (previous) => (previous?.id === id ? previous : undefined),
+    enabled: userId !== undefined,
+  });
+/** After any change to a list. */
+export const forgetLists = (client: QueryClient) =>
+  Promise.all([client.invalidateQueries({ queryKey: ["lists"] }), client.invalidateQueries({ queryKey: ["submissions", "list-of-problems"] })]);
+
+export const rankingQuery = (submissionId: string) =>
+  queryOptions({ queryKey: ["ranking", submissionId], queryFn: () => fetchRanking(submissionId) });
+export const myProblemQuery = (userId: string | undefined, problemId: string) =>
+  queryOptions({ queryKey: ["mine", "problem", userId, problemId], queryFn: () => fetchMyProblem(problemId), enabled: userId !== undefined });
+export const notesQuery = (userId: string | undefined, page: number) =>
+  queryOptions({ queryKey: ["mine", "notes", userId, page], queryFn: () => fetchNotes(page), placeholderData: sameUser(userId), enabled: userId !== undefined });

@@ -7,6 +7,7 @@ import { forgetSubmissions, problemQuery, submissionQuery } from "../../api/quer
 import { useUser } from "../../api/session";
 import DifficultyChip from "../../components/DifficultyChip";
 import Icon from "../../components/Icon";
+import Ranking from "../../components/Ranking";
 import { Failure, Loading } from "../../components/States";
 import { Verdict } from "../../components/Verdict";
 import { VERDICT_NAMES } from "../../constants/Verdicts";
@@ -60,7 +61,10 @@ function Submission({ submission }: { submission: SubmissionDetails }) {
 
       <section className="card-box mb-5" aria-label="Verdict">
         {isJudged(status) ? (
-          <Verdict result={submission} />
+          <>
+            <Verdict result={submission} />
+            {status === "AC" && <Ranking submissionId={submissionId} language={languageName(language)} />}
+          </>
         ) : (
           <p role="status" className="flex items-center gap-3">
             <span className="ws-spinner" />

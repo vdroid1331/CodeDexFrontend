@@ -19,6 +19,9 @@ function Navbar() {
         <NavLink to="/problems" className={linkClass}>
           Problems
         </NavLink>
+        <NavLink to="/lists" className={linkClass}>
+          Lists
+        </NavLink>
         {user && (
           <NavLink to="/submissions" className={linkClass}>
             Submissions

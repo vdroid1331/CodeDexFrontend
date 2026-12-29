@@ -11,6 +11,7 @@ import { Empty, Failure, Loading } from "../../components/States";
 import useTitle from "../../hooks/useTitle";
 import { fullTime, timeAgo } from "../../utils/format";
 import { readPage } from "../../utils/page";
+import Badges from "./Badges";
 import Heatmap from "./Heatmap";
 
 /** What everyone can see of a user. */
@@ -49,8 +50,9 @@ function Profile({ user: { id, username, createdAt } }: { user: PublicUser }) {
       {activity.data && (
         <>
           <section className="card-box" aria-label="Activity">
-            <Heatmap days={activity.data.days} />
+            <Heatmap days={activity.data.days} today={activity.data.today} />
           </section>
+          {activity.data.stats && <Badges stats={activity.data.stats} />}
           <section>
             <h2 className="mb-3">Solved problems</h2>
             {solved.length === 0 ? (

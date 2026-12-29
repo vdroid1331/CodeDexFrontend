@@ -3,10 +3,12 @@ import { ReactNode, useState } from "react";
 import { Link } from "react-router";
 
 import { VERDICT_NAMES } from "../../../constants/Verdicts";
+import Ranking from "../../../components/Ranking";
 import { Block, Verdict } from "../../../components/Verdict";
 import type { LiveState } from "../../../hooks/useLiveResult";
 import type { RunState } from "../../../hooks/useRun";
 import type { SubmissionState } from "../../../hooks/useSubmission";
+import { languageName } from "../../../utils/format";
 import Tabs from "./Tabs";
 
 export type ResultTab = "testcase" | "result";
@@ -55,6 +57,7 @@ function ResultPanel({ submission, run, tab, onChangeTab, ...cases }: ResultPane
             render={(result) => (
               <>
                 <Verdict result={result} />
+                {result.status === "AC" && <Ranking submissionId={result.submissionId} language={languageName(result.language)} />}
                 <Link className="link mt-3 inline-block text-sm" to={`/submissions/${result.submissionId}`}>
                   View this submission
                 </Link>

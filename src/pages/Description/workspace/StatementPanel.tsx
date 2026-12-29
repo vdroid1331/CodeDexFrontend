@@ -1,14 +1,16 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 
 import { Problem } from "../../../api";
 import Statement from "../../../components/Statement";
 import SubmissionList from "../../../components/SubmissionList";
 import { DIFFICULTIES } from "../../../constants/Difficulties";
+import { KeepButtons, Notes } from "../MyProblem";
 import Tabs from "./Tabs";
 
 function StatementPanel({ problem }: { problem: Problem }) {
-  const [tab, setTab] = useState<"description" | "editorial" | "submissions">("description");
+  const { hash } = useLocation();
+  const [tab, setTab] = useState<"description" | "editorial" | "submissions" | "notes">(hash === "#notes" ? "notes" : "description");
 
   const markdown = tab === "editorial" ? problem.editorial || "There is no editorial yet." : problem.description;
   const difficulty = DIFFICULTIES.find(({ value }) => value === problem.difficulty);
@@ -24,6 +26,7 @@ function StatementPanel({ problem }: { problem: Problem }) {
             { id: "description", name: "Description", icon: "description" },
             { id: "editorial", name: "Editorial", icon: "editorial" },
             { id: "submissions", name: "Submissions", icon: "history" },
+            { id: "notes", name: "Notes", icon: "edit" },
           ]}
         />
       </div>
@@ -40,12 +43,15 @@ function StatementPanel({ problem }: { problem: Problem }) {
                   {tag}
                 </Link>
               ))}
+              <KeepButtons problemId={problem._id} />
             </div>
           </>
         )}
 
         {tab === "submissions" ? (
           <SubmissionList problemId={problem._id} pages="here" />
+        ) : tab === "notes" ? (
+          <Notes problemId={problem._id} />
         ) : (
           <Statement markdown={markdown} />
         )}
