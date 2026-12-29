@@ -30,6 +30,7 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `/problems/:slug` | One problem, with the editor |
 | `/lists`, `/lists/:id`, `/lists/:id/edit` | Problem lists and study plans: recommended, from others and your own |
 | `/notes` | Your notes about problems |
+| `/discuss`, `/discuss/:id`, `/discuss/new`, `/discuss/:id/edit` | Posts in general, questions and solutions, with votes, comments and replies |
 | `/submissions` | Everything you submitted, in pages, by verdict and language |
 | `/submissions/:id` | One submission: status, verdict, code, and how fast it is compared with others |
 | `/u/:username` | What a user solved, in pages, a year of activity, streaks and badges. Everyone can see it |
@@ -46,7 +47,9 @@ Each view is loaded only when it is used, because the editors are large. Code is
 
 **Run** tries the code on the sample tests, or on your own input if that is selected, and shows what it prints. **Submit** judges it on all tests. In the editor, the shortcuts are Cmd/Ctrl+' and Cmd/Ctrl+Enter.
 
-Next to the statement, you can bookmark a problem, add it to a list and write notes. Notes save themselves a moment after the last key.
+Next to the statement, you can bookmark a problem, add it to a list and write notes. Notes save themselves a moment after the last key. The Discuss tab has solutions and questions of others, and an accepted submission has a button to share it.
+
+What users write is Markdown. `components/UserText.tsx` shows HTML as text and loads no images, because their owner would learn who reads them.
 
 ## Submitting again
 
@@ -54,7 +57,7 @@ Next to the statement, you can bookmark a problem, add it to a list and write no
 
 ## Admin panel
 
-`src/pages/Admin` is only loaded when it is opened. `sections.ts` lists its pages with the permission each one needs: dashboard, problems, submissions, users, judge, settings and audit log. That only hides them: the services check every request themselves.
+`src/pages/Admin` is only loaded when it is opened. `sections.ts` lists its pages with the permission each one needs: dashboard, problems, submissions, reports, users, judge, settings and audit log. That only hides them: the services check every request themselves.
 
 A problem is edited in `Admin/problem`. **Save** makes a new version, and if someone else saved in the meantime, says so instead of overwriting it. Unsaved changes stay in the browser's local storage, so a reload loses nothing.
 

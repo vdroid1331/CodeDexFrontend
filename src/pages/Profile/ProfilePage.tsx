@@ -34,6 +34,9 @@ function Profile({ user: { id, username, createdAt } }: { user: PublicUser }) {
           <h1 className="truncate">{username}</h1>
           <p className="ws-muted text-sm">Joined {new Date(createdAt).toLocaleDateString("en", { month: "long", year: "numeric" })}</p>
         </div>
+        <Link className="btn btn-sm" to={`/discuss?author=${id}`}>
+          Posts
+        </Link>
         {isOwn && (
           <Link className="btn btn-sm" to="/settings">
             Settings

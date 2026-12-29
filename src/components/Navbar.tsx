@@ -22,8 +22,12 @@ function Navbar() {
         <NavLink to="/lists" className={linkClass}>
           Lists
         </NavLink>
+        <NavLink to="/discuss" className={linkClass}>
+          Discuss
+        </NavLink>
+        {/* Phones have no room for it. It is in the account menu, too */}
         {user && (
-          <NavLink to="/submissions" className={linkClass}>
+          <NavLink to="/submissions" className={(state) => `${linkClass(state)} max-sm:!hidden`}>
             Submissions
           </NavLink>
         )}

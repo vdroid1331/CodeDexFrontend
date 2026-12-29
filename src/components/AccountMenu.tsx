@@ -46,6 +46,9 @@ function AccountMenu({ className = "btn btn-ghost btn-sm" }: { className?: strin
           <Link to="/notes">Notes</Link>
         </li>
         <li>
+          <Link to={`/discuss?author=${user.id}`}>Posts</Link>
+        </li>
+        <li>
           <Link to="/settings">Settings</Link>
         </li>
         {canOpenAdmin(user) && (

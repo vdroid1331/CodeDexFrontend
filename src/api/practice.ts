@@ -9,11 +9,11 @@ import { getAccessToken, sendAsUser } from "./session";
 const url = (path: string) => `${PROBLEM_SERVICE_URL}/api/v1${path}`;
 
 /** With the user's progress, if there is a user. */
-async function read(path: string) {
+export async function read(path: string) {
   const token = await getAccessToken().catch(() => null);
   return (token ? sendAsUser : send)(url(path));
 }
-const change = async (path: string, options: Options) => (await sendAsUser(url(path), options)).data;
+export const change = async (path: string, options: Options) => (await sendAsUser(url(path), options)).data;
 
 export const fetchDaily = async (): Promise<DailyProblem> => (await read("/daily")).data;
 

@@ -9,6 +9,7 @@ import JudgePage from "./JudgePage";
 import ProblemEditorPage from "./problem/ProblemEditorPage";
 import ProblemsPage from "./ProblemsPage";
 import RejudgesPage from "./RejudgesPage";
+import ReportsPage from "./ReportsPage";
 import { sectionsOf } from "./sections";
 import SettingsPage from "./SettingsPage";
 import SubmissionsPage from "./SubmissionsPage";
@@ -59,6 +60,7 @@ function AdminPages() {
         <Route path="problems/:id" element={<ProblemEditorPage />} />
         <Route path="submissions" element={<SubmissionsPage />} />
         <Route path="rejudges" element={<RejudgesPage />} />
+        <Route path="reports" element={<ReportsPage />} />
         <Route path="users" element={<UsersPage />} />
         <Route path="users/:id" element={<UserPage />} />
         <Route path="judge" element={<JudgePage />} />

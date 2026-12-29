@@ -48,6 +48,11 @@ function Submission({ submission }: { submission: SubmissionDetails }) {
             {languageName(language)} · <time dateTime={createdAt}>{fullTime(createdAt)}</time>
           </p>
         </div>
+        {status === "AC" && problem && (
+          <Link className="btn btn-sm" to={`/discuss/new?${new URLSearchParams({ problem: problem.slug ?? problemId, submission: submissionId })}`}>
+            Share this solution
+          </Link>
+        )}
         <button className="btn btn-primary btn-sm" disabled={!canSubmitAgain} onClick={editAgain}>
           <Icon name="edit" />
           Edit and submit again
