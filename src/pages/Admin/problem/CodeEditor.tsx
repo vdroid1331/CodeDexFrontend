@@ -1,9 +1,8 @@
 import "../../../utils/monaco";
 
 import Editor from "@monaco-editor/react";
-import type { Language } from "codedex-shared/contracts";
+import { type Language, LANGUAGE_INFO } from "codedex-shared/contracts";
 
-import Languages from "../../../constants/Languages";
 import useEditorSettings from "../../../hooks/useEditorSettings";
 
 type CodeEditorProps = { path: string; label: string; language: Language; value: string; onChange: (value: string) => void; hint?: string };
@@ -20,7 +19,7 @@ function CodeEditor({ path, label, language, value, onChange, hint }: CodeEditor
         <Editor
           height={Math.ceil(lines * fontSize * 1.6 + 16)}
           path={path}
-          language={Languages.find(({ value }) => value === language)?.monacoLanguage}
+          language={LANGUAGE_INFO[language].monaco}
           value={value}
           onChange={(value = "") => onChange(value)}
           theme={theme}

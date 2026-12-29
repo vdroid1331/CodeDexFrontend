@@ -1,9 +1,13 @@
-import type { Checker, Language, ProblemContent } from "codedex-shared/contracts";
+import type { Checker, CodeStub, Language, ProblemContent } from "codedex-shared/contracts";
 import { useState } from "react";
 
+import { generateCode } from "../../../api/admin";
 import Languages from "../../../constants/Languages";
 import { languageName } from "../../../utils/format";
+import useAction from "../../../hooks/useAction";
+import { ErrorText } from "../parts";
 import CodeEditor from "./CodeEditor";
+import SignatureForm from "./SignatureForm";
 import type { DraftState } from "./useDraft";
 
 const CHECKERS: { type: Checker["type"]; name: string; hint: string }[] = [
@@ -19,22 +23,30 @@ const CUSTOM = `def check(input, expected, actual):
 const newChecker = (type: Checker["type"]): Checker =>
   type === "float" ? { type, tolerance: 0.000001 } : type === "custom" ? { type, code: CUSTOM } : { type };
 
-type Stub = ProblemContent["codeStubs"][number];
-
 /** The code of one language: what is around the solution, what users start with, and the reference solution. */
 function LanguageCode({ problemId, language, draft }: { problemId: string; language: Language; draft: DraftState }) {
   const { content, change } = draft;
+  const { run, isBusy, error } = useAction();
   const stub = content.codeStubs.find((stub) => stub.language === language);
   if (!stub) {
-    const add = () => change(({ codeStubs }) => ({ codeStubs: [...codeStubs, { language, startSnippet: "", userSnippet: "", endSnippet: "" }] }));
+    const { signature } = content;
+    const add = async () => {
+      const made = signature && (await generateCode(signature)).find((stub) => stub.language === language);
+      const added = made ?? { language, startSnippet: "", userSnippet: "", endSnippet: "" };
+      change(({ codeStubs }) => (codeStubs.some((stub) => stub.language === language) ? {} : { codeStubs: [...codeStubs, added] }));
+    };
     return (
-      <button className="btn btn-sm self-start" onClick={add}>
-        Add {languageName(language)}
-      </button>
+      <div className="flex flex-col items-start gap-2">
+        <button className="btn btn-sm" disabled={isBusy} onClick={() => run(add)}>
+          Add {languageName(language)}
+        </button>
+        <p className="ws-muted text-sm">{signature ? "Its code is made from the method above. Then only a reference solution is missing." : "Describe the method above to get the code made for you, or write it yourself."}</p>
+        <ErrorText>{error}</ErrorText>
+      </div>
     );
   }
 
-  const setStub = (changes: Partial<Stub>) =>
+  const setStub = (changes: Partial<CodeStub>) =>
     change(({ codeStubs }) => ({ codeStubs: codeStubs.map((stub) => (stub.language === language ? { ...stub, ...changes } : stub)) }));
   /** Without code, there is no solution. */
   const setSolution = (code: string) =>
@@ -90,9 +102,10 @@ function CodeTab({ problemId, draft }: { problemId: string; draft: DraftState })
   const setLimits = (changes: ProblemContent["limits"]) => change(({ limits }) => ({ limits: { ...limits, ...changes } }));
   return (
     <div className="admin-form">
-      <div role="group" aria-label="Language" className="join">
+      <SignatureForm draft={draft} />
+      <div role="group" aria-label="Language" className="flex flex-wrap gap-1">
         {Languages.map(({ value, languageName }) => (
-          <button key={value} className={`btn join-item btn-sm ${value === language ? "btn-primary" : ""}`} aria-pressed={value === language} onClick={() => setLanguage(value)}>
+          <button key={value} className={`btn btn-sm ${value === language ? "btn-primary" : ""}`} aria-pressed={value === language} onClick={() => setLanguage(value)}>
             {languageName}
             {content.codeStubs.some((stub) => stub.language === value) && <span title="Added">✓</span>}
           </button>
@@ -123,7 +136,7 @@ function CodeTab({ problemId, draft }: { problemId: string; draft: DraftState })
 
       <h2 className="mt-4">Limits for each test</h2>
       <div className="admin-pair">
-        <NumberField label="Time in milliseconds" hint="100 to 10000. Empty for the usual one. Java and Python get more" min={100} max={10000} value={limits.timeMs} onChange={(timeMs) => setLimits({ timeMs })} />
+        <NumberField label="Time in milliseconds" hint="100 to 10000. Empty for the usual one. All languages but C and C++ get twice as much" min={100} max={10000} value={limits.timeMs} onChange={(timeMs) => setLimits({ timeMs })} />
         <NumberField label="Memory in MB" hint="128 to 1024. Empty for the usual one" min={128} max={1024} value={limits.memoryMb} onChange={(memoryMb) => setLimits({ memoryMb })} />
       </div>
     </div>

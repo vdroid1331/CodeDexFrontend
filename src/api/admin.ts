@@ -11,6 +11,7 @@ import type {
   AdminUser,
   AdminUserDetails,
   AuditLogRow,
+  CodeStub,
   DecideMatch,
   DecideReport,
   FailedJob,
@@ -25,6 +26,7 @@ import type {
   ReportCase,
   Role,
   SaveContest,
+  Signature,
   SiteSettings,
   SolutionMatch,
   SolutionMatchDetails,
@@ -106,6 +108,8 @@ export const useProblemVersion = (id: string, version: number) => useOne<Problem
 
 /** Each of these answers with the problem as it is afterwards. */
 export const createProblem = (title: string) => request<AdminProblem>(PROBLEMS, { body: { title } });
+/** The code around the solution, and what users start with, in every language. Saves nothing. */
+export const generateCode = (signature: Signature) => request<CodeStub[]>(`${PROBLEMS}/driver-code`, { body: { signature } });
 export const saveProblem = (id: string, baseVersion: number, content: ProblemContent) =>
   request<AdminProblem>(`${PROBLEMS}/${id}`, { method: "PUT", body: { baseVersion, content } });
 export const changeProblemStatus = (id: string, baseVersion: number, status: ProblemStatus) =>

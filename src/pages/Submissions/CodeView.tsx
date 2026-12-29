@@ -1,9 +1,8 @@
 import "../../utils/monaco";
 
 import Editor from "@monaco-editor/react";
-import type { Language } from "codedex-shared/contracts";
+import { type Language, LANGUAGE_INFO } from "codedex-shared/contracts";
 
-import Languages from "../../constants/Languages";
 import useEditorSettings from "../../hooks/useEditorSettings";
 
 /** Code that can be read and copied, but not changed. */
@@ -14,7 +13,7 @@ function CodeView({ id, language, code }: { id: string; language: Language; code
     <Editor
       height={height}
       path={`submission.${id}`}
-      language={Languages.find(({ value }) => value === language)?.monacoLanguage}
+      language={LANGUAGE_INFO[language].monaco}
       value={code}
       theme={theme}
       loading={<span className="ws-muted">Loading the code…</span>}
