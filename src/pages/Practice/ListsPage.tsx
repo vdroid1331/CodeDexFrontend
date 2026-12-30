@@ -1,21 +1,22 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ListKind, ProblemListSummary } from "codedex-shared/contracts";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 import { createList } from "../../api/practice";
-import { forgetLists, listsQuery } from "../../api/queries";
+import { forgetLists, listsQuery, plansQuery } from "../../api/queries";
 import { useUser } from "../../api/session";
 import Dialog from "../../components/Dialog";
 import Pagination from "../../components/Pagination";
+import { Carousel, FeaturedCard, PlanCard } from "../../components/PlanCards";
 import { Empty, Failure, Loading } from "../../components/States";
+import { COMPANIES, GROUPS, inGroup, pickFeatured } from "../../constants/plans";
 import useAction from "../../hooks/useAction";
 import useFilters from "../../hooks/useFilters";
 import useTitle from "../../hooks/useTitle";
-import { plural } from "../../utils/format";
 
 const KINDS: { value: ListKind; name: string; empty: string }[] = [
-  { value: "curated", name: "Recommended", empty: "Nothing is recommended right now." },
+  { value: "curated", name: "Study plans", empty: "Nothing is recommended right now." },
   { value: "public", name: "From others", empty: "Nobody has shared a list yet." },
   { value: "mine", name: "Yours", empty: "You have no lists yet." },
 ];
@@ -23,17 +24,18 @@ const KINDS: { value: ListKind; name: string; empty: string }[] = [
 function ListsPage() {
   useTitle("Lists");
   const user = useUser();
+  const userId = user === null ? null : user?.id;
   const { page, get, oneOf, set } = useFilters();
   const [isCreating, setIsCreating] = useState(false);
   const kinds = KINDS.filter(({ value }) => value !== "mine" || user);
   const { value: kind, empty } = kinds.find(({ value }) => value === oneOf("kind", kinds.map(({ value }) => value))) ?? kinds[0];
   const search = get("search").slice(0, 100);
-  const { data, error, isPlaceholderData, refetch } = useQuery(listsQuery(user === null ? null : user?.id, { kind, page, search }));
+  const { data, error, isPlaceholderData, refetch } = useQuery(kind === "curated" && !search ? plansQuery(userId, page) : listsQuery(userId, { kind, page, search }));
 
   return (
     <main className="page">
       <div className="mb-5 flex items-center justify-between gap-4">
-        <h1>Lists and study plans</h1>
+        <h1>{kind === "curated" ? "Study plans" : "Lists"}</h1>
         {user && (
           <button className="btn btn-primary btn-sm" onClick={() => setIsCreating(true)}>
             New list
@@ -66,11 +68,11 @@ function ListsPage() {
       ) : (
         <div className={isPlaceholderData ? "opacity-50" : ""} aria-busy={isPlaceholderData}>
           {data.lists.length > 0 ? (
-            <ul className="row-list">
-              {data.lists.map((list) => (
-                <Row key={list.id} list={list} isOwn={kind === "mine"} />
-              ))}
-            </ul>
+            kind === "curated" && !search ? (
+              <Plans plans={data.lists} />
+            ) : (
+              <Cards lists={data.lists} isOwn={kind === "mine"} />
+            )
           ) : (
             <Empty text={data.pagination.total > 0 ? "There is nothing on this page." : search ? "No list has this in its title." : empty} />
           )}
@@ -82,20 +84,47 @@ function ListsPage() {
   );
 }
 
-function Row({ list: { id, title, description, count, ownerName, isPublic, isHidden }, isOwn }: { list: ProblemListSummary; isOwn: boolean }) {
+/** The best known ones first, then all of them by group. */
+function Plans({ plans }: { plans: ProblemListSummary[] }) {
+  const featured = pickFeatured(plans);
+  const groups = [...GROUPS, undefined].map((group) => ({ name: group ?? "More plans", plans: inGroup(plans, group) }));
   return (
-    <li>
-      <Link className="row-link" to={`/lists/${id}`}>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold">{title}</span>
-          {description && <span className="ws-muted block truncate text-sm">{description}</span>}
-        </span>
-        <span className="ws-muted flex-none text-right text-sm">
-          {plural(count, "problem")}
-          <span className="block">{isOwn ? (isHidden ? "Hidden by a moderator" : isPublic ? "Public" : "Private") : ownerName && `by ${ownerName}`}</span>
-        </span>
-      </Link>
-    </li>
+    <div className="mt-6 flex flex-col gap-9">
+      {featured.length > 0 && <Featured title="Featured" plans={featured} />}
+      {groups.map(
+        ({ name, plans }) =>
+          plans.length > 0 &&
+          (name === COMPANIES ? (
+            <Featured key={name} title={name} plans={plans} />
+          ) : (
+            <section key={name} aria-label={name}>
+              <h2 className="mb-3">{name}</h2>
+              <Cards lists={plans} />
+            </section>
+          )),
+      )}
+    </div>
+  );
+}
+
+const Featured = ({ title, plans }: { title: string; plans: ProblemListSummary[] }) => (
+  <Carousel title={title}>
+    {plans.map((plan) => (
+      <FeaturedCard key={plan.id} list={plan} />
+    ))}
+  </Carousel>
+);
+
+function Cards({ lists, isOwn }: { lists: ProblemListSummary[]; isOwn?: boolean }) {
+  const noteOf = ({ isHidden, isPublic, ownerName }: ProblemListSummary) => (isOwn ? (isHidden ? "Hidden by a moderator" : isPublic ? "Public" : "Private") : ownerName && `by ${ownerName}`);
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {lists.map((list) => (
+        <li key={list.id} className="min-w-0">
+          <PlanCard list={list} note={noteOf(list)} />
+        </li>
+      ))}
+    </ul>
   );
 }
 

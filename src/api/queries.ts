@@ -114,6 +114,8 @@ export const dailyQuery = (userId: string | null | undefined) =>
   queryOptions({ queryKey: ["submissions", "daily", userId], queryFn: fetchDaily, enabled: userId !== undefined });
 export const listsQuery = (userId: string | null | undefined, query: ListQuery) =>
   queryOptions({ queryKey: ["lists", "all", userId, query], queryFn: () => fetchLists(query), placeholderData: keepPreviousData, enabled: userId !== undefined });
+/** Study plans, as many as a page can have, so that their groups are complete. */
+export const plansQuery = (userId: string | null | undefined, page = 1) => listsQuery(userId, { kind: "curated", page, limit: 100 });
 export const listQuery = (userId: string | null | undefined, id: string, page: number, limit: number) =>
   queryOptions({
     queryKey: ["submissions", "list-of-problems", userId, id, page, limit],

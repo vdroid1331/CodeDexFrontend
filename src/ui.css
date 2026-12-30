@@ -1301,3 +1301,140 @@ button.ws-chip .ws-icon {
 .calendar > [data-today="true"] {
   box-shadow: inset 0 0 0 2px var(--good);
 }
+
+/* Study plans. Their covers are dark in both themes */
+.plan-cover {
+  flex: none;
+  width: 122px;
+  height: 76px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.plan-cover-large {
+  width: 224px;
+  height: 140px;
+  border-radius: 12px;
+}
+
+.plan-card {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  transition: border-color 0.15s;
+}
+
+.plan-card:hover {
+  border-color: var(--muted);
+}
+
+.plan-featured {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+.plan-featured > .plan-cover {
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+}
+
+.carousel-row {
+  display: grid;
+  grid-auto-columns: min(262px, 78vw);
+  grid-auto-flow: column;
+  gap: 14px;
+  /* Room for the focus outline, which would be cut off */
+  margin: -4px;
+  padding: 4px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-padding: 4px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.carousel-row > li {
+  scroll-snap-align: start;
+}
+
+/* One section of a plan, which can be opened */
+.plan-section {
+  scroll-margin-top: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.plan-section-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.plan-section-head > h2 {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.plan-section-head button {
+  text-align: left;
+}
+
+/* The whole row opens and closes the section */
+.plan-section-head button::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.plan-section-head:hover {
+  background: var(--raised);
+}
+
+.plan-section-head button:focus-visible {
+  outline: none;
+}
+
+.plan-section-head button:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.plan-section > .row-list {
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+
+.progress-ring {
+  width: 104px;
+  height: 104px;
+  flex: none;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: var(--hover);
+  stroke-width: 8;
+}
+
+.progress-ring > circle + circle {
+  stroke: var(--good);
+  stroke-linecap: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-row {
+    scroll-behavior: auto;
+  }
+}

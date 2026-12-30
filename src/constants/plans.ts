@@ -1,0 +1,52 @@
+import type { ProblemListSummary } from "codedex-shared/contracts";
+
+// Which group of the page a plan belongs to, and its cover, by its title. This is also their order there. To change a cover, replace its file in src/assets/plans
+const COVERS = import.meta.glob<string>("../assets/plans/**/*.svg", { eager: true, import: "default" });
+
+export const COMPANIES = "Companies";
+export const GROUPS = [COMPANIES, "Interview preparation", "In-depth topics", "SQL, Pandas and JavaScript", "NeetCode", "Striver (takeUforward)"];
+const [, INTERVIEW, TOPICS, LANGUAGES, NEETCODE, STRIVER] = GROUPS;
+
+const PLANS: Record<string, { cover: string; group?: string }> = {
+  "LeetCode 75": { cover: "leetcode-75", group: INTERVIEW },
+  "Top Interview 150": { cover: "top-interview-150", group: INTERVIEW },
+  "Blind 75": { cover: "blind-75", group: INTERVIEW },
+  "Top 100 Liked": { cover: "top-100-liked", group: INTERVIEW },
+  "Premium Algo 100": { cover: "premium-algo-100", group: INTERVIEW },
+  "NeetCode 150": { cover: "neetcode-150", group: NEETCODE },
+  "NeetCode 250": { cover: "neetcode-250", group: NEETCODE },
+  "Striver's A2Z Sheet": { cover: "striver-a2z", group: STRIVER },
+  "Striver's 180": { cover: "striver-180", group: STRIVER },
+  "Striver's 150": { cover: "striver-150", group: STRIVER },
+  "Striver's 75": { cover: "striver-75", group: STRIVER },
+  "First Steps": { cover: "first-steps", group: TOPICS },
+  "SQL from Zero": { cover: "sql-from-zero", group: LANGUAGES },
+  "SQL 50": { cover: "sql-50", group: LANGUAGES },
+  "Advanced SQL 50": { cover: "advanced-sql-50", group: LANGUAGES },
+  "Introduction to Pandas": { cover: "introduction-to-pandas", group: LANGUAGES },
+  "30 Days of Pandas": { cover: "30-days-of-pandas", group: LANGUAGES },
+  "30 Days of JavaScript": { cover: "30-days-of-javascript", group: LANGUAGES },
+  "Dynamic Programming": { cover: "dynamic-programming", group: TOPICS },
+  "Dynamic Programming Grandmaster": { cover: "dynamic-programming-grandmaster", group: TOPICS },
+  "Graph Theory": { cover: "graph-theory", group: TOPICS },
+  "Binary Search": { cover: "binary-search", group: TOPICS },
+  "Programming Skills": { cover: "programming-skills", group: TOPICS },
+};
+
+/** The large cards at the top, in this order. */
+const FEATURED = ["LeetCode 75", "NeetCode 150", "Striver's A2Z Sheet", "SQL 50", "Dynamic Programming", "30 Days of JavaScript", "Graph Theory", "First Steps"];
+
+/** "Google Interview" and "Google Spring '23 High Frequency" have the logo of Google. */
+const logoOf = (title: string) => {
+  const company = title.match(/^(.+?) (?:Interview|Spring '\d\d High Frequency)$/)?.[1];
+  return company && COVERS[`../assets/plans/companies/${company.toLowerCase()}.svg`];
+};
+
+export const groupOf = (title: string) => PLANS[title]?.group ?? (logoOf(title) ? COMPANIES : undefined);
+/** In the order from above. Others, such as those of companies, stay as they are. */
+export const inGroup = (plans: ProblemListSummary[], group: string | undefined) => {
+  const titles = Object.keys(PLANS);
+  return plans.filter(({ title }) => groupOf(title) === group).sort((a, b) => titles.indexOf(a.title) - titles.indexOf(b.title));
+};
+export const coverOf = (title: string) => logoOf(title) || COVERS[`../assets/plans/${PLANS[title]?.cover ?? "other"}.svg`];
+export const pickFeatured = (plans: ProblemListSummary[]) => FEATURED.flatMap((title) => plans.find((plan) => plan.title === title) ?? []);

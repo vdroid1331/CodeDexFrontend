@@ -4,7 +4,7 @@ import { Link } from "react-router";
 
 import { contestsQuery } from "../../api/contests";
 import { postsQuery } from "../../api/discussions";
-import { activityQuery, companiesQuery, listsQuery, problemsQuery, solvedCountsQuery } from "../../api/queries";
+import { activityQuery, companiesQuery, plansQuery, problemsQuery, solvedCountsQuery } from "../../api/queries";
 import { useUser } from "../../api/session";
 import DailyCard from "../../components/DailyCard";
 import PostRows from "../../components/PostRows";
@@ -13,6 +13,7 @@ import SolvedCounts from "../../components/SolvedCounts";
 import { Empty, Failure, Loading } from "../../components/States";
 import SubmissionList from "../../components/SubmissionList";
 import TopicTags from "../../components/TopicTags";
+import { pickFeatured } from "../../constants/plans";
 import { fullTime, plural } from "../../utils/format";
 import { hasPremium } from "../../utils/premium";
 import Calendar from "./Calendar";
@@ -21,7 +22,6 @@ import { ALL, Section, Tile } from "./parts";
 const SHOWN = 5;
 const NEXT = 10;
 const COMPANIES = 12;
-const PLANS = 2;
 
 /** What to do next, for users who are logged in. */
 function Dashboard({ userId, username }: { userId: string; username: string }) {
@@ -73,12 +73,12 @@ function Dashboard({ userId, username }: { userId: string; username: string }) {
 
 /** Study plans, the next contest and interviews. */
 function Tiles({ userId }: { userId: string }) {
-  const { data: plans } = useQuery(listsQuery(userId, { kind: "curated", page: 1, limit: PLANS }));
+  const { data: plans } = useQuery(plansQuery(userId));
   const { data: contests } = useQuery(contestsQuery(userId, "current", 1));
   const contest = contests?.items[0];
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {plans?.lists.map(({ id, title, count }, i) => <Tile key={id} tone={i % 2 ? "blue" : "green"} icon="editorial" title={title} text={`Study plan, ${plural(count, "problem")}`} to={`/lists/${id}`} />)}
+      {pickFeatured(plans?.lists ?? []).slice(0, 2).map(({ id, title, count }, i) => <Tile key={id} tone={i % 2 ? "blue" : "green"} icon="editorial" title={title} text={`Study plan, ${plural(count, "problem")}`} to={`/lists/${id}`} />)}
       <Tile tone="amber" icon="trophy" title={contest?.title ?? "Contests"} text={contest ? (contest.phase === "running" ? "Running now" : fullTime(contest.startsAt)) : "Replay a past one"} to={contest ? `/contests/${contest.id}` : "/contests"} />
       <Tile tone="violet" icon="people" title="Practice interview" text="Random problems and a clock" to="/interviews" />
     </div>

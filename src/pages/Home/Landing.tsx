@@ -2,12 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 
 import { postsQuery } from "../../api/discussions";
-import { listsQuery, problemsQuery } from "../../api/queries";
+import { plansQuery, problemsQuery } from "../../api/queries";
 import DailyCard from "../../components/DailyCard";
 import Icon, { type IconName } from "../../components/Icon";
 import PostRows from "../../components/PostRows";
 import ProblemRows from "../../components/ProblemRows";
 import TopicTags from "../../components/TopicTags";
+import { pickFeatured } from "../../constants/plans";
 import { plural } from "../../utils/format";
 import CodeSample from "./CodeSample";
 import { ALL, Section, Tile } from "./parts";
@@ -30,7 +31,7 @@ const FOOTER: { title: string; links: [string, string][] }[] = [
 /** What CodeDex is, for guests. */
 function Landing() {
   const { data } = useQuery(problemsQuery(null, ALL));
-  const { data: plans } = useQuery(listsQuery(null, { kind: "curated", page: 1, limit: 2 }));
+  const { data: plans } = useQuery(plansQuery(null));
   const { data: posts } = useQuery(postsQuery(null, { page: 1, limit: 3, kind: "general" }));
   return (
     <main>
@@ -56,7 +57,7 @@ function Landing() {
         <section>
           <h2 className="mb-4 !text-2xl">Start exploring</h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {plans?.lists.map(({ id, title, count }, i) => <Tile key={id} tone={i % 2 ? "blue" : "green"} icon="editorial" title={title} text={`Study plan, ${plural(count, "problem")}`} to={`/lists/${id}`} />)}
+            {pickFeatured(plans?.lists ?? []).slice(0, 2).map(({ id, title, count }, i) => <Tile key={id} tone={i % 2 ? "blue" : "green"} icon="editorial" title={title} text={`Study plan, ${plural(count, "problem")}`} to={`/lists/${id}`} />)}
             <Tile tone="amber" icon="trophy" title="Contests" text="Everyone gets the same problems and the same time" to="/contests" />
             <Tile tone="violet" icon="briefcase" title="Interviews and offers" text="What others were asked, and what they got" to="/discuss?topic=interview" />
           </div>
