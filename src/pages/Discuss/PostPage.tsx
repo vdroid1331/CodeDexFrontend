@@ -9,12 +9,13 @@ import { Failure, Loading } from "../../components/States";
 import useTitle from "../../hooks/useTitle";
 import Comments from "./Comments";
 import PostView from "./PostView";
+import problemName from "../../utils/problemName";
 
 /** The comments right below a problem. Notifications and reports lead here. */
 function Thread({ thread: { id, title, problem, commentCount } }: { thread: Post }) {
   return (
     <>
-      <h1 className="mb-1">{problem?.title ?? title}</h1>
+      <h1 className="mb-1">{problem ? problemName(problem) : title}</h1>
       <p className="ws-muted mb-6">
         What others say about{" "}
         {problem ? (

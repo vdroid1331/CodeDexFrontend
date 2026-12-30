@@ -9,6 +9,7 @@ import useFilters from "../../hooks/useFilters";
 import useTitle from "../../hooks/useTitle";
 import { languageName } from "../../utils/format";
 import { Table, Time } from "./parts";
+import problemName from "../../utils/problemName";
 
 /** How far each rejudge is, and what it changed. */
 function RejudgesPage() {
@@ -34,7 +35,7 @@ function RejudgesPage() {
         columns={["Problem", "Which", "Progress", "New verdict", "Failed", "By", "Started"]}
         row={({ id, problemId, submissionId, status, language, total, done, changed, failed, actorId, createdAt }) => (
           <tr key={id}>
-            <td className="admin-text">{problems?.[problemId]?.title ?? `problem ${problemId.slice(-6)}`}</td>
+            <td className="admin-text">{problems?.[problemId] ? problemName(problems[problemId]) : `problem ${problemId.slice(-6)}`}</td>
             <td>
               {submissionId ? (
                 <Link className="link" to={`/submissions/${submissionId}`}>

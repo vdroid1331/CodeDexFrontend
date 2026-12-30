@@ -7,6 +7,7 @@ import { fullTime, languageName, timeAgo } from "../utils/format";
 import Avatar from "./Avatar";
 import Icon from "./Icon";
 import { JobLine } from "./JobFacts";
+import problemName from "../utils/problemName";
 
 type PostRowsProps = {
   posts: PostSummary[];
@@ -32,7 +33,7 @@ function PostRows({ posts, isBelowProblem, onOpen }: PostRowsProps) {
     <ul className="row-list">
       {posts.map((post) => {
         const { id, title, problem, language, tags, job, excerpt, authorName, createdAt, score, commentCount, isHidden } = post;
-        const chips = [!isBelowProblem && sectionOf(post), language && languageName(language), !isBelowProblem && problem?.title, ...tags].filter((chip) => typeof chip === "string");
+        const chips = [!isBelowProblem && sectionOf(post), language && languageName(language), !isBelowProblem && problem && problemName(problem), ...tags].filter((chip) => typeof chip === "string");
         return (
           <li key={id}>
             {row(

@@ -16,6 +16,7 @@ import useTitle from "../../hooks/useTitle";
 import { toDraft, toJob } from "../../utils/jobDraft";
 import JobFields from "./JobFields";
 import { ErrorLine, TextEditor } from "./parts";
+import problemName from "../../utils/problemName";
 
 type EditorProps = { post?: Post; problem?: Pick<Problem, "_id" | "title">; kind: PostKind; topic?: PostTopic; language?: Language; body: string };
 
@@ -57,7 +58,7 @@ function Editor({ post, problem, ...given }: EditorProps) {
     >
       {problem && (
         <p>
-          About <strong>{problem.title}</strong>
+          About <strong>{problemName(problem)}</strong>
         </p>
       )}
       {problem && !post && (

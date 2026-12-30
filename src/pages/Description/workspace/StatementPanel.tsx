@@ -16,6 +16,7 @@ import Hints from "../Hints";
 import { KeepButtons, Notes } from "../MyProblem";
 import { DiscussionLink, ProblemDiscussion, Solutions } from "../ProblemPosts";
 import Tabs from "./Tabs";
+import problemName from "../../../utils/problemName";
 
 const TABS = [
   { id: "description", name: "Description", icon: "description" },
@@ -52,7 +53,7 @@ function StatementPanel({ problem, solution, hasHelp, interviewId }: { problem: 
       <div className="ws-scroll p-5" role="tabpanel">
         {tab === "description" && (
           <>
-            <h1 className="ws-title">{problem.title}</h1>
+            <h1 className="ws-title">{problemName(problem)}</h1>
             <div className="mt-3 mb-5 flex flex-wrap gap-2">
               <span className={`ws-chip ws-${problem.difficulty}`}>{difficulty?.name ?? problem.difficulty}</span>
               {problem.isArchived && <span className="ws-chip">Archived: takes no submissions</span>}

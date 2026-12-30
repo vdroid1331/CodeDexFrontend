@@ -27,6 +27,8 @@ export type CodeStub = {
 
 export type Problem = {
   _id: string;
+  /** The one on LeetCode. Our own problems have none */
+  number?: number;
   slug?: string; // older problems have none
   title: string;
   description: string;
@@ -42,7 +44,7 @@ export type Problem = {
   isArchived?: boolean;
 };
 
-export type ProblemSummary = Pick<Problem, "_id" | "slug" | "title" | "difficulty"> & {
+export type ProblemSummary = Pick<Problem, "_id" | "number" | "slug" | "title" | "difficulty"> & {
   /** Only for users who are logged in */
   progress?: ProblemProgress;
 };

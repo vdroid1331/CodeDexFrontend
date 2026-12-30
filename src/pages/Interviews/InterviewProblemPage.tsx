@@ -8,6 +8,7 @@ import useTitle from "../../hooks/useTitle";
 import { loginPath } from "../../utils/nextPath";
 import InterviewBar from "../Description/InterviewBar";
 import { Solve, Waiting } from "../Description/ProblemPage";
+import problemName from "../../utils/problemName";
 
 /** A problem of an interview: the same editor, but without help, and what is submitted counts for the interview. */
 function InterviewProblemPage() {
@@ -15,7 +16,7 @@ function InterviewProblemPage() {
   const user = useUser();
   const { data: interview, error: interviewError, refetch: loadInterview } = useQuery(interviewQuery(user?.id, id));
   const { data: problem, error: problemError, refetch: loadProblem } = useQuery(problemQuery(problemId));
-  useTitle(problem?.title);
+  useTitle(problem && problemName(problem));
 
   const back = { to: `/interviews/${id}`, name: "Interview" };
   if (user === null) return <Navigate to={loginPath(`/interviews/${id}/problems/${problemId}`)} replace />;

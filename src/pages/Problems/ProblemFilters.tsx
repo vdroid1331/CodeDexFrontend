@@ -71,7 +71,7 @@ function ProblemFilters({ search, difficulty, tag, company, progress, bookmarked
         ref={searchField}
         type="search"
         className="input input-bordered input-sm flex-1 min-w-48"
-        placeholder="Search by title (press /)"
+        placeholder="Search by title or number (press /)"
         aria-label="Search by title"
         maxLength={100}
         value={searchText}

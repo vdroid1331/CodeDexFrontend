@@ -13,6 +13,7 @@ import Pagination from "../../components/Pagination";
 import { Empty, Failure, Loading } from "../../components/States";
 import useAction from "../../hooks/useAction";
 import useTitle from "../../hooks/useTitle";
+import problemName from "../../utils/problemName";
 
 type Item = ProblemListDetails["problems"][number];
 
@@ -164,7 +165,7 @@ function AddProblems({ isFull, added, onAdd }: { isFull: boolean; added: Set<str
         <ul className="row-list">
           {data.problems.map((problem) => (
             <li key={problem._id} className="flex items-center gap-3 px-4 py-2">
-              <span className="flex-1">{problem.title}</span>
+              <span className="flex-1">{problemName(problem)}</span>
               <DifficultyChip difficulty={problem.difficulty} />
               <button className="btn btn-sm w-20" aria-label={`Add ${problem.title}`} disabled={isFull || added.has(problem._id)} onClick={() => onAdd(problem)}>
                 {added.has(problem._id) ? "Added" : "Add"}

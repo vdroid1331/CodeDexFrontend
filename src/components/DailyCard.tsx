@@ -6,6 +6,7 @@ import { dailyQuery } from "../api/queries";
 import { useUser } from "../api/session";
 import DifficultyChip from "./DifficultyChip";
 import Icon from "./Icon";
+import problemName from "../utils/problemName";
 
 /** The problem that everyone gets today. Pages work without it, so it only appears once it is there. */
 function DailyCard() {
@@ -23,7 +24,7 @@ function DailyCard() {
         <span className="ws-muted block text-sm">
           Daily problem, {new Date(date).toLocaleDateString("en", { day: "numeric", month: "long", timeZone: "UTC" })} · {hours > 1 ? `${hours} hours left` : "less than an hour left"}
         </span>
-        <span className="font-semibold">{problem.title}</span>
+        <span className="font-semibold">{problemName(problem)}</span>
       </span>
       {problem.progress === "solved" && (
         <span className="ws-good inline-flex items-center gap-1 text-sm">

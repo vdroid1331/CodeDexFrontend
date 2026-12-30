@@ -17,8 +17,8 @@ test("sign up, get it wrong, submit again from the submission, and solve it", as
 
   await page.keyboard.press("/");
   await expect(page.getByRole("searchbox")).toBeFocused();
-  await page.keyboard.type("maximum subarray");
-  await page.getByRole("link", { name: /^Maximum Subarray/ }).click();
+  await page.keyboard.type("53. max");
+  await page.getByRole("link", { name: /^53\. Maximum Subarray/ }).click();
 
   await editor(page).getByLabel("Language").selectOption("PYTHON");
   await write(page, WRONG);

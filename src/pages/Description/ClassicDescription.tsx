@@ -37,6 +37,7 @@ import type { Run } from "../../hooks/useRun";
 import type { Solution } from "../../hooks/useSolution";
 import type { Submission } from "../../hooks/useSubmission";
 import toImageUrl from "../../utils/imageUrl";
+import problemName from "../../utils/problemName";
 
 // react-ace is a CommonJS package. Vite gives us all of it, with the editor in `default`, unlike what its types say.
 const AceEditor = (ReactAce as unknown as { default?: typeof ReactAce }).default ?? ReactAce;
@@ -80,7 +81,7 @@ function ClassicDescription({
   const markdown =
     activeTab === "editorial"
       ? problem.editorial || "There is no editorial yet."
-      : `# ${problem.title}\n\n${problem.description}`;
+      : `# ${problemName(problem)}\n\n${problem.description}`;
 
   const hasImages = activeTab !== "submissions" && /!\[[^\]]*\]\(/.test(markdown);
 

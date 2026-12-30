@@ -9,6 +9,7 @@ import { sectionOf } from "../../constants/Topics";
 import { fullTime, languageName, timeAgo } from "../../utils/format";
 import Comments from "./Comments";
 import { Actions, Votes } from "./parts";
+import problemName from "../../utils/problemName";
 
 const linkOf = ({ kind, topic = "general" }: Post) => `/discuss?${kind === "general" ? `topic=${topic}` : `kind=${kind}`}`;
 
@@ -46,7 +47,7 @@ function PostView({ post, onDeleted }: { post: Post; onDeleted: () => void }) {
           {language && <span className="ws-chip">{languageName(language)}</span>}
           {problem && (
             <Link className="ws-chip" to={`/problems/${problem.slug ?? problem._id}`}>
-              {problem.title}
+              {problemName(problem)}
             </Link>
           )}
           {tags.map((tag) => (
