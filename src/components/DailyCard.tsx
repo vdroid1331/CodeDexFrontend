@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { COINS } from "codedex-shared/contracts";
 import { Link } from "react-router";
 
 import { dailyQuery } from "../api/queries";
@@ -28,6 +29,11 @@ function DailyCard() {
         <span className="ws-good inline-flex items-center gap-1 text-sm">
           <Icon name="solved" />
           Solved
+        </span>
+      )}
+      {problem.progress !== "solved" && (
+        <span className="ws-warn inline-flex items-center gap-1 text-sm" title={`Solve it today for ${COINS.daily} coins`}>
+          <Icon name="coin" />+{COINS.daily}
         </span>
       )}
       <DifficultyChip difficulty={problem.difficulty} />

@@ -18,11 +18,12 @@ const FEATURES: { icon: IconName; title: string; text: string }[] = [
   { icon: "run", title: "Run before you submit", text: "Try your code on the sample tests or on your own input." },
   { icon: "testcase", title: "Verdicts as they happen", text: "Follow the judge test by test, and see which one failed and why." },
   { icon: "history", title: "Pick up where you left", text: "Every submission is kept, ready to be edited and sent again." },
+  { icon: "coin", title: "Earn coins", text: "For every visit, daily problem and contest. Swap them for premium." },
 ];
 
 const FOOTER: { title: string; links: [string, string][] }[] = [
   { title: "Practice", links: [["All problems", "/problems"], ["Study plans", "/lists"], ["Practice interviews", "/interviews"]] },
-  { title: "Compete", links: [["All contests", "/contests"], ["Best users", "/ratings"]] },
+  { title: "Compete", links: [["All contests", "/contests"], ["Best users", "/ratings"], ["Earn coins", "/coins"]] },
   { title: "Community", links: [["Interview experiences", "/discuss?topic=interview"], ["Offers and packages", "/discuss?topic=compensation"], ["Career", "/discuss?topic=career"]] },
 ];
 
@@ -61,7 +62,7 @@ function Landing() {
           </div>
         </section>
 
-        <ul className="grid gap-8 sm:grid-cols-3">
+        <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map(({ icon, title, text }) => (
             <li key={title}>
               <span className="ws-good">

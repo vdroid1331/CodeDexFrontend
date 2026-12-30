@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { deleteList, saveList } from "../../api/practice";
-import { forgetLists, listQuery, problemsQuery } from "../../api/queries";
+import { forgetLists, problemsQuery, wholeListQuery } from "../../api/queries";
 import { useUser } from "../../api/session";
 import Dialog from "../../components/Dialog";
 import DifficultyChip from "../../components/DifficultyChip";
@@ -182,7 +182,7 @@ function EditListPage() {
   useTitle("Edit list");
   const { id = "" } = useParams();
   // All of it, and once: a new version in the background must not replace what is being written
-  const { data, error, refetch, isFetchedAfterMount } = useQuery({ ...listQuery(useUser()?.id, id, 1, MAX_LIST_PROBLEMS), refetchOnMount: "always", refetchOnWindowFocus: false, refetchOnReconnect: false });
+  const { data, error, refetch, isFetchedAfterMount } = useQuery({ ...wholeListQuery(useUser()?.id, id), refetchOnMount: "always", refetchOnWindowFocus: false, refetchOnReconnect: false });
   return (
     <main className="page">
       <h1 className="mb-5">Edit list</h1>

@@ -1,7 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link, NavLink } from "react-router";
 
+import { walletQuery } from "../api/coins";
 import { useUser } from "../api/session";
 import { usePageTheme } from "../hooks/useEditorSettings";
+import { plural } from "../utils/format";
 import AccountMenu from "./AccountMenu";
 import Icon from "./Icon";
 import NotificationBell from "./NotificationBell";
@@ -42,11 +45,27 @@ function Navbar() {
         )}
         <div className="ml-auto flex items-center gap-1">
           <ThemeButton />
+          <Coins />
           <NotificationBell />
           <AccountMenu className="ws-link" />
         </div>
       </nav>
     </header>
+  );
+}
+
+/** Phones have no room for it. It is in the account menu, too. */
+function Coins() {
+  const { data } = useQuery(walletQuery(useUser()?.id));
+  if (!data) return null;
+  const text = plural(data.balance, "coin");
+  return (
+    <Link className="ws-link max-sm:!hidden" to="/coins" aria-label={text} title={text}>
+      <span className="ws-warn">
+        <Icon name="coin" />
+      </span>
+      <span className="tabular-nums">{data.balance.toLocaleString("en")}</span>
+    </Link>
   );
 }
 

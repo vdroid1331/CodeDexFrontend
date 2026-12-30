@@ -55,6 +55,21 @@ export async function fetchList(id: string, page: number, limit: number): Promis
   return { ...data, pagination };
 }
 
+const MAX_PAGE_SIZE = 100;
+
+/** All of its problems, for the editor. */
+export async function fetchWholeList(id: string): Promise<ProblemListDetails> {
+  const list = await fetchList(id, 1, MAX_PAGE_SIZE);
+  const problems = [...list.problems];
+  for (let page = 2; page <= list.pagination.totalPages; page++) {
+    const next = await fetchList(id, page, MAX_PAGE_SIZE);
+    // Pages of two versions don't fit together
+    if (next.version !== list.version) return fetchWholeList(id);
+    problems.push(...next.problems);
+  }
+  return { ...list, problems };
+}
+
 export const createList = (list: { title: string }): Promise<ProblemListSummary> => change("/lists", { body: list });
 export const saveList = (id: string, list: SaveList) => change(`/lists/${id}`, { method: "PUT", body: list });
 export const deleteList = (id: string) => change(`/lists/${id}`, { method: "DELETE" });

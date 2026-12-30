@@ -1,5 +1,6 @@
 import type { UserActivity } from "codedex-shared/contracts";
 import { useState } from "react";
+import { Link } from "react-router";
 
 import Icon from "../../components/Icon";
 import { plural } from "../../utils/format";
@@ -9,7 +10,7 @@ const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 const MONTHS_BACK = 11;
 
 /** Days with a submission in one month, and the streak. */
-function Calendar({ activity: { days, today = new Date().toISOString().slice(0, 10), stats } }: { activity: UserActivity }) {
+function Calendar({ activity: { days, today = new Date().toISOString().slice(0, 10), stats, missedDays = [] } }: { activity: UserActivity }) {
   const [back, setBack] = useState(0);
   const counts = new Map(days.map(({ date, count }) => [date, count]));
   const [year, month] = today.split("-").map(Number);
@@ -63,6 +64,11 @@ function Calendar({ activity: { days, today = new Date().toISOString().slice(0, 
           </span>
           <span className="ws-muted ml-auto">Longest: {stats.longestStreak}</span>
         </p>
+      )}
+      {missedDays.length > 0 && (
+        <Link className="ws-muted mt-2 block text-sm underline" to="/coins">
+          Missed a day? Fill it in with coins
+        </Link>
       )}
     </section>
   );

@@ -35,8 +35,9 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `/pair/:roomId` | A problem that several users solve in the same editor |
 | `/premium` | What premium has, the plans and your orders |
 | `/ratings` | The best users in contests |
-| `/lists`, `/lists/:id`, `/lists/:id/edit` | Problem lists and study plans: recommended, from others and your own |
+| `/lists`, `/lists/:id`, `/lists/:id/edit` | Problem lists and study plans: recommended, such as LeetCode 75, NeetCode 150 and Striver's A2Z, from others and your own. Long ones show how much of each section is solved |
 | `/notes` | Your notes about problems |
+| `/coins` | How to earn coins, the store, and what was earned and spent |
 | `/discuss`, `/discuss/:id`, `/discuss/new`, `/discuss/:id/edit` | Posts by topic, such as interviews and compensation, questions and solutions, with votes, comments and replies |
 | `/submissions` | Everything you submitted, in pages, by verdict and language |
 | `/submissions/:id` | One submission: status, verdict, code, and how fast it is compared with others |

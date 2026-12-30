@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AI_QUEUE, EVALUATION_QUEUE, type Language, LANGUAGES, NOTIFICATION_QUEUE, type QueueInfo, RUN_QUEUE, SUBMISSION_QUEUE, VALIDATION_QUEUE } from "codedex-shared/contracts";
+import { AI_QUEUE, COIN_QUEUE, EVALUATION_QUEUE, type Language, LANGUAGES, NOTIFICATION_QUEUE, type QueueInfo, RUN_QUEUE, SUBMISSION_QUEUE, VALIDATION_QUEUE } from "codedex-shared/contracts";
 import { useState } from "react";
 
 import { pauseQueue, retryAllJobs, retryJob, saveLanguages, useFailedJobs, useQueues } from "../../api/admin";
@@ -18,6 +18,7 @@ const QUEUES: Record<string, { name: string; text: string }> = {
   [VALIDATION_QUEUE]: { name: "Problem checks", text: "Reference solutions of problems" },
   RejudgeQueue: { name: "Judge again", text: "Puts many old submissions into the first queue" },
   [NOTIFICATION_QUEUE]: { name: "Notifications", text: "On their way to users, also by email" },
+  [COIN_QUEUE]: { name: "Coins", text: "For daily problems and contests" },
   [AI_QUEUE]: { name: "AI feedback", text: "Questions that wait for a language model" },
   ContestQueue: { name: "Contests", text: "Final standings, comparisons and ratings" },
 };

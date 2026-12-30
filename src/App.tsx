@@ -3,6 +3,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Link, Outlet, Route, Routes } from "react-router";
 
 import { queryClient } from "./api/queries";
+import DailyVisit from "./components/DailyVisit";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Navbar from "./components/Navbar";
 import RequireUser from "./components/RequireUser";
@@ -19,6 +20,7 @@ import HomePage from "./pages/Home/HomePage";
 import ProblemList from "./pages/Problems/ProblemList";
 
 const AdminPages = lazy(() => import("./pages/Admin/AdminPages"));
+const CoinsPage = lazy(() => import("./pages/Coins/CoinsPage"));
 const ContestPage = lazy(() => import("./pages/Contests/ContestPage"));
 const ContestProblemPage = lazy(() => import("./pages/Contests/ContestProblemPage"));
 const ContestsPage = lazy(() => import("./pages/Contests/ContestsPage"));
@@ -78,6 +80,7 @@ function App() {
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <SocketProvider>
+          <DailyVisit />
           <BrowserRouter>
             <Routes>
               <Route path="/problems/:idOrSlug" element={<ProblemPage />} />
@@ -101,6 +104,7 @@ function App() {
                 <Route path="/contests/:id" element={<ContestPage />} />
                 <Route path="/ratings" element={<RatingsPage />} />
                 <Route path="/premium" element={<PremiumPage />} />
+                <Route path="/coins" element={<CoinsPage />} />
                 <Route path="/discuss" element={<DiscussPage />} />
                 <Route path="/discuss/:id" element={<PostPage />} />
                 <Route path="/u/:username" element={<ProfilePage />} />

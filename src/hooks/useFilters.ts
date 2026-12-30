@@ -10,7 +10,8 @@ export default function useFilters() {
 
   // The page links are at the bottom
   useEffect(() => {
-    window.scrollTo(0, 0);
+    // Unless the address leads to a part of the page
+    if (!window.location.hash) window.scrollTo(0, 0);
   }, [page]);
 
   const get = (name: string) => (searchParams.get(name) ?? "").slice(0, 200);

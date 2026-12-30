@@ -18,6 +18,10 @@ export const press = (page: Page, name: string, result: Locator) =>
 
 /** A new user, who is logged in. */
 export async function register(page: Page) {
+  // One address may only make a few accounts an hour, and all tests come from the same one
+  inContainer("redis", "sh", "-c", "redis-cli --scan --pattern 'auth:limit:*-ip:*' | xargs -r redis-cli del");
+  // Waiting for the gateway shouldn't take the time of the test
+  test.setTimeout(test.info().timeout + 60_000);
   const username = `e2e${Date.now()}${test.info().parallelIndex}`;
   const email = `${username}@example.com`;
   await page.goto("/register");
@@ -47,7 +51,13 @@ export const editor = (page: Page) => page.getByRole("region", { name: "Code", e
 export async function write(page: Page, code: string) {
   await editor(page).locator(".view-lines").click();
   await page.keyboard.press("ControlOrMeta+A");
-  await page.keyboard.insertText(code);
+  if (!code.includes("\n")) return page.keyboard.insertText(code);
+  // Typed lines would get more indentation and brackets from the editor. This doesn't touch the real clipboard
+  await page.evaluate((text) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/plain", text);
+    document.activeElement?.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+  }, code);
 }
 
 export const inDialog = (page: Page, name: string | RegExp) => page.getByRole("dialog").getByRole("button", { name });
