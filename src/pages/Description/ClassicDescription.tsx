@@ -1,6 +1,6 @@
 import { MAX_INPUT_LENGTH } from "codedex-shared/contracts";
 import { useState, DragEvent } from "react";
-import AceEditor from "react-ace";
+import ReactAce from "react-ace";
 import ReactMarkdown from "react-markdown";
 
 import "ace-builds/src-noconflict/theme-monokai";
@@ -9,6 +9,7 @@ import "ace-builds/src-noconflict/mode-c_cpp";
 import "ace-builds/src-noconflict/mode-golang";
 import "ace-builds/src-noconflict/mode-java";
 import "ace-builds/src-noconflict/mode-javascript";
+import "ace-builds/src-noconflict/mode-mysql";
 import "ace-builds/src-noconflict/mode-pgsql";
 import "ace-builds/src-noconflict/mode-python";
 import "ace-builds/src-noconflict/mode-typescript";
@@ -30,11 +31,16 @@ import LoadedNotice from "../../components/LoadedNotice";
 import SubmissionList from "../../components/SubmissionList";
 import SubmissionStatus from "../../components/SubmissionStatus";
 import Themes from "../../constants/Themes";
+import useEditorSettings from "../../hooks/useEditorSettings";
 import useSavedToggle from "../../hooks/useSavedToggle";
 import type { Run } from "../../hooks/useRun";
 import type { Solution } from "../../hooks/useSolution";
 import type { Submission } from "../../hooks/useSubmission";
 import toImageUrl from "../../utils/imageUrl";
+import problemName from "../../utils/problemName";
+
+// react-ace is a CommonJS package. Vite gives us all of it, with the editor in `default`, unlike what its types say.
+const AceEditor = (ReactAce as unknown as { default?: typeof ReactAce }).default ?? ReactAce;
 
 type themeStyle = {
   themeName: string;
@@ -61,6 +67,7 @@ function ClassicDescription({
 }: ClassicDescriptionProps) {
   const { languages, language, editorMode, code, setLanguage, setCode } = solution;
 
+  const [{ scopeLines }] = useEditorSettings();
   const [activeTab, setActiveTab] = useState("statement");
   const [leftWidth, setLeftWidth] = useState(50);
   const [isDragging, setIsDragging] = useState(false);
@@ -74,7 +81,7 @@ function ClassicDescription({
   const markdown =
     activeTab === "editorial"
       ? problem.editorial || "There is no editorial yet."
-      : `# ${problem.title}\n\n${problem.description}`;
+      : `# ${problemName(problem)}\n\n${problem.description}`;
 
   const hasImages = activeTab !== "submissions" && /!\[[^\]]*\]\(/.test(markdown);
 
@@ -260,6 +267,7 @@ function ClassicDescription({
               enableLiveAutocompletion: true,
               showLineNumbers: true,
               fontSize: 16,
+              displayIndentGuides: scopeLines,
               useWorker: false, // would load a file that isn't there
             }}
           />

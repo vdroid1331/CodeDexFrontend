@@ -4,6 +4,7 @@ import { keepPreviousData, QueryClient, queryOptions } from "@tanstack/react-que
 import { isJudged } from "codedex-shared/contracts";
 
 import {
+  fetchAcceptance,
   fetchActivity,
   fetchCompanies,
   fetchCompaniesOf,
@@ -14,6 +15,7 @@ import {
   fetchSolvedCounts,
   fetchSubmission,
   fetchSubmissions,
+  fetchTagCounts,
   fetchTags,
   fetchTitles,
   fetchUser,
@@ -22,8 +24,9 @@ import {
 } from ".";
 import { fetchSessions } from "./auth";
 import { ApiError } from "./http";
-import { fetchDaily, fetchList, fetchLists, fetchMyProblem, fetchNotes, fetchRanking, type ListQuery } from "./practice";
+import { fetchDaily, fetchList, fetchLists, fetchWholeList, fetchMyProblem, fetchNotes, fetchRanking, type ListQuery } from "./practice";
 
+const COINS_AFTER_MS = 2500;
 const MINUTE = 60 * 1000;
 
 export const queryClient = new QueryClient({
@@ -37,7 +40,11 @@ export const queryClient = new QueryClient({
   },
 });
 
-export const forgetSubmissions = (client: QueryClient) => client.invalidateQueries({ queryKey: ["submissions"] });
+export const forgetSubmissions = (client: QueryClient) => {
+  // Coins for the daily problem come a moment later
+  setTimeout(() => client.invalidateQueries({ queryKey: ["coins"] }), COINS_AFTER_MS);
+  return client.invalidateQueries({ queryKey: ["submissions"] });
+};
 
 /** Keeps the last page while the next one loads, but never that of another user. Their id is third in the key. */
 export const sameUser =
@@ -60,6 +67,12 @@ export const similarQuery = (userId: string | null | undefined, problemId: strin
 export const settingsQuery = queryOptions({ queryKey: ["settings"], queryFn: fetchSettings, staleTime: MINUTE, refetchInterval: MINUTE });
 
 export const tagsQuery = queryOptions({ queryKey: ["tags"], queryFn: fetchTags, staleTime: 10 * MINUTE });
+export const tagCountsQuery = queryOptions({ queryKey: ["tags", "counts"], queryFn: fetchTagCounts, staleTime: 10 * MINUTE });
+
+export const acceptanceQuery = (problemIds: string[]) => {
+  const sorted = [...new Set(problemIds)].sort();
+  return queryOptions({ queryKey: ["acceptance", sorted], queryFn: () => fetchAcceptance(sorted), staleTime: 5 * MINUTE, enabled: sorted.length > 0 });
+};
 
 export const companiesQuery = queryOptions({ queryKey: ["companies"], queryFn: fetchCompanies, staleTime: 10 * MINUTE });
 export const companiesOfQuery = (problemId: string) =>
@@ -108,6 +121,8 @@ export const listQuery = (userId: string | null | undefined, id: string, page: n
     placeholderData: (previous) => (previous?.id === id ? previous : undefined),
     enabled: userId !== undefined,
   });
+export const wholeListQuery = (userId: string | null | undefined, id: string) =>
+  queryOptions({ queryKey: ["submissions", "list-of-problems", userId, id, "all"], queryFn: () => fetchWholeList(id), enabled: userId !== undefined });
 /** After any change to a list. */
 export const forgetLists = (client: QueryClient) =>
   Promise.all([client.invalidateQueries({ queryKey: ["lists"] }), client.invalidateQueries({ queryKey: ["submissions", "list-of-problems"] })]);

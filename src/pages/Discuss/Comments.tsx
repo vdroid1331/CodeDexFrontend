@@ -5,6 +5,7 @@ import { Link, useLocation, useSearchParams } from "react-router";
 
 import { commentsQuery, createComment, forgetDiscussions, repliesQuery, saveComment } from "../../api/discussions";
 import { useUser } from "../../api/session";
+import Avatar from "../../components/Avatar";
 import Pagination from "../../components/Pagination";
 import { Empty, Failure, Loading } from "../../components/States";
 import UserText from "../../components/UserText";
@@ -62,7 +63,8 @@ function Comment({ comment, onReply }: { comment: CommentData; onReply?: () => v
         <p className="ws-muted italic">{isDeleted ? "This comment was deleted." : "A moderator has hidden this comment."}</p>
       ) : (
         <>
-          <p className="ws-muted mb-2 text-sm">
+          <p className="ws-muted mb-2 flex flex-wrap items-center gap-x-1.5 text-sm">
+            <Avatar name={authorName} />
             <Link className="font-semibold text-base-content hover:underline" to={`/u/${authorName}`}>
               {authorName}
             </Link>{" "}
@@ -148,7 +150,7 @@ function Comments({ postId, count }: { postId: string; count: number }) {
   return (
     <section aria-label="Comments">
       <div className="mb-3 flex items-center justify-between">
-        <h2>{plural(count, "comment")}</h2>
+        <h2 className="!text-[17px] font-bold">{plural(count, "comment")}</h2>
         <div className="join" role="group" aria-label="Order">
           {SORTS.map(({ value, name }) => (
             <button key={value} className={`btn join-item btn-xs ${value === sort ? "btn-active" : ""}`} aria-pressed={value === sort} onClick={() => show(value)}>

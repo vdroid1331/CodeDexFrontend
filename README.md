@@ -1,6 +1,6 @@
 # CodeDex frontend
 
-The React app of CodeDex: find a problem, write a solution in C, C++, Go, Java, Python, JavaScript, TypeScript or SQL, and watch it being judged live. [codedex-infra](https://github.com/vdroid1331/codedex-infra) explains how to run it with the services it needs.
+The React app of CodeDex: find a problem, write a solution in C, C++, Go, Java, Python, JavaScript, TypeScript, SQL or Pandas, and watch it being judged live. [codedex-infra](https://github.com/vdroid1331/codedex-infra) explains how to run it with the services it needs.
 
 Built with React, TypeScript, Vite, TanStack Query, Tailwind CSS and DaisyUI.
 
@@ -25,7 +25,7 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 
 | Address | What |
 |---|---|
-| `/` | What CodeDex is for guests, and a dashboard for users |
+| `/` | What CodeDex is for guests. For users: study plans, topics, the daily problem, what to solve next, a calendar and the latest posts |
 | `/problems` | All problems, with search, filters and what you solved |
 | `/problems/:slug` | One problem, with the editor |
 | `/contests`, `/contests/:id` | Contests, with their problems, standings and announcements |
@@ -35,9 +35,10 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `/pair/:roomId` | A problem that several users solve in the same editor |
 | `/premium` | What premium has, the plans and your orders |
 | `/ratings` | The best users in contests |
-| `/lists`, `/lists/:id`, `/lists/:id/edit` | Problem lists and study plans: recommended, from others and your own |
+| `/lists`, `/lists/:id`, `/lists/:id/edit` | Problem lists and study plans: recommended, such as LeetCode 75, NeetCode 150 and Striver's A2Z, from others and your own. Long ones show how much of each section is solved |
 | `/notes` | Your notes about problems |
-| `/discuss`, `/discuss/:id`, `/discuss/new`, `/discuss/:id/edit` | Posts in general, questions and solutions, with votes, comments and replies |
+| `/coins` | How to earn coins, the store, and what was earned and spent |
+| `/discuss`, `/discuss/:id`, `/discuss/new`, `/discuss/:id/edit` | Posts by topic, such as interviews and compensation, questions and solutions, with votes, comments and replies |
 | `/submissions` | Everything you submitted, in pages, by verdict and language |
 | `/submissions/:id` | One submission: status, verdict, code, and how fast it is compared with others |
 | `/u/:username` | What a user solved, in pages, a year of activity, the contest rating, streaks and badges. Everyone can see it |
@@ -53,9 +54,11 @@ The problem page has two views, and remembers which one you use:
 
 Each view is loaded only when it is used, because the editors are large. Code is kept in the browser's local storage, per problem and language, and both views share it.
 
+The editor settings (theme, font size, tab size, wrapping and scope lines) are kept in the browser, too. The submission and admin editors follow them, and the classic view follows the one for scope lines.
+
 **Run** tries the code on the sample tests, or on your own input if that is selected, and shows what it prints. **Submit** judges it on all tests. In the editor, the shortcuts are Cmd/Ctrl+' and Cmd/Ctrl+Enter.
 
-Next to the statement, you can bookmark a problem, add it to a list and write notes. Notes save themselves a moment after the last key. The Discuss tab has solutions and questions of others, and an accepted submission has a button to share it.
+Next to the statement, you can bookmark a problem, add it to a list and write notes. Notes save themselves a moment after the last key. The **Solutions** tab has what others shared, by language and tag, and opens it next to the editor. The **Discuss** tab has comments about the problem, and questions. An accepted submission has a button to share it.
 
 What users write is Markdown. `components/UserText.tsx` shows HTML as text and loads no images, because their owner would learn who reads them.
 
@@ -107,7 +110,7 @@ Organizers work in `Admin/contest`.
 
 ## SQL problems
 
-What a query finds is shown as a table. The statement's inputs are the SQL that makes the tables, and your own input can be, too.
+They can be solved in PostgreSQL, MySQL and Pandas. What a solution finds is shown as a table. The statement's inputs are the SQL that makes the tables, and your own input can be, too.
 
 ## Premium
 

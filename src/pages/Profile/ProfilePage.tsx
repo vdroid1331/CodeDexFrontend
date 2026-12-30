@@ -14,6 +14,7 @@ import { readPage } from "../../utils/page";
 import Badges from "./Badges";
 import Heatmap from "./Heatmap";
 import RatingCard from "./RatingCard";
+import problemName from "../../utils/problemName";
 
 /** What everyone can see of a user. */
 function Profile({ user: { id, username, createdAt } }: { user: PublicUser }) {
@@ -70,7 +71,7 @@ function Profile({ user: { id, username, createdAt } }: { user: PublicUser }) {
                   return (
                     <li key={problemId}>
                       <Link className="row-link" to={`/problems/${problem?.slug ?? problemId}`}>
-                        <span className="flex-1">{problem?.title ?? "Problem"}</span>
+                        <span className="flex-1">{problem ? problemName(problem) : "Problem"}</span>
                         {problem && <DifficultyChip difficulty={problem.difficulty} />}
                         <time className="ws-muted w-24 text-right text-sm" dateTime={solvedAt} title={fullTime(solvedAt)}>
                           {timeAgo(solvedAt)}

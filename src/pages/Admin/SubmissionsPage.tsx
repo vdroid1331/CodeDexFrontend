@@ -15,6 +15,7 @@ import useTitle from "../../hooks/useTitle";
 import { languageName } from "../../utils/format";
 import { ConfirmDialog, DateFilters, ErrorText, FilterChip, FilterSelect, FilterText, Table, Time } from "./parts";
 import { can } from "./sections";
+import problemName from "../../utils/problemName";
 
 const LANGUAGE_OPTIONS = Languages.map(({ value, languageName }) => ({ value, name: languageName }));
 const toOptions = <T extends keyof typeof VERDICT_NAMES>(values: readonly T[]) => values.map((value) => ({ value, name: value === "IE" ? "Judge error" : VERDICT_NAMES[value] }));
@@ -119,7 +120,7 @@ function SubmissionsPage() {
   const items = query.data?.items ?? [];
   const nameOf = useNames([...items.map(({ userId }) => userId), ...(userId ? [userId] : [])]);
   const { data: problems } = useQuery(titlesQuery([...items.map(({ problemId }) => problemId), ...(problemId ? [problemId] : [])]));
-  const titleOf = (id: string) => problems?.[id]?.title ?? `problem ${id.slice(-6)}`;
+  const titleOf = (id: string) => (problems?.[id] ? problemName(problems[id]) : `problem ${id.slice(-6)}`);
   const canRejudge = can(user, "submission:rejudge");
 
   const findUser = (name: string) =>

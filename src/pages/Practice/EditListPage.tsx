@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { deleteList, saveList } from "../../api/practice";
-import { forgetLists, listQuery, problemsQuery } from "../../api/queries";
+import { forgetLists, problemsQuery, wholeListQuery } from "../../api/queries";
 import { useUser } from "../../api/session";
 import Dialog from "../../components/Dialog";
 import DifficultyChip from "../../components/DifficultyChip";
@@ -13,6 +13,7 @@ import Pagination from "../../components/Pagination";
 import { Empty, Failure, Loading } from "../../components/States";
 import useAction from "../../hooks/useAction";
 import useTitle from "../../hooks/useTitle";
+import problemName from "../../utils/problemName";
 
 type Item = ProblemListDetails["problems"][number];
 
@@ -164,7 +165,7 @@ function AddProblems({ isFull, added, onAdd }: { isFull: boolean; added: Set<str
         <ul className="row-list">
           {data.problems.map((problem) => (
             <li key={problem._id} className="flex items-center gap-3 px-4 py-2">
-              <span className="flex-1">{problem.title}</span>
+              <span className="flex-1">{problemName(problem)}</span>
               <DifficultyChip difficulty={problem.difficulty} />
               <button className="btn btn-sm w-20" aria-label={`Add ${problem.title}`} disabled={isFull || added.has(problem._id)} onClick={() => onAdd(problem)}>
                 {added.has(problem._id) ? "Added" : "Add"}
@@ -182,7 +183,7 @@ function EditListPage() {
   useTitle("Edit list");
   const { id = "" } = useParams();
   // All of it, and once: a new version in the background must not replace what is being written
-  const { data, error, refetch, isFetchedAfterMount } = useQuery({ ...listQuery(useUser()?.id, id, 1, MAX_LIST_PROBLEMS), refetchOnMount: "always", refetchOnWindowFocus: false, refetchOnReconnect: false });
+  const { data, error, refetch, isFetchedAfterMount } = useQuery({ ...wholeListQuery(useUser()?.id, id), refetchOnMount: "always", refetchOnWindowFocus: false, refetchOnReconnect: false });
   return (
     <main className="page">
       <h1 className="mb-5">Edit list</h1>

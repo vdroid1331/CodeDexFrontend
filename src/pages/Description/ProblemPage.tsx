@@ -21,6 +21,7 @@ import useTitle from "../../hooks/useTitle";
 import errorMessage from "../../utils/errorMessage";
 import { loginPath } from "../../utils/nextPath";
 import type { During } from "./during";
+import problemName from "../../utils/problemName";
 
 // Each brings its own code editor, so only load the one in use
 const Workspace = lazy(() => import("./workspace/Workspace"));
@@ -140,7 +141,7 @@ export function Waiting({ back, error, onRetry }: { back: During["back"]; error:
 function ProblemPage() {
   const { idOrSlug = "" } = useParams();
   const { data: problem, error, refetch } = useQuery(problemQuery(idOrSlug));
-  useTitle(problem?.title);
+  useTitle(problem && problemName(problem));
 
   if (!problem) {
     return (

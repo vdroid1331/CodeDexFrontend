@@ -6,6 +6,7 @@ const RIGHT = `from itertools import accumulate
 class Solution: maxSubArray = lambda self, nums: max(accumulate(nums, lambda best, num: max(num, best + num)))`;
 
 test("two users write one solution together", async ({ browser }) => {
+  test.setTimeout(180_000); // it takes a while to notice a lost connection
   const errors: string[] = [];
   const contexts = [await browser.newContext(), await browser.newContext()];
   const [ann, bob] = await Promise.all(contexts.map((context) => context.newPage()));

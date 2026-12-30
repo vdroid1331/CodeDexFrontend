@@ -55,6 +55,9 @@ function AccountMenu({ className = "btn btn-ghost btn-sm" }: { className?: strin
           <Link to="/notifications">Notifications</Link>
         </li>
         <li>
+          <Link to="/coins">Coins</Link>
+        </li>
+        <li>
           <Link to="/premium">Premium</Link>
         </li>
         <li>

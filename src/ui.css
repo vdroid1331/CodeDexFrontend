@@ -339,7 +339,8 @@
 }
 
 a.ws-chip:hover,
-button.ws-chip:hover {
+button.ws-chip:hover,
+.ws-chip[aria-pressed="true"] {
   background: var(--hover);
   color: var(--text);
 }
@@ -586,9 +587,14 @@ button.ws-chip:hover {
 /* Other pages */
 .page {
   width: 100%;
-  max-width: 960px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 32px 16px 64px;
+}
+
+/* Long lines are hard to read */
+.page-text {
+  max-width: 860px;
 }
 
 .page h1 {
@@ -1016,4 +1022,282 @@ button.ws-chip .ws-icon {
   height: 100%;
   border-radius: 3px;
   background: var(--accent);
+}
+
+/* A post in a list */
+.post-row {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.post-row:hover {
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+}
+
+.post-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+/* Next to the editor, there is a panel around it already */
+.post-in-panel .card-box {
+  padding: 0;
+  border: 0;
+}
+
+.post-in-panel h1 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.avatar-letter {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: hsl(var(--hue) 45% 42%);
+  color: #fff;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* What a page has, in one row that scrolls on phones */
+.section-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: none;
+}
+
+.section-tabs > button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+}
+
+.section-tabs > button:hover {
+  color: var(--text);
+}
+
+.section-tabs > [aria-pressed="true"] {
+  border-color: var(--good);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.section-tabs > button:focus-visible {
+  outline-offset: -2px;
+}
+
+.topic-tile {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-align: left;
+}
+
+.topic-tile:hover {
+  background: var(--raised);
+}
+
+.topic-tile > .ws-icon {
+  margin-top: 3px;
+  color: var(--muted);
+}
+
+.topic-tile[aria-pressed="true"] {
+  border-color: var(--good);
+  background: var(--good-soft);
+}
+
+.topic-tile[aria-pressed="true"] > .ws-icon {
+  color: var(--good);
+}
+
+/* The first thing guests see. Dark in both themes, with a slanted edge */
+.hero {
+  padding: 56px 16px 120px;
+  background: linear-gradient(135deg, #17211c, #1b2433 60%, #14332a);
+  color: #f2f4f6;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 64px), 0 100%);
+}
+
+.hero-inner {
+  display: grid;
+  max-width: 1088px;
+  margin: 0 auto;
+  align-items: center;
+  gap: 40px;
+}
+
+.hero-inner > * {
+  min-width: 0;
+}
+
+.hero .btn-primary {
+  border-color: #3ecf7a;
+  background: #3ecf7a;
+  color: #08170e;
+}
+
+.hero-button {
+  border-color: rgb(255 255 255 / 25%);
+  background: transparent;
+  color: inherit;
+}
+
+.hero-button:hover {
+  border-color: rgb(255 255 255 / 45%);
+  background: rgb(255 255 255 / 8%);
+}
+
+/* On phones, the words come first */
+@media (max-width: 899px) {
+  .code-sample {
+    order: 1;
+  }
+}
+
+@media (min-width: 900px) {
+  .hero-inner {
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+  }
+
+  .code-sample {
+    transform: perspective(1200px) rotateY(9deg) rotateX(3deg);
+  }
+}
+
+.code-sample {
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 12px;
+  background: #16181d;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 45%);
+  color: #d7dae0;
+}
+
+.code-sample button {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: #a3a8b3;
+  font-size: 13px;
+}
+
+.code-sample [aria-pressed="true"] {
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
+}
+
+.code-sample pre {
+  overflow-x: auto;
+  min-height: 224px;
+  padding: 18px 20px;
+  font: 13.5px/1.7 "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+
+.code-sample figcaption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  background: rgb(62 207 122 / 12%);
+  color: #3ecf7a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.code-keyword { color: #7fb1ff; }
+.code-number { color: #f5b83d; }
+.code-name { color: #8ee0b0; }
+
+.home-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 132px;
+  padding: 14px;
+  border-radius: 12px;
+  color: #fff;
+  overflow-wrap: anywhere;
+  transition: transform 0.15s;
+}
+
+.home-tile:hover {
+  transform: translateY(-2px);
+}
+
+.home-tile > .ws-icon {
+  width: 24px;
+  height: 24px;
+  margin-bottom: auto;
+}
+
+.home-tile-green { background: linear-gradient(135deg, #0d6b45, #0a4f3d); }
+.home-tile-blue { background: linear-gradient(135deg, #2458b8, #1c3f86); }
+.home-tile-amber { background: linear-gradient(135deg, #9a5b0a, #75400b); }
+.home-tile-violet { background: linear-gradient(135deg, #6b43b5, #4b2d85); }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-tile {
+    transition: none;
+  }
+
+  .home-tile:hover {
+    transform: none;
+  }
+}
+
+/* One month */
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.calendar > * {
+  display: grid;
+  place-items: center;
+  height: 28px;
+}
+
+.calendar > time {
+  width: 28px;
+  margin: 0 auto;
+  border-radius: 50%;
+}
+
+.calendar > [data-later="true"] {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.calendar > [data-active="true"] {
+  background: var(--good-soft);
+  color: var(--good);
+  font-weight: 700;
+}
+
+.calendar > [data-today="true"] {
+  box-shadow: inset 0 0 0 2px var(--good);
 }

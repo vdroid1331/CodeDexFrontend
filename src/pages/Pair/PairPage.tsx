@@ -16,6 +16,7 @@ import { giveCode } from "../../utils/handOver";
 import { loginPath } from "../../utils/nextPath";
 import { SolveWith, Waiting } from "../Description/ProblemPage";
 import PairCursors, { colorOf } from "./PairCursors";
+import problemName from "../../utils/problemName";
 
 /** A problem that several people solve in the same editor. */
 function PairPage() {
@@ -29,7 +30,7 @@ function Room({ roomId }: { roomId: string }) {
   const pair = usePairRoom(useSocket(), roomId);
   const { status, error, room } = pair;
   const { data: problem, error: problemError, refetch } = useQuery({ ...problemQuery(room?.problemId ?? ""), enabled: room !== null });
-  useTitle(problem ? `Together: ${problem.title}` : "Room");
+  useTitle(problem ? `Together: ${problemName(problem)}` : "Room");
 
   if (status === "ended") return <Message title="This room was closed" link={problem ? <Link className="btn btn-sm" to={`/problems/${problem.slug ?? problem._id}`}>Go on alone</Link> : null} />;
   if (status === "refused") {

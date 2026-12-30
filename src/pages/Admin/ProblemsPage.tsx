@@ -16,6 +16,7 @@ import DraftDialog from "./DraftDialog";
 import { ErrorText, FilterSelect, FilterText, Table, Time } from "./parts";
 import StatusChip, { STATUS_NAMES } from "./problem/StatusChip";
 import { can } from "./sections";
+import problemName from "../../utils/problemName";
 
 function NewProblem({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
@@ -73,7 +74,7 @@ function ProblemsPage() {
         )}
       </div>
       <div className="mb-4 flex flex-wrap gap-2" role="search">
-        <FilterText label="Search by title" value={get("search")} onSearch={(search) => set({ search })} />
+        <FilterText label="Search by title or number" value={get("search")} onSearch={(search) => set({ search })} />
         <FilterSelect
           label="Status"
           any="Any status"
@@ -95,11 +96,11 @@ function ProblemsPage() {
         name={["problem", "problems"]}
         empty="No problem matches these filters."
         columns={["Title", "Status", "Difficulty", "Author", "Changed"]}
-        row={({ id, title, status, difficulty, authorId, updatedAt, hasChanges }) => (
+        row={({ id, number, title, status, difficulty, authorId, updatedAt, hasChanges }) => (
           <tr key={id}>
             <td className="admin-text">
               <Link className="font-medium hover:underline" to={`/admin/problems/${id}`}>
-                {title}
+                {problemName({ number, title })}
               </Link>
             </td>
             <td>

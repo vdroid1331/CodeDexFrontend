@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FREE_INTERVIEW_DAYS, FREE_INTERVIEWS, type Order, type OrderStatus, type Plan, type PlanId } from "codedex-shared/contracts";
+import { FREE_INTERVIEW_DAYS, FREE_INTERVIEWS, type Order, type OrderStatus, type Plan, type PlanId, PRICES } from "codedex-shared/contracts";
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 
 import { billingQuery, forgetOrders, orderQuery, ordersQuery, startCheckout } from "../../api/billing";
 import { forgetInterviews } from "../../api/interviews";
@@ -51,6 +51,9 @@ function PremiumPage() {
         ))}
       </ul>
       {billing ? <Plans plans={billing.plans} isOpen={billing.isOpen} isTest={billing.isTest} /> : error ? <Failure error={error} onRetry={refetch} /> : <Loading rows={2} />}
+      <p className="mt-4">
+        Or swap {PRICES["premium-month"].toLocaleString("en")} <Link className="link" to="/coins">coins</Link> for a month.
+      </p>
       {user && <Orders userId={user.id} />}
     </main>
   );

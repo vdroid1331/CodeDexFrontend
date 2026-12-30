@@ -44,3 +44,7 @@ export function formatMinutes(minutes: number) {
 
 export const toneOfChange = (change: number) => (change > 0 ? "ws-good" : change < 0 ? "ws-bad" : "ws-muted");
 export const signed = (change: number) => (change > 0 ? `+${change}` : change < 0 ? `−${-change}` : "±0");
+
+/** Of a year, in whole units, such as "₹24L" or "$180K". */
+export const formatPay = (amount: number, currency: string) =>
+  new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en", { style: "currency", currency, notation: "compact", maximumFractionDigits: 1 }).format(amount);

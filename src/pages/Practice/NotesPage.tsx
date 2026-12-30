@@ -9,6 +9,7 @@ import { Empty, Failure, Loading } from "../../components/States";
 import useFilters from "../../hooks/useFilters";
 import useTitle from "../../hooks/useTitle";
 import { fullTime, plural, timeAgo } from "../../utils/format";
+import problemName from "../../utils/problemName";
 
 /** Everything the user wrote about problems. */
 function NotesPage() {
@@ -34,7 +35,7 @@ function NotesPage() {
             {data.notes.map(({ problem, preview, updatedAt }) => (
               <li key={problem._id}>
                 <Link className="row-link flex-wrap" to={`/problems/${problem.slug ?? problem._id}#notes`}>
-                  <span className="flex-1 font-semibold">{problem.title}</span>
+                  <span className="flex-1 font-semibold">{problemName(problem)}</span>
                   <DifficultyChip difficulty={problem.difficulty} />
                   <time className="ws-muted text-right text-sm sm:w-24" dateTime={updatedAt} title={fullTime(updatedAt)}>
                     {timeAgo(updatedAt)}

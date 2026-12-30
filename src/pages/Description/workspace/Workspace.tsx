@@ -1,3 +1,4 @@
+import { isTableLanguage } from "codedex-shared/contracts";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
@@ -163,7 +164,7 @@ function Workspace(props: WorkspaceProps) {
               submission={state}
               run={isRun ? runState : null}
               shared={hidesShared ? null : shared}
-              isSql={language === "SQL"}
+              hasTables={isTableLanguage(language)}
               tab={resultTab}
               onChangeTab={setResultTab}
             />

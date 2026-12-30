@@ -14,16 +14,18 @@ import { DIFFICULTIES } from "../../../constants/Difficulties";
 import Interviewer from "../../Interviews/Interviewer";
 import Hints from "../Hints";
 import { KeepButtons, Notes } from "../MyProblem";
-import ProblemPosts from "../ProblemPosts";
+import { DiscussionLink, ProblemDiscussion, Solutions } from "../ProblemPosts";
 import Tabs from "./Tabs";
+import problemName from "../../../utils/problemName";
 
 const TABS = [
   { id: "description", name: "Description", icon: "description" },
   { id: "editorial", name: "Editorial", icon: "editorial" },
+  { id: "solutions", name: "Solutions", icon: "code" },
+  { id: "discuss", name: "Discuss", icon: "comment" },
+  { id: "submissions", name: "Submissions", icon: "history" },
   { id: "hints", name: "Hints", icon: "hint" },
   { id: "interviewer", name: "Interviewer", icon: "comment" },
-  { id: "submissions", name: "Submissions", icon: "history" },
-  { id: "discuss", name: "Discuss", icon: "comment" },
   { id: "notes", name: "Notes", icon: "edit" },
 ] as const;
 
@@ -51,7 +53,7 @@ function StatementPanel({ problem, solution, hasHelp, interviewId }: { problem: 
       <div className="ws-scroll p-5" role="tabpanel">
         {tab === "description" && (
           <>
-            <h1 className="ws-title">{problem.title}</h1>
+            <h1 className="ws-title">{problemName(problem)}</h1>
             <div className="mt-3 mb-5 flex flex-wrap gap-2">
               <span className={`ws-chip ws-${problem.difficulty}`}>{difficulty?.name ?? problem.difficulty}</span>
               {problem.isArchived && <span className="ws-chip">Archived: takes no submissions</span>}
@@ -73,13 +75,20 @@ function StatementPanel({ problem, solution, hasHelp, interviewId }: { problem: 
         ) : tab === "interviewer" && interviewId ? (
           <Interviewer interviewId={interviewId} problemId={problem._id} solution={solution} />
         ) : tab === "discuss" ? (
-          <ProblemPosts problem={problem} />
+          <ProblemDiscussion problem={problem} />
+        ) : tab === "solutions" ? (
+          <Solutions problem={problem} />
         ) : tab === "notes" ? (
           <Notes problemId={problem._id} />
         ) : (
           <>
             <Statement markdown={markdown} />
-            {tab === "description" && hasHelp && <SimilarProblems problemId={problem._id} />}
+            {tab === "description" && hasHelp && (
+              <>
+                <SimilarProblems problemId={problem._id} />
+                <DiscussionLink problemId={problem._id} onOpen={() => setTab("discuss")} />
+              </>
+            )}
           </>
         )}
       </div>

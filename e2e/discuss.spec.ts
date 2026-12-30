@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { button, register } from "./helpers";
+import { button, editor, register, write } from "./helpers";
 
 test("a post with comments and replies, which guests can read", async ({ page, browser }) => {
   const errors: string[] = [];
@@ -65,5 +65,97 @@ test("a post with comments and replies, which guests can read", async ({ page, b
   await page.getByRole("tab", { name: "Discuss" }).click();
   await button(page, "Questions").click();
   await expect(page.getByRole("link", { name: "Ask a question" })).toBeVisible();
+
+  // Comments right below the problem
+  await button(page, "Comments").click();
+  await page.getByLabel("Write a comment").fill(`A hint of ${name}`);
+  await button(page, "Comment").click();
+  await expect(page.getByRole("article", { name: `Comment by ${name}` })).toContainText("A hint");
+  await guest.goto("/problems/maximum-subarray");
+  await guest.getByRole("button", { name: /^Discussion \(\d+\)$/ }).click();
+  await expect(guest.getByRole("article", { name: `Comment by ${name}` })).toContainText("A hint");
+  await guest.getByRole("tab", { name: "Solutions" }).click();
+  await expect(guest.getByRole("group", { name: "Language of the solution" }).getByRole("button", { name: "Python" })).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("an interview, an offer without a name, and a solution next to the editor", async ({ page, browser }) => {
+  const name = await register(page);
+  const company = `Company ${name}`;
+  const guest = await (await browser.newContext()).newPage();
+
+  await page.goto("/discuss?topic=interview");
+  await page.getByRole("link", { name: "New post" }).click();
+  await expect(page.getByRole("textbox", { name: "Text" })).toHaveValue(/## Rounds/);
+  await page.getByLabel("Company").fill(company);
+  await page.getByLabel("Role").fill("SDE Intern");
+  await page.getByLabel("Result").selectOption("offer");
+  await page.getByLabel("Title", { exact: true }).fill("Two rounds");
+  await page.getByLabel("Tags").fill("Graphs, dp");
+  await button(page, "Post").click();
+  await expect(page.getByRole("region", { name: "The job" })).toContainText("Got an offer");
+
+  await page.goto("/discuss/new");
+  await page.getByRole("button", { name: /^Compensation/ }).click();
+  await page.getByLabel("Company").fill(company);
+  await page.getByLabel("Role").fill("SDE 1");
+  await page.getByLabel("Base salary a year").fill("2000000");
+  await page.getByLabel("Stock a year").fill("400000");
+  await expect(page.getByRole("status").filter({ hasText: "Together" })).toContainText("₹24L");
+  await page.getByLabel("Title", { exact: true }).fill("My package");
+  await page.getByLabel("Post without my name").check();
+  await button(page, "Post").click();
+  await expect(page.getByText("Anonymous (you)")).toBeVisible();
+  await guest.goto(page.url());
+  await expect(guest.getByRole("region", { name: "The job" })).toContainText("₹24L");
+  await expect(guest.getByRole("main")).toContainText("Anonymous");
+  await expect(guest.getByRole("link", { name, exact: true })).toHaveCount(0);
+
+  // Both are found by their company
+  await guest.goto(`/discuss?company=${encodeURIComponent(company.toLowerCase())}`);
+  const posts = guest.getByRole("main").getByRole("listitem").filter({ has: guest.locator("time") });
+  await expect(posts).toHaveCount(2);
+  await guest.getByRole("group", { name: "What posts are about" }).getByRole("button", { name: "Compensation" }).click();
+  await expect(guest).toHaveURL(/topic=compensation/);
+  await expect(guest.getByRole("link", { name: /My package/ }).first()).toContainText("₹24L a year");
+
+  // Changing it keeps the job
+  await page.goto(`/discuss?company=${encodeURIComponent(company)}`);
+  await page.getByRole("link", { name: /Two rounds/ }).click();
+  await button(page, "Edit").click();
+  await expect(page.getByLabel("Company")).toHaveValue(company);
+  await page.getByLabel("Location").fill("Pune");
+  await button(page, "Save").click();
+  await expect(page.getByRole("region", { name: "The job" })).toContainText("Pune");
+
+  await page.goto("/problems/customers-who-never-ordered");
+  await editor(page).getByLabel("Language").selectOption({ label: "PostgreSQL" });
+  await write(page, "SELECT name FROM customers WHERE id NOT IN (SELECT customer_id FROM orders) ORDER BY name;");
+  await button(page, "Submit").click();
+  await page.getByRole("link", { name: "View this submission" }).click();
+  await page.getByRole("link", { name: /^Share/ }).click();
+  await page.getByLabel("Title", { exact: true }).fill(`Short ${name}`);
+  await page.getByLabel("Tags").fill(name);
+  await button(page, "Post").click();
+  await expect(page.getByRole("heading", { name: `Short ${name}` })).toBeVisible();
+  await guest.goto("/problems/customers-who-never-ordered");
+  await guest.getByRole("tab", { name: "Solutions" }).click();
+  await guest.getByRole("button", { name: "PostgreSQL", exact: true }).click();
+  await guest.getByLabel("Order").selectOption("new");
+  await guest.getByRole("button", { name: new RegExp(`Short ${name}`) }).first().click();
+  await expect(guest.getByText("NOT IN (SELECT customer_id")).toBeVisible();
+  await expect(guest).toHaveURL(/\/customers-who-never-ordered$/);
+  await guest.getByRole("button", { name: "Back to the list" }).click();
+  await guest.getByRole("button", { name: "MySQL", exact: true }).click();
+  await expect(guest.getByRole("button", { name: new RegExp(`Short ${name}`) })).toHaveCount(0);
+
+  for (const target of [page, guest]) {
+    await target.setViewportSize({ width: 375, height: 812 });
+    for (const path of ["/", "/discuss", "/discuss?topic=compensation", "/problems", "/problems/customers-who-never-ordered"]) {
+      await target.goto(path);
+      await expect(target.getByRole("heading").first()).toBeVisible();
+      await expect(target.getByRole("status").filter({ hasText: "Loading…" })).toHaveCount(0);
+      expect(await target.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(375);
+    }
+  }
 });

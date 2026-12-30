@@ -16,6 +16,7 @@ import { VERDICT_NAMES } from "../../constants/Verdicts";
 import useTitle from "../../hooks/useTitle";
 import { fullTime, languageName } from "../../utils/format";
 import { giveCode } from "../../utils/handOver";
+import problemName from "../../utils/problemName";
 
 const CodeView = lazy(() => import("./CodeView"));
 
@@ -33,7 +34,7 @@ function Submission({ submission }: { submission: SubmissionDetails }) {
   const ofProblem = useQuery({ ...problemQuery(problemId), enabled: !contestId || ofContest.isError });
   const problem = ofContest.data ?? ofProblem.data;
   const error = ofProblem.error;
-  useTitle(problem ? `Submission for ${problem.title}` : "Submission");
+  useTitle(problem ? `Submission for ${problemName(problem)}` : "Submission");
 
   const canSubmitAgain = !problem?.isArchived && problem?.codeStubs.some((stub) => stub.language === language);
   const path = isInContest ? `/contests/${contestId}/problems/${problemId}` : `/problems/${problem?.slug ?? problemId}`;
@@ -49,7 +50,7 @@ function Submission({ submission }: { submission: SubmissionDetails }) {
           <h1 className="flex flex-wrap items-center gap-3">
             {problem ? (
               <Link className="hover:underline" to={path}>
-                {problem.title}
+                {problemName(problem)}
               </Link>
             ) : (
               "Submission"

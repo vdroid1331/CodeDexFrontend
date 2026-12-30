@@ -7,7 +7,7 @@ import useEditorSettings from "../../hooks/useEditorSettings";
 
 /** Code that can be read and copied, but not changed. */
 function CodeView({ id, language, code }: { id: string; language: Language; code: string }) {
-  const [{ theme, fontSize, tabSize, wordWrap }] = useEditorSettings();
+  const [{ theme, fontSize, tabSize, wordWrap, scopeLines }] = useEditorSettings();
   const height = Math.min(code.split("\n").length, 30) * fontSize * 1.6 + 28;
   return (
     <Editor
@@ -26,6 +26,7 @@ function CodeView({ id, language, code }: { id: string; language: Language; code
         tabSize,
         detectIndentation: false,
         wordWrap: wordWrap ? "on" : "off",
+        guides: { indentation: scopeLines },
         minimap: { enabled: false },
         automaticLayout: true,
         scrollBeyondLastLine: false,

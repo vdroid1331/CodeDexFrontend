@@ -129,7 +129,7 @@ function CodePanel(props: CodePanelProps) {
             smoothScrolling: true,
             cursorSmoothCaretAnimation: "on",
             bracketPairColorization: { enabled: true },
-            guides: { indentation: true, bracketPairs: "active" },
+            guides: { indentation: settings.scopeLines, bracketPairs: settings.scopeLines && "active" },
             padding: { top: 12, bottom: 12 },
             lineNumbersMinChars: 3,
             scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10 },
@@ -253,6 +253,10 @@ function SettingsMenu({ settings, onChange }: SettingsMenuProps) {
           <label>
             Wrap long lines
             <input type="checkbox" checked={settings.wordWrap} onChange={(e) => onChange({ wordWrap: e.target.checked })} />
+          </label>
+          <label>
+            Scope lines
+            <input type="checkbox" checked={settings.scopeLines} onChange={(e) => onChange({ scopeLines: e.target.checked })} />
           </label>
         </div>
       )}
