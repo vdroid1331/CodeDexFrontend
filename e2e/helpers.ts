@@ -73,7 +73,13 @@ export async function makeAdmin(page: Page, username: string) {
   inContainer("auth", "node", "dist/cli.js", "roles", `${username}@example.com`, "super-admin");
   await page.goto("/settings");
   await press(page, "Set up", page.locator("code"));
-  await page.getByLabel("Code").fill(codeOf(await page.locator("code").innerText()));
-  await press(page, "Turn on", button(page, "I saved them"));
+  const secret = await page.locator("code").innerText();
+  // Each time with the current code, since an old one stays wrong
+  await expect(async () => {
+    if (await button(page, "I saved them").isVisible()) return;
+    await page.getByLabel("Code").fill(codeOf(secret), { timeout: 1000 });
+    await button(page, "Turn on").click({ timeout: 1000 });
+    await expect(button(page, "I saved them")).toBeVisible({ timeout: 3000 });
+  }).toPass({ intervals: [1000, 3000] });
   await button(page, "I saved them").click();
 }

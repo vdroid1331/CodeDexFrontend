@@ -9,6 +9,7 @@ import { useUser } from "../../api/session";
 import DailyCard from "../../components/DailyCard";
 import Pagination from "../../components/Pagination";
 import ProblemRows from "../../components/ProblemRows";
+import TopicTags from "../../components/TopicTags";
 import { Empty, Failure, Loading } from "../../components/States";
 import { DIFFICULTIES } from "../../constants/Difficulties";
 import useTitle from "../../hooks/useTitle";
@@ -82,6 +83,7 @@ function ProblemList() {
       <div className="mb-5">
         <DailyCard />
       </div>
+      <TopicTags chosen={query.tag} />
       <ProblemFilters {...query} hasProgress={Boolean(user)} />
       {renderResult()}
     </main>

@@ -14,16 +14,17 @@ import { DIFFICULTIES } from "../../../constants/Difficulties";
 import Interviewer from "../../Interviews/Interviewer";
 import Hints from "../Hints";
 import { KeepButtons, Notes } from "../MyProblem";
-import ProblemPosts from "../ProblemPosts";
+import { DiscussionLink, ProblemDiscussion, Solutions } from "../ProblemPosts";
 import Tabs from "./Tabs";
 
 const TABS = [
   { id: "description", name: "Description", icon: "description" },
   { id: "editorial", name: "Editorial", icon: "editorial" },
+  { id: "solutions", name: "Solutions", icon: "code" },
+  { id: "discuss", name: "Discuss", icon: "comment" },
+  { id: "submissions", name: "Submissions", icon: "history" },
   { id: "hints", name: "Hints", icon: "hint" },
   { id: "interviewer", name: "Interviewer", icon: "comment" },
-  { id: "submissions", name: "Submissions", icon: "history" },
-  { id: "discuss", name: "Discuss", icon: "comment" },
   { id: "notes", name: "Notes", icon: "edit" },
 ] as const;
 
@@ -73,13 +74,20 @@ function StatementPanel({ problem, solution, hasHelp, interviewId }: { problem: 
         ) : tab === "interviewer" && interviewId ? (
           <Interviewer interviewId={interviewId} problemId={problem._id} solution={solution} />
         ) : tab === "discuss" ? (
-          <ProblemPosts problem={problem} />
+          <ProblemDiscussion problem={problem} />
+        ) : tab === "solutions" ? (
+          <Solutions problem={problem} />
         ) : tab === "notes" ? (
           <Notes problemId={problem._id} />
         ) : (
           <>
             <Statement markdown={markdown} />
-            {tab === "description" && hasHelp && <SimilarProblems problemId={problem._id} />}
+            {tab === "description" && hasHelp && (
+              <>
+                <SimilarProblems problemId={problem._id} />
+                <DiscussionLink problemId={problem._id} onOpen={() => setTab("discuss")} />
+              </>
+            )}
           </>
         )}
       </div>

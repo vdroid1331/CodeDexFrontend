@@ -4,6 +4,7 @@ import { keepPreviousData, QueryClient, queryOptions } from "@tanstack/react-que
 import { isJudged } from "codedex-shared/contracts";
 
 import {
+  fetchAcceptance,
   fetchActivity,
   fetchCompanies,
   fetchCompaniesOf,
@@ -14,6 +15,7 @@ import {
   fetchSolvedCounts,
   fetchSubmission,
   fetchSubmissions,
+  fetchTagCounts,
   fetchTags,
   fetchTitles,
   fetchUser,
@@ -60,6 +62,12 @@ export const similarQuery = (userId: string | null | undefined, problemId: strin
 export const settingsQuery = queryOptions({ queryKey: ["settings"], queryFn: fetchSettings, staleTime: MINUTE, refetchInterval: MINUTE });
 
 export const tagsQuery = queryOptions({ queryKey: ["tags"], queryFn: fetchTags, staleTime: 10 * MINUTE });
+export const tagCountsQuery = queryOptions({ queryKey: ["tags", "counts"], queryFn: fetchTagCounts, staleTime: 10 * MINUTE });
+
+export const acceptanceQuery = (problemIds: string[]) => {
+  const sorted = [...new Set(problemIds)].sort();
+  return queryOptions({ queryKey: ["acceptance", sorted], queryFn: () => fetchAcceptance(sorted), staleTime: 5 * MINUTE, enabled: sorted.length > 0 });
+};
 
 export const companiesQuery = queryOptions({ queryKey: ["companies"], queryFn: fetchCompanies, staleTime: 10 * MINUTE });
 export const companiesOfQuery = (problemId: string) =>

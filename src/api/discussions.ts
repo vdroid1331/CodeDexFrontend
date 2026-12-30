@@ -1,6 +1,6 @@
 // Posts, comments, votes, reports and warnings
 import { keepPreviousData, type QueryClient, queryOptions } from "@tanstack/react-query";
-import type { Comment, CommentSort, CreatePost, CreateReport, Post, PostKind, PostSort, PostSummary, SavePost, VoteResult, VoteValue, Warning } from "codedex-shared/contracts";
+import type { Comment, CommentSort, CreatePost, CreateReport, Language, Post, PostCompany, PostKind, PostSort, PostSummary, PostTopic, SavePost, VoteResult, VoteValue, Warning } from "codedex-shared/contracts";
 
 import type { PageInfo } from ".";
 import { change, read } from "./practice";
@@ -8,7 +8,7 @@ import { sendAsUser } from "./session";
 import { PROBLEM_SERVICE_URL } from "./config";
 
 type Page<T> = { items: T[]; pagination: PageInfo };
-export type PostQuery = { page: number; sort?: PostSort; kind?: PostKind; problemId?: string; author?: string; search?: string };
+export type PostQuery = { page: number; limit?: number; sort?: PostSort; kind?: PostKind; topic?: PostTopic; company?: string; tag?: string; language?: Language; problemId?: string; author?: string; search?: string };
 /** What can be voted on, reported and hidden. */
 export type Target = { type: "post" | "comment"; id: string };
 
@@ -31,6 +31,12 @@ export const postsQuery = (userId: UserId, query: PostQuery) =>
   });
 export const postQuery = (userId: UserId, id: string) =>
   queryOptions({ queryKey: ["discuss", "post", userId, id], queryFn: async (): Promise<Post> => (await read(`/posts/${encodeURIComponent(id)}`)).data, enabled: userId !== undefined });
+/** What the comments right below a problem belong to. */
+export const threadQuery = (userId: UserId, problemId: string) =>
+  queryOptions({ queryKey: ["discuss", "thread", userId, problemId], queryFn: async (): Promise<Post> => (await read(`/posts/threads/${problemId}`)).data, enabled: userId !== undefined });
+/** That posts are about, those with the most first. */
+export const postCompaniesQuery = (topic: PostTopic | undefined, page: number, limit: number) =>
+  queryOptions({ queryKey: ["discuss", "companies", topic, page, limit], queryFn: () => readPage<PostCompany>("/posts/companies", { topic, page, limit }), placeholderData: keepPreviousData });
 export const commentsQuery = (userId: UserId, postId: string, sort: CommentSort, page: number) =>
   queryOptions({
     queryKey: ["discuss", "comments", userId, postId, sort, page],

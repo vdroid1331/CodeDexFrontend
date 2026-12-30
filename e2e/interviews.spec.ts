@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-import { button, editor, register, write } from "./helpers";
+import { button, editor, inContainer, register, write } from "./helpers";
+
+/** Interviews choose a problem at random, so the answer comes from the sample problems. */
+const solutionOf = (title: string): string =>
+  inContainer("problem", "node", "-e", "console.log(require('./scripts/problems').find(({ problem }) => problem.title === process.argv[1]).solutions.SQL)", title);
 
 test("an SQL interview, then premium with a test payment, and companies", async ({ page }) => {
   const errors: string[] = [];
@@ -14,14 +18,15 @@ test("an SQL interview, then premium with a test payment, and companies", async 
   await page.getByLabel("Problems").selectOption("1");
   await page.getByLabel("Difficulty").selectOption("easy");
   await button(page, "Start the interview").click();
-  await page.getByRole("link", { name: /Customers Who Never Ordered/ }).click();
+  await page.getByRole("main").getByRole("listitem").getByRole("link").first().click();
 
   await expect(page.getByRole("navigation", { name: "Interview" }).getByRole("timer")).toHaveText(/^4[45]:\d\d$/);
   await expect(page.getByRole("tab", { name: "Editorial" })).toHaveCount(0);
-  await write(page, "SELECT name, id FROM customers ORDER BY name;");
+  const title = await page.getByRole("heading", { level: 1 }).innerText();
+  await write(page, "SELECT 1 AS name, 2 AS id;");
   await button(page, "Run").click();
   await expect(page.getByRole("table", { name: "Your output" }).getByRole("columnheader")).toHaveText(["name", "id"]);
-  await write(page, "SELECT name FROM customers WHERE id NOT IN (SELECT customer_id FROM orders) ORDER BY name;");
+  await write(page, solutionOf(title));
   await button(page, "Submit").click();
   await expect(page.getByRole("heading", { name: "Accepted" })).toBeVisible();
 
@@ -34,10 +39,11 @@ test("an SQL interview, then premium with a test payment, and companies", async 
   await expect(page.getByText("2 free interviews left")).toBeVisible();
 
   // Practicing starts without the code of the interview
-  await page.goto("/problems/customers-who-never-ordered");
+  await page.goto(`/problems/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`);
   await expect(editor(page)).toContainText("Write your query here");
 
-  // The same problem in the other two languages
+  // The other two languages
+  await page.goto("/problems/customers-who-never-ordered");
   await editor(page).getByLabel("Language").selectOption({ label: "MySQL" });
   await write(page, "SELECT name, `id` FROM customers ORDER BY name LIMIT 1;");
   await button(page, "Run").click();

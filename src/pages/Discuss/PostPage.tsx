@@ -5,50 +5,26 @@ import { Link, useNavigate, useParams } from "react-router";
 import { postQuery } from "../../api/discussions";
 import { useUser } from "../../api/session";
 import Icon from "../../components/Icon";
-import { KIND_NAMES } from "../../components/PostRows";
 import { Failure, Loading } from "../../components/States";
-import UserText from "../../components/UserText";
 import useTitle from "../../hooks/useTitle";
-import { fullTime, languageName, timeAgo } from "../../utils/format";
 import Comments from "./Comments";
-import { Actions, Votes } from "./parts";
+import PostView from "./PostView";
 
-function PostView({ post }: { post: Post }) {
-  const { id, kind, title, body, problem, language, authorId, authorName, createdAt, editedAt, score, myVote, isHidden, commentCount } = post;
-  const navigate = useNavigate();
-  const isOwn = useUser()?.id === authorId;
-  const target = { type: "post", id } as const;
+/** The comments right below a problem. Notifications and reports lead here. */
+function Thread({ thread: { id, title, problem, commentCount } }: { thread: Post }) {
   return (
     <>
-      <article className="card-box mb-8">
-        <h1 className="[overflow-wrap:anywhere]">{title}</h1>
-        <div className="ws-muted mb-5 mt-2 flex flex-wrap items-center gap-2 text-sm">
-          <span className="ws-chip">{KIND_NAMES[kind]}</span>
-          {language && <span className="ws-chip">{languageName(language)}</span>}
-          {problem && (
-            <Link className="ws-chip" to={`/problems/${problem.slug ?? problem._id}`}>
-              {problem.title}
-            </Link>
-          )}
-          <span>
-            by{" "}
-            <Link className="hover:underline" to={`/u/${authorName}`}>
-              {authorName}
-            </Link>{" "}
-            ·{" "}
-            <time dateTime={createdAt} title={fullTime(createdAt)}>
-              {timeAgo(createdAt)}
-            </time>
-            {editedAt && " · edited"}
-          </span>
-        </div>
-        {isHidden && <p className="ws-warn mb-4">A moderator has hidden this post, so others can't see it.</p>}
-        <UserText markdown={body} />
-        <div className="mt-5 flex flex-wrap items-center gap-1">
-          <Votes target={target} score={score} myVote={myVote} isOwn={isOwn} />
-          <Actions target={target} isOwn={isOwn} isHidden={isHidden} onEdit={() => navigate(`/discuss/${id}/edit`)} onDeleted={() => navigate("/discuss")} />
-        </div>
-      </article>
+      <h1 className="mb-1">{problem?.title ?? title}</h1>
+      <p className="ws-muted mb-6">
+        What others say about{" "}
+        {problem ? (
+          <Link className="link" to={`/problems/${problem.slug ?? problem._id}`}>
+            this problem
+          </Link>
+        ) : (
+          "this problem"
+        )}
+      </p>
       <Comments postId={id} count={commentCount} />
     </>
   );
@@ -57,15 +33,26 @@ function PostView({ post }: { post: Post }) {
 function PostPage() {
   const { id = "" } = useParams();
   const user = useUser();
+  const navigate = useNavigate();
   const { data, error, refetch } = useQuery(postQuery(user === null ? null : user?.id, id));
   useTitle(data?.title ?? "Discussion");
   return (
-    <main className="page">
+    <main className="page page-text">
       <Link className="ws-muted mb-4 inline-flex items-center gap-1 text-sm hover:underline" to="/discuss">
         <Icon name="back" />
         All discussions
       </Link>
-      {data ? <PostView key={id} post={data} /> : error ? <Failure error={error} onRetry={refetch} /> : <Loading rows={6} />}
+      {!data ? (
+        error ? (
+          <Failure error={error} onRetry={refetch} />
+        ) : (
+          <Loading rows={6} />
+        )
+      ) : data.kind === "thread" ? (
+        <Thread key={id} thread={data} />
+      ) : (
+        <PostView key={id} post={data} onDeleted={() => navigate("/discuss")} />
+      )}
     </main>
   );
 }

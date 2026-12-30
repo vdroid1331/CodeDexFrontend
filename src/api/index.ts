@@ -1,4 +1,5 @@
 import type {
+  Acceptance,
   CreateRun,
   CreateSubmission,
   Difficulty,
@@ -11,6 +12,7 @@ import type {
   SubmissionDetails,
   SubmissionResult,
   SubmissionSummary,
+  TagCount,
   UserActivity,
 } from "codedex-shared/contracts";
 
@@ -75,6 +77,9 @@ export function fetchTags() {
 }
 
 /** Those with the most problems first. */
+export const fetchTagCounts = () => request<TagCount[]>(`${PROBLEM_SERVICE_URL}/api/v1/problems/tags/counts`);
+
+/** Those with the most problems first. */
 export const fetchCompanies = () => request<{ name: string; count: number }[]>(`${PROBLEM_SERVICE_URL}/api/v1/problems/companies`);
 /** Only with premium. */
 export const fetchCompaniesOf = (problemId: string) => requestAsUser<string[]>(`${PROBLEM_SERVICE_URL}/api/v1/problems/${problemId}/companies`);
@@ -136,5 +141,7 @@ export async function fetchActivity(userId: string, page: number): Promise<UserA
   const { data, pagination } = await send(`${SUBMISSION_SERVICE_URL}/api/v1/activity/${userId}?page=${page}&limit=10`);
   return { ...data, pagination };
 }
+/** How often the submissions of these problems were accepted. */
+export const fetchAcceptance = (problemIds: string[]) => request<Acceptance>(`${SUBMISSION_SERVICE_URL}/api/v1/activity/acceptance?problemIds=${problemIds.join()}`);
 export const fetchSolvedCounts = (userId: string) =>
   request<SolvedCounts>(`${PROBLEM_SERVICE_URL}/api/v1/problems/solved-counts/${userId}`);

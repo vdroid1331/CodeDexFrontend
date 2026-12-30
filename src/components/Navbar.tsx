@@ -12,7 +12,7 @@ function Navbar() {
   const user = useUser();
   return (
     <header className="border-b border-base-300 bg-base-100">
-      <nav className="mx-auto flex h-14 max-w-[960px] items-center gap-1 px-2 sm:px-4" aria-label="Main">
+      <nav className="mx-auto flex h-14 max-w-[1120px] items-center gap-1 px-2 sm:px-4" aria-label="Main">
         <Link to="/" className="ws-logo">
           <Icon name="code" />
           <span className="max-sm:sr-only">CodeDex</span>
