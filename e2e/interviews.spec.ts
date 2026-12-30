@@ -22,7 +22,7 @@ test("an SQL interview, then premium with a test payment, and companies", async 
 
   await expect(page.getByRole("navigation", { name: "Interview" }).getByRole("timer")).toHaveText(/^4[45]:\d\d$/);
   await expect(page.getByRole("tab", { name: "Editorial" })).toHaveCount(0);
-  const title = await page.getByRole("heading", { level: 1 }).innerText();
+  const title = (await page.getByRole("heading", { level: 1 }).innerText()).replace(/^\d+\. /, "");
   await write(page, "SELECT 1 AS name, 2 AS id;");
   await button(page, "Run").click();
   await expect(page.getByRole("table", { name: "Your output" }).getByRole("columnheader")).toHaveText(["name", "id"]);
