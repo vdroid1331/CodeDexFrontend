@@ -33,7 +33,7 @@ test("a contest with a copied solution, from the draft to the ratings and a virt
   // A problem that nobody knows, like after "Reserve for a contest"
   const secret = `Secret sum ${Date.now()}`;
   const slug = secret.toLowerCase().replaceAll(" ", "-");
-  const problemId = mongo("codedex_problems", `const { _id, ...rest } = db.problems.findOne({ slug: "maximum-subarray" }); print(db.problems.insertOne({ ...rest, title: "${secret}", slug: "${slug}", number: ${11000 + (Date.now() % 9000)}, status: "reserved" }).insertedId.toString())`).trim();
+  const problemId = mongo("codedex_problems", `const { _id, ...rest } = db.problems.findOne({ slug: "maximum-subarray" }); print(db.problems.insertOne({ ...rest, title: "${secret}", slug: "${slug}", number: ${19000 + (Date.now() % 1000)}, status: "reserved" }).insertedId.toString())`).trim();
   expect((await ann.request.get(`/api/v1/problems/${slug}`)).status()).toBe(404);
 
   const title = `Weekly ${Date.now()}`;

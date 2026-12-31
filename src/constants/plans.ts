@@ -4,8 +4,8 @@ import type { ProblemListSummary } from "codedex-shared/contracts";
 const COVERS = import.meta.glob<string>("../assets/plans/**/*.svg", { eager: true, import: "default" });
 
 export const COMPANIES = "Companies";
-export const GROUPS = [COMPANIES, "Interview preparation", "In-depth topics", "SQL, Pandas and JavaScript", "NeetCode", "Striver (takeUforward)"];
-const [, INTERVIEW, TOPICS, LANGUAGES, NEETCODE, STRIVER] = GROUPS;
+export const GROUPS = [COMPANIES, "Interview preparation", "In-depth topics", "AI and machine learning", "SQL, Pandas and JavaScript", "NeetCode", "Striver (takeUforward)"];
+const [, INTERVIEW, TOPICS, ML, LANGUAGES, NEETCODE, STRIVER] = GROUPS;
 
 const PLANS: Record<string, { cover: string; group?: string }> = {
   "LeetCode 75": { cover: "leetcode-75", group: INTERVIEW },
@@ -31,10 +31,18 @@ const PLANS: Record<string, { cover: string; group?: string }> = {
   "Graph Theory": { cover: "graph-theory", group: TOPICS },
   "Binary Search": { cover: "binary-search", group: TOPICS },
   "Programming Skills": { cover: "programming-skills", group: TOPICS },
+  "NumPy and PyTorch": { cover: "numpy-and-pytorch", group: ML },
+  "Machine Learning": { cover: "machine-learning", group: ML },
+  "Deep Learning": { cover: "deep-learning", group: ML },
+  "Build a Language Model": { cover: "build-a-language-model", group: ML },
+  "Generative Models": { cover: "generative-models", group: ML },
+  "Reinforcement Learning": { cover: "reinforcement-learning", group: ML },
+  "Research Papers": { cover: "research-papers", group: ML },
+  "Deep-ML": { cover: "deep-ml", group: ML },
 };
 
 /** The large cards at the top, in this order. */
-const FEATURED = ["LeetCode 75", "NeetCode 150", "Striver's A2Z Sheet", "SQL 50", "Dynamic Programming", "30 Days of JavaScript", "Graph Theory", "First Steps"];
+const FEATURED = ["LeetCode 75", "NeetCode 150", "Striver's A2Z Sheet", "SQL 50", "Build a Language Model", "Dynamic Programming", "30 Days of JavaScript", "Graph Theory", "First Steps"];
 
 /** "Google Interview" and "Google Spring '23 High Frequency" have the logo of Google. */
 const logoOf = (title: string) => {

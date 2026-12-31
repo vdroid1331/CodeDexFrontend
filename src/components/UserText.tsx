@@ -1,7 +1,10 @@
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import { formulas } from "../utils/formulas";
+
 const components: Components = {
+  ...formulas,
   a: ({ href, children }) => (
     <a href={href} target="_blank" rel="nofollow ugc noopener noreferrer">
       {children}
