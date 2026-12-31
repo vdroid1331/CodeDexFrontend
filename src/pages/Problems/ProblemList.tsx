@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { PROBLEM_PROGRESS } from "codedex-shared/contracts";
+import { PROBLEM_KINDS, PROBLEM_PROGRESS } from "codedex-shared/contracts";
 import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router";
 
@@ -25,6 +25,7 @@ function readQuery(searchParams: URLSearchParams): ProblemQuery {
     page: readPage(searchParams),
     search: read("search"),
     difficulty: oneOf("difficulty", DIFFICULTIES.map(({ value }) => value)),
+    kind: oneOf("kind", PROBLEM_KINDS),
     tag: read("tag"),
     company: read("company"),
     progress: oneOf("progress", PROBLEM_PROGRESS),
@@ -79,6 +80,9 @@ function ProblemList() {
             Interviews
           </Link>
         </div>
+        <Link className="btn btn-sm ml-auto max-lg:hidden" to="/tests">
+          Timed tests
+        </Link>
       </div>
       <div className="mb-5">
         <DailyCard />

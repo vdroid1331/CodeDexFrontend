@@ -8,11 +8,12 @@ import { companiesQuery, tagsQuery } from "../../api/queries";
 import Icon from "../../components/Icon";
 import { useUser } from "../../api/session";
 import { DIFFICULTIES } from "../../constants/Difficulties";
+import { KINDS } from "../../constants/kinds";
 import { hasPremium } from "../../utils/premium";
 
 const SEARCH_DELAY_MS = 300;
 
-const PROGRESS_NAMES: Record<ProblemProgress, string> = { solved: "Solved", attempted: "Attempted", todo: "Not tried yet" };
+const PROGRESS_NAMES: Record<ProblemProgress, string> = { solved: "Solved", done: "Done (written answers)", attempted: "Attempted", todo: "Not tried yet" };
 
 type ProblemFiltersProps = Omit<ProblemQuery, "page"> & {
   /** Whether there is a user, who can filter by what they solved */
@@ -20,7 +21,7 @@ type ProblemFiltersProps = Omit<ProblemQuery, "page"> & {
 };
 
 /** Changes the filters in the URL, which the list reads. */
-function ProblemFilters({ search, difficulty, tag, company, progress, bookmarked, hasProgress }: ProblemFiltersProps) {
+function ProblemFilters({ search, difficulty, kind, tag, company, progress, bookmarked, hasProgress }: ProblemFiltersProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchText, setSearchText] = useState(search);
   // Without the tags the list still works, and it shows its own error if the service is down
@@ -90,6 +91,14 @@ function ProblemFilters({ search, difficulty, tag, company, progress, bookmarked
           </option>
         ))}
       </select>
+      <select className="select select-bordered select-sm" aria-label="Kind" value={kind} onChange={(e) => setFilter("kind", e.target.value)}>
+        <option value="">Any kind</option>
+        {KINDS.map(({ value, name }) => (
+          <option key={value} value={value}>
+            {name}
+          </option>
+        ))}
+      </select>
       <select
         className="select select-bordered select-sm max-w-52"
         aria-label="Tag"
@@ -138,7 +147,7 @@ function ProblemFilters({ search, difficulty, tag, company, progress, bookmarked
           Bookmarked
         </button>
       )}
-      {(search || difficulty || tag || company || progress || bookmarked) && (
+      {(search || difficulty || kind || tag || company || progress || bookmarked) && (
         <button className="btn btn-ghost btn-sm" onClick={() => setSearchParams({})}>
           Clear
         </button>

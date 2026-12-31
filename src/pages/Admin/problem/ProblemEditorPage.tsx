@@ -14,6 +14,7 @@ import { ErrorText } from "../parts";
 import CodeTab from "./CodeTab";
 import HistoryTab from "./HistoryTab";
 import PublishTab from "./PublishTab";
+import QuestionTab from "./QuestionTab";
 import StatementTab from "./StatementTab";
 import StatusChip from "./StatusChip";
 import TestsTab, { type Update } from "./TestsTab";
@@ -23,9 +24,11 @@ const TABS = [
   { id: "statement", name: "Statement", icon: "description" },
   { id: "code", name: "Code", icon: "code" },
   { id: "tests", name: "Tests", icon: "testcase" },
+  { id: "answer", name: "Answer", icon: "question" },
   { id: "publish", name: "Checks and publishing", icon: "submit" },
   { id: "history", name: "History", icon: "history" },
 ] as const;
+const OF_CODE = ["code", "tests"];
 
 function Editor({ problem }: { problem: AdminProblem }) {
   const { id, status, version, publishedVersion } = problem;
@@ -34,7 +37,10 @@ function Editor({ problem }: { problem: AdminProblem }) {
   const draft = useDraft(problem);
   const { run, isBusy, error } = useAction();
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = TABS.find(({ id }) => id === searchParams.get("tab"))?.id ?? "statement";
+  // Questions have an answer instead of code and tests
+  const takesCode = problem.content.kind === "code";
+  const tabs = TABS.filter(({ id }) => (takesCode ? id !== "answer" : !OF_CODE.includes(id)));
+  const tab = tabs.find(({ id }) => id === searchParams.get("tab"))?.id ?? "statement";
 
   const update: Update = async (action) => {
     const key = problemKey(user?.id, id);
@@ -65,7 +71,7 @@ function Editor({ problem }: { problem: AdminProblem }) {
     return () => document.removeEventListener("keydown", onKeyDown);
   });
 
-  const isEditing = tab === "statement" || tab === "code";
+  const isEditing = tab === "statement" || tab === "code" || tab === "answer";
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -79,7 +85,7 @@ function Editor({ problem }: { problem: AdminProblem }) {
         )}
       </div>
       <div className="sticky top-0 z-10 mb-5 flex flex-wrap items-center gap-2 border-b border-base-300 bg-[var(--page)] py-2">
-        <Tabs label="Parts of the problem" tabs={[...TABS]} active={tab} onChange={(tab) => setSearchParams({ tab }, { replace: true })} />
+        <Tabs label="Parts of the problem" tabs={tabs} active={tab} onChange={(tab) => setSearchParams({ tab }, { replace: true })} />
         <div className="ml-auto flex items-center gap-2">
           {draft.isChanged && (
             <>
@@ -106,6 +112,7 @@ function Editor({ problem }: { problem: AdminProblem }) {
       <div role="tabpanel">
         {tab === "statement" && <StatementTab draft={draft} />}
         {tab === "code" && <CodeTab problemId={id} draft={draft} />}
+        {tab === "answer" && <QuestionTab problem={problem} draft={draft} />}
         {tab === "tests" && <TestsTab problem={problem} update={update} />}
         {tab === "publish" && <PublishTab problem={problem} update={update} />}
         {tab === "history" && <HistoryTab problem={problem} update={update} />}

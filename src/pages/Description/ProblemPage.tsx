@@ -23,6 +23,7 @@ import { loginPath } from "../../utils/nextPath";
 import type { During } from "./during";
 import ProblemNavigation from "./list/ProblemNavigation";
 import problemName from "../../utils/problemName";
+import QuestionView from "../Questions/QuestionView";
 
 // Each brings its own code editor, so only load the one in use
 const Workspace = lazy(() => import("./workspace/Workspace"));
@@ -159,6 +160,7 @@ function ProblemPage() {
       </>
     );
   }
+  if (problem.question) return <QuestionView key={problem._id} problem={problem} question={problem.question} />;
   return <Solve key={problem._id} problem={problem} />;
 }
 

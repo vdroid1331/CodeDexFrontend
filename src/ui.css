@@ -1613,3 +1613,87 @@ button.ws-chip .ws-icon {
     scroll-behavior: auto;
   }
 }
+
+/* Questions without code */
+.answer-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.answer-option:hover {
+  background: var(--raised);
+}
+
+.answer-option:has(:checked) {
+  border-color: var(--accent);
+}
+
+.answer-option > input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  accent-color: var(--accent);
+}
+
+.answer-option .ws-statement > :last-child {
+  margin-bottom: 0;
+}
+
+fieldset:disabled .answer-option {
+  background: none;
+  cursor: default;
+}
+
+.answer-option.is-right {
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.answer-option.is-wrong {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+/* The questions of a timed test */
+.test-number {
+  position: relative;
+  min-width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.test-number:hover {
+  background: var(--raised);
+}
+
+.test-number.is-answered {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.test-number[aria-current] {
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.test-number.is-flagged::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--medium);
+}

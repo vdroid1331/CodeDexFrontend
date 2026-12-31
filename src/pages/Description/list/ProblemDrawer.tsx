@@ -7,6 +7,7 @@ import type { ListFilters, ProblemSummary } from "../../../api";
 import { problemPagesQuery, solvedCountsQuery, tagsQuery } from "../../../api/queries";
 import { useUser } from "../../../api/session";
 import Icon from "../../../components/Icon";
+import ProgressMark from "../../../components/ProgressMark";
 import { Empty, Failure, Loading } from "../../../components/States";
 import { DIFFICULTIES } from "../../../constants/Difficulties";
 import useMenu from "../../../hooks/useMenu";
@@ -16,7 +17,7 @@ import { NO_FILTERS } from "./useListFilters";
 
 const SEARCH_DELAY_MS = 300;
 const SORT_NAMES: Record<ListFilters["sort"], string> = { number: "Number, lowest first", "-number": "Number, highest first", title: "Title, A to Z", "-title": "Title, Z to A" };
-const PROGRESS_NAMES = { solved: "Solved", attempted: "Attempted", todo: "Not tried yet" };
+const PROGRESS_NAMES = { solved: "Solved", done: "Done", attempted: "Attempted", todo: "Not tried yet" };
 const SHORT_NAMES = { easy: "Easy", medium: "Med.", hard: "Hard" };
 
 type FiltersProps = { filters: ListFilters; onChange: (changes: Partial<ListFilters>) => void };
@@ -118,18 +119,7 @@ function Row({ problem, isCurrent, onClose }: { problem: ProblemSummary; isCurre
     <li>
       <Link className="ws-list-row" to={problemPath(problem)} aria-current={isCurrent ? "page" : undefined} onClick={(e) => !(e.metaKey || e.ctrlKey || e.shiftKey) && onClose()}>
         <span className="grid w-4 place-items-center">
-          {progress === "solved" && (
-            <span className="ws-good" title="Solved">
-              <Icon name="solved" />
-              <span className="sr-only">Solved</span>
-            </span>
-          )}
-          {progress === "attempted" && (
-            <span className="ws-warn" title="Attempted">
-              <span className="ws-dot m-0" />
-              <span className="sr-only">Attempted</span>
-            </span>
-          )}
+          <ProgressMark progress={progress} />
         </span>
         <span className="min-w-0 flex-1 truncate" title={problemName(problem)}>
           {problemName(problem)}

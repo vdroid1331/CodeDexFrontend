@@ -4,9 +4,11 @@ import type {
   CreateSubmission,
   Difficulty,
   Language,
+  ProblemKind,
   ProblemProgress,
   PublicUser,
   RunResult,
+  ShownQuestion,
   SiteSettings,
   SolvedCounts,
   SubmissionDetails,
@@ -29,10 +31,15 @@ export type Problem = {
   _id: string;
   /** The one on LeetCode, or from 10001 for our own problems */
   number?: number;
+  /** What users answer with. Without one, it is code */
+  kind?: ProblemKind;
+  /** For all kinds but code */
+  question?: ShownQuestion;
   slug?: string; // older problems have none
   title: string;
   description: string;
   difficulty: Difficulty;
+  /** Those of questions without code are only shown with the answer */
   editorial?: string;
   tags?: string[];
   /** That companies ask it. Which ones is part of premium */
@@ -44,7 +51,7 @@ export type Problem = {
   isArchived?: boolean;
 };
 
-export type ProblemSummary = Pick<Problem, "_id" | "number" | "slug" | "title" | "difficulty"> & {
+export type ProblemSummary = Pick<Problem, "_id" | "number" | "kind" | "slug" | "title" | "difficulty"> & {
   /** Only for users who are logged in */
   progress?: ProblemProgress;
 };
@@ -54,13 +61,13 @@ export type PageInfo = { page: number; limit: number; total: number; totalPages:
 export type ProblemPage = { problems: ProblemSummary[]; pagination: PageInfo };
 
 /** Empty text means no filter. */
-export type ProblemQuery = { page: number; search: string; difficulty: string; tag: string; company: string; progress: string; bookmarked: string };
+export type ProblemQuery = { page: number; search: string; difficulty: string; kind: string; tag: string; company: string; progress: string; bookmarked: string };
 
 const request = async <T>(url: string): Promise<T> => (await send(url)).data;
 const requestAsUser = async <T>(url: string, body?: unknown): Promise<T> => (await sendAsUser(url, { body })).data;
 
 /** The list is for everyone, also while nobody can log in. */
-async function sendIfUser(path: string, params: Record<string, string>) {
+async function sendIfUser(path: string, params: Record<string, string> = {}) {
   const token = await getAccessToken().catch(() => null);
   return (token ? sendAsUser : send)(`${PROBLEM_SERVICE_URL}/api/v1/problems${path}?${new URLSearchParams(params)}`);
 }
@@ -108,11 +115,8 @@ export const fetchCompanies = () => request<{ name: string; count: number }[]>(`
 /** Only with premium. */
 export const fetchCompaniesOf = (problemId: string) => requestAsUser<string[]>(`${PROBLEM_SERVICE_URL}/api/v1/problems/${problemId}/companies`);
 
-export function fetchProblem(idOrSlug: string) {
-  return request<Problem>(
-    `${PROBLEM_SERVICE_URL}/api/v1/problems/${encodeURIComponent(idOrSlug)}`
-  );
-}
+/** The options of a question are in another order for each user. */
+export const fetchProblem = async (idOrSlug: string): Promise<Problem> => (await sendIfUser(`/${encodeURIComponent(idOrSlug)}`)).data;
 
 /** Up to five, the most similar first. */
 export async function fetchSimilar(problemId: string): Promise<ProblemSummary[]> {

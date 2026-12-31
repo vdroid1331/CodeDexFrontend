@@ -1,7 +1,7 @@
 import "../../../utils/monaco";
 
 import { DiffEditor } from "@monaco-editor/react";
-import type { AdminProblem, ProblemVersionDetails } from "codedex-shared/contracts";
+import type { AdminProblem, ProblemVersionDetails, Question } from "codedex-shared/contracts";
 import { useState } from "react";
 
 import { restoreVersion, useNames, useProblemVersion, useProblemVersions } from "../../../api/admin";
@@ -25,17 +25,27 @@ const ACTIONS: Record<string, string> = {
   restore: "Restored an old version",
 };
 
+/** What is right, line by line. */
+function describe(question: Question) {
+  if (question.type === "number") return `${question.answer ?? "?"} ${question.unit}, ${question.tolerance} more or less`;
+  if (question.type === "written") return question.checklist.map((text) => `[ ] ${text}`).join("\n");
+  const { options, hasSeveral, isShuffled } = question;
+  return [hasSeveral ? "Several can be chosen" : "One can be chosen", isShuffled ? "In any order" : "In this order", ...options.map(({ text, isRight }) => `[${isRight ? "x" : " "}] ${text}`)].join("\n");
+}
+
 /** A version as one text, so that two can be compared line by line. */
 function toText({ content, tests }: ProblemVersionDetails) {
-  const { title, slug, difficulty, tags, checker, limits, signature, codeStubs, solutions, description, editorial } = content;
+  const { kind, question, title, slug, difficulty, tags, checker, limits, signature, codeStubs, solutions, description, editorial } = content;
   const { type, ...options } = checker;
+  const judging = [`Checked by: ${type}`, ...Object.values(options), `Time: ${limits.timeMs ?? "as usual"}`, `Memory: ${limits.memoryMb ?? "as usual"}`];
   const part = (name: string, text: string) => `──── ${name} ────\n${text}\n`;
   return [
-    part("Problem", [`Title: ${title}`, `Address: ${slug}`, `Difficulty: ${difficulty}`, `Tags: ${tags.join(", ")}`, `Checked by: ${type}`, ...Object.values(options), `Time: ${limits.timeMs ?? "as usual"}`, `Memory: ${limits.memoryMb ?? "as usual"}`].join("\n")),
+    part("Problem", [`Title: ${title}`, `Address: ${slug}`, `Difficulty: ${difficulty}`, `Tags: ${tags.join(", ")}`, ...(kind === "code" ? judging : [])].join("\n")),
+    ...(question ? [part("Answer", describe(question))] : []),
     ...(signature ? [part("Method", `${signature.name}(${signature.params.map(({ name, type }) => `${name}: ${type}`).join(", ")}): ${signature.returns}${signature.sortAnswer ? ", sorted" : ""}`)] : []),
-    part("Tests", [`Tests: ${tests.count}`, `Samples: ${tests.samples}`, `Fingerprint: ${tests.hash.slice(0, 12)}`].join("\n")),
-    part("Statement", description),
-    part("Editorial", editorial),
+    ...(kind === "code" ? [part("Tests", [`Tests: ${tests.count}`, `Samples: ${tests.samples}`, `Fingerprint: ${tests.hash.slice(0, 12)}`].join("\n"))] : []),
+    part(kind === "code" ? "Statement" : "Question", description),
+    part({ code: "Editorial", choice: "Explanation", written: "Model answer" }[kind], editorial),
     ...codeStubs.flatMap(({ language, startSnippet, userSnippet, endSnippet }) => [
       part(`${languageName(language)}: before the solution`, startSnippet),
       part(`${languageName(language)}: what users start with`, userSnippet),
