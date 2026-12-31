@@ -1,4 +1,4 @@
-import type { UserActivity } from "codedex-shared/contracts";
+import { toDay, type UserActivity } from "codedex-shared/contracts";
 import { useState } from "react";
 import { Link } from "react-router";
 
@@ -10,7 +10,7 @@ const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 const MONTHS_BACK = 11;
 
 /** Days with a submission in one month, and the streak. */
-function Calendar({ activity: { days, today = new Date().toISOString().slice(0, 10), stats, missedDays = [] } }: { activity: UserActivity }) {
+function Calendar({ activity: { days, today = toDay(), stats, missedDays = [] } }: { activity: UserActivity }) {
   const [back, setBack] = useState(0);
   const counts = new Map(days.map(({ date, count }) => [date, count]));
   const [year, month] = today.split("-").map(Number);

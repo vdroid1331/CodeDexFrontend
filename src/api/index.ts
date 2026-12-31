@@ -121,10 +121,7 @@ export async function fetchSimilar(problemId: string): Promise<ProblemSummary[]>
 }
 
 export function createSubmission(submission: CreateSubmission) {
-  return requestAsUser<SubmissionResult>(`${SUBMISSION_SERVICE_URL}/api/v1/submissions`, {
-    ...submission,
-    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-  });
+  return requestAsUser<SubmissionResult>(`${SUBMISSION_SERVICE_URL}/api/v1/submissions`, submission);
 }
 
 export function createRun(run: CreateRun) {
