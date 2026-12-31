@@ -22,12 +22,14 @@ import {
   fetchTitles,
   fetchUser,
   type ListFilters,
+  type Problem,
   type ProblemQuery,
   type SubmissionQuery,
 } from ".";
 import { fetchSessions } from "./auth";
 import { ApiError } from "./http";
 import { fetchDaily, fetchList, fetchLists, fetchWholeList, fetchMyProblem, fetchNotes, fetchRanking, type ListQuery } from "./practice";
+import { onOtherUser } from "./session";
 
 const COINS_AFTER_MS = 2500;
 const MINUTE = 60 * 1000;
@@ -41,6 +43,13 @@ export const queryClient = new QueryClient({
       retryDelay: 500,
     },
   },
+});
+
+/** The numbers of some questions are other ones for each user and day. */
+const isPersonal = (problem?: Problem) => problem?.question !== undefined && "day" in problem.question;
+
+onOtherUser(() => {
+  queryClient.resetQueries({ queryKey: ["problem"], predicate: ({ state }) => isPersonal(state.data as Problem | undefined) });
 });
 
 export const forgetSubmissions = (client: QueryClient) => {

@@ -4,9 +4,10 @@ import { button, inContainer, inDialog, makeAdmin, register } from "./helpers";
 
 type Question = { type: "options"; options: { text: string; isRight: boolean }[] } | { type: "number"; answer: number };
 
-/** Tests choose at random, so the answers come from the sample questions. */
+/** Tests choose at random, so the answers come from the sample questions. On this topic, all have one right answer, and the same for everyone. */
+const TOPIC = "Databases";
 const questions: { title: string; question: Question }[] = JSON.parse(
-  inContainer("problem", "node", "-e", "console.log(JSON.stringify(require('./scripts/questions').filter(({ problem }) => problem.tags.includes('Aptitude')).map(({ problem: { title, question } }) => ({ title, question }))))")
+  inContainer("problem", "node", "-e", `console.log(JSON.stringify(require('./scripts/questions').filter(({ problem }) => problem.tags.includes('${TOPIC}')).map(({ problem: { title, question } }) => ({ title, question }))))`)
 );
 
 const right = (page: Page) => page.getByRole("status").filter({ hasText: "Right!" });
@@ -69,6 +70,41 @@ test("a quiz question, a number and a written answer", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("a generated question has other numbers for each user, and its chart can be read as a table", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const path = "/problems/the-average-of-the-bars";
+  const table = page.locator("figure table");
+  const readNumbers = async () => {
+    await expect(page.locator("figure")).toBeVisible();
+    return (await table.textContent())!;
+  };
+  await page.goto(path);
+  await expect(page.getByText("These numbers are only yours.")).toBeVisible();
+  const ofGuest = await readNumbers();
+
+  await register(page);
+  const refreshed = page.waitForResponse(/\/auth\/refresh$/);
+  await page.goto(path);
+  const { data } = await (await refreshed).json();
+  await expect(async () => expect(await readNumbers()).not.toBe(ofGuest)).toPass();
+  const { description, question } = JSON.parse(
+    inContainer("problem", "node", "-e", `console.log(JSON.stringify(require('./src/generators').generate('the-average-of-the-bars', '${data.user.id}:' + require('codedex-shared/contracts').toDay())))`)
+  );
+  const [{ values }] = JSON.parse(description.match(/```chart\n(.*)\n/)[1]).series;
+  await page.getByText("Show as a table").click();
+  await expect(table.getByRole("cell")).toHaveText(values.map(String));
+
+  await page.getByRole("textbox", { name: "Your answer" }).fill(String(question.answer));
+  await button(page, "Check the answer").click();
+  await expect(right(page)).toBeVisible();
+  // What was asked stays with the answer, because tomorrow the question is another one
+  await page.getByRole("tab", { name: "Your answers" }).click();
+  await page.getByRole("tabpanel").getByRole("listitem").getByRole("button").click();
+  await expect(page.getByRole("tabpanel").locator("figure").filter({ visible: true })).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
 test("a timed test is saved while it runs, and shows what was right at the end", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -78,7 +114,7 @@ test("a timed test is saved while it runs, and shows what was right at the end",
   await page.goto("/interviews");
   await page.getByRole("link", { name: "take a timed test" }).click();
   await page.getByLabel("Questions").selectOption("5");
-  await page.getByLabel("Topic").selectOption("Aptitude");
+  await page.getByLabel("Topic").selectOption(TOPIC);
   await page.getByLabel("Marks").selectOption("4 right, −1 wrong");
   await button(page, "Start the test").click();
   await expect(page.getByRole("timer")).toHaveText(/^4:\d\d$/);
@@ -89,12 +125,9 @@ test("a timed test is saved while it runs, and shows what was right at the end",
     const { question } = questions.find((question) => question.title === title)!;
     if (question.type === "number") await page.getByRole("textbox", { name: "Your answer" }).fill(String(isRight ? question.answer : 9999));
     else {
-      // The text can be a formula, so the place among the options is looked up by what the page got
-      const { data } = await (await page.request.get(`/api/v1/problems?kind=choice&search=${encodeURIComponent(title)}`)).json();
-      expect(data).toHaveLength(1);
       const options = page.getByRole("radio");
-      const texts = await options.evaluateAll((all) => all.map((option) => option.closest("label")!.querySelector("annotation")?.textContent ?? option.closest("label")!.innerText.trim()));
-      const plain = (text: string) => text.replace(/^`\\\(|\\\)`$/g, "").trim();
+      const texts = await options.evaluateAll((all) => all.map((option) => option.closest("label")!.innerText.trim()));
+      const plain = (text: string) => text.replace(/`/g, "");
       const index = texts.findIndex((text) => question.options.some((option) => option.isRight === isRight && plain(option.text) === text));
       await options.nth(index).check();
     }
@@ -122,7 +155,7 @@ test("a timed test is saved while it runs, and shows what was right at the end",
   await button(page, "Wrong").click();
   await expect(page.getByText("Explanation")).toHaveCount(1);
   await page.getByRole("link", { name: "All tests" }).click();
-  await expect(page.getByRole("link", { name: /Aptitude.*5 questions.*7 of 20 marks/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Databases.*5 questions.*7 of 20 marks/ })).toBeVisible();
   await page.goto("/problems?progress=solved");
   await expect(page.getByRole("main").locator(".row-list").getByRole("listitem")).toHaveCount(2);
   expect(errors).toEqual([]);

@@ -10,7 +10,8 @@ import { sendAsUser } from "./session";
 
 const url = (path: string) => `${SUBMISSION_SERVICE_URL}/api/v1${path}`;
 
-export const sendAnswer = async (problemId: string, answer: Answer): Promise<Attempt> => (await sendAsUser(url("/attempts"), { body: { problemId, answer } })).data;
+/** `day` is the one of the question, if it has one. */
+export const sendAnswer = async (problemId: string, answer: Answer, day?: string): Promise<Attempt> => (await sendAsUser(url("/attempts"), { body: { problemId, answer, day } })).data;
 export const revealAnswer = async (attemptId: string): Promise<Attempt> => (await sendAsUser(url(`/attempts/${attemptId}/reveal`), { method: "POST" })).data;
 export const saveChecklist = async (attemptId: string, ticked: number[]): Promise<Attempt> => (await sendAsUser(url(`/attempts/${attemptId}/checklist`), { method: "PUT", body: { ticked } })).data;
 

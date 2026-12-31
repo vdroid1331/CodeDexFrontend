@@ -36,6 +36,9 @@ const TABS = [
 
 type Question = NonNullable<Problem["question"]>;
 
+const dayOf = (question: Question) => (question.type === "written" ? undefined : question.day);
+const changesDaily = (question: Question) => dayOf(question) !== undefined;
+
 /** The page of a problem without code. */
 function QuestionView({ problem, question }: { problem: Problem; question: Question }) {
   const { hash } = useLocation();
@@ -67,7 +70,9 @@ function QuestionView({ problem, question }: { problem: Problem; question: Quest
             <div hidden={tab !== "question"}>
               <Statement markdown={problem.description} />
               <hr className="my-5 border-[var(--line)]" />
-              <Answering problem={problem} question={question} />
+              {changesDaily(question) && <p className="ws-muted -mt-2 mb-4 text-sm">These numbers are only yours. Tomorrow there are new ones.</p>}
+              {/* Starts over when the question is another one, such as after logging in */}
+              <Answering key={problem.description} problem={problem} question={question} />
             </div>
             {tab === "answers" && <Answers problemId={problem._id} question={question} />}
             {tab === "discuss" && <ProblemDiscussion problem={problem} />}
@@ -86,8 +91,9 @@ function Answering({ problem: { _id, isArchived }, question }: { problem: Proble
   const queryClient = useQueryClient();
   const { run, isBusy, error } = useAction();
   const isWritten = question.type === "written";
-  // Long texts would be a pity to lose. It also survives logging in
-  const draftKey = `codedex.answer.${_id}`;
+  // Long texts would be a pity to lose. It also survives logging in, unless the user gets other numbers then
+  const day = dayOf(question);
+  const draftKey = `codedex.answer.${_id}${day ? `.${day}.${user?.id ?? ""}` : ""}`;
   const [answer, setAnswer] = useState<Answer | null>(() => {
     const saved = readSaved(draftKey) as Answer | null;
     return saved?.type === question.type ? saved : null;
@@ -110,7 +116,7 @@ function Answering({ problem: { _id, isArchived }, question }: { problem: Proble
     if (user === null) navigate(loginPath(pathname));
     else {
       run(async () => {
-        keep(await sendAnswer(_id, answer));
+        keep(await sendAnswer(_id, answer, day));
         save(draftKey, null);
       });
     }
@@ -292,7 +298,8 @@ function OpenAnswer({ id, question, onClose }: { id: string; question: Question;
           <p>
             <Verdict attempt={data} /> <span className="ws-muted">· {fullTime(data.createdAt)}</span>
           </p>
-          <AnswerFields question={question} value={data.answer} review={data.review} />
+          {data.asked && <Statement markdown={data.asked.description} />}
+          <AnswerFields question={data.asked?.question ?? question} value={data.answer} review={data.review} />
           <Review attempt={data} />
         </>
       ) : error ? (

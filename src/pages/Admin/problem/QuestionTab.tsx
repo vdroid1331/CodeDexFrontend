@@ -22,6 +22,18 @@ function QuestionTab({ problem, draft: { content, change } }: { problem: AdminPr
   const [other, setOther] = useState<Question | null>(null);
   if (!question) return null;
   const set = (question: Question) => change(() => ({ question }));
+  if (question.type !== "written" && question.generator) {
+    return (
+      <div className="admin-form">
+        <p>
+          A program makes this question, with other numbers for each user and each day. It is <code>{question.generator}</code> in <code>src/generators</code> of the problem service. The statement and the explanation here are only an example.
+        </p>
+        <button className="btn btn-sm self-start" onClick={() => set({ ...question, generator: undefined })}>
+          Turn it off, and use the example for everyone
+        </button>
+      </div>
+    );
+  }
   return (
     <div className="admin-form" key={`${problem.version}-${question.type}`}>
       {question.type !== "written" && (
