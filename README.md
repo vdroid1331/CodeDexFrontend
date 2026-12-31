@@ -1,6 +1,6 @@
 # CodeDex frontend
 
-The React app of CodeDex: find a problem, write a solution in C, C++, Go, Java, Python, JavaScript, TypeScript, SQL or Pandas, and watch it being judged live. [codedex-infra](https://github.com/vdroid1331/codedex-infra) explains how to run it with the services it needs.
+The React app of CodeDex: find a problem, write a solution in C, C++, Go, Java, Python, JavaScript, TypeScript, SQL, Pandas or Bash, and watch it being judged live. [codedex-infra](https://github.com/vdroid1331/codedex-infra) explains how to run it with the services it needs.
 
 Built with React, TypeScript, Vite, TanStack Query, Tailwind CSS and DaisyUI.
 
@@ -35,7 +35,7 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `/pair/:roomId` | A problem that several users solve in the same editor |
 | `/premium` | What premium has, the plans and your orders |
 | `/ratings` | The best users in contests |
-| `/lists`, `/lists/:id`, `/lists/:id/edit` | Problem lists and study plans: recommended, such as LeetCode 75, NeetCode 150 and Striver's A2Z, from others and your own. Long ones show how much of each section is solved |
+| `/lists`, `/lists/:id`, `/lists/:id/edit` | Study plans as cards with covers, such as LeetCode 75, NeetCode 150, Striver's A2Z and those for interviews at companies, and lists from others and your own. The page of a plan has its sections to open, your progress and similar plans |
 | `/notes` | Your notes about problems |
 | `/coins` | How to earn coins, the store, and what was earned and spent |
 | `/discuss`, `/discuss/:id`, `/discuss/new`, `/discuss/:id/edit` | Posts by topic, such as interviews and compensation, questions and solutions, with votes, comments and replies |
@@ -112,9 +112,19 @@ Organizers work in `Admin/contest`.
 
 They can be solved in PostgreSQL, MySQL and Pandas. What a solution finds is shown as a table. The statement's inputs are the SQL that makes the tables, and your own input can be, too.
 
+## Problems about files
+
+They can only be solved in Bash. The input is what the file contains, also for your own input.
+
 ## Premium
 
 **Buy** leads to the page of the payment provider, and back to `/premium?order=…`. That page waits until the server has heard from the provider, then gets a new access token with the new permissions.
+
+## Study plans
+
+`src/constants/plans.ts` says in which group of `/lists` a plan is, and which cover it has, by its title. Covers are SVG files of 320 × 200 in `src/assets/plans`: to change one, replace its file. A plan named "Google Interview" gets `companies/google.svg` by itself, and one without a cover gets `other.svg`.
+
+The covers are our own drawings. The logos in them come from [Simple Icons](https://simpleicons.org) and only say which company or tool a plan is about: they are trademarks of their owners, who have nothing to do with CodeDex.
 
 ## Data and colors
 

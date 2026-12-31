@@ -1,48 +1,95 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ProblemListDetails } from "codedex-shared/contracts";
-import { useEffect } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 
 import { setListCurated, setListHidden } from "../../api/practice";
-import { forgetLists, listQuery } from "../../api/queries";
+import { forgetLists, listQuery, plansQuery, wholeListQuery } from "../../api/queries";
 import { useUser } from "../../api/session";
 import Icon from "../../components/Icon";
 import Pagination from "../../components/Pagination";
+import { PlanCard, PlanCover } from "../../components/PlanCards";
 import ProblemRows from "../../components/ProblemRows";
 import { Empty, Failure, Loading } from "../../components/States";
+import { groupOf, inGroup } from "../../constants/plans";
 import useAction from "../../hooks/useAction";
 import useFilters from "../../hooks/useFilters";
 import useTitle from "../../hooks/useTitle";
 import { plural } from "../../utils/format";
 
 const PAGE_SIZE = 20;
+const RELATED = 4;
 
-/** Problems next to each other with the same section belong together. */
-function toSections(problems: ProblemListDetails["problems"]) {
-  const sections: { name?: string; problems: ProblemListDetails["problems"] }[] = [];
-  for (const problem of problems) {
-    const last = sections[sections.length - 1];
-    if (last && last.name === problem.section) last.problems.push(problem);
-    else sections.push({ name: problem.section, problems: [problem] });
-  }
-  return sections;
+type Section = ProblemListDetails["sections"][number];
+
+/** All sections of a plan. Those of a long one are closed, but for the one to go on with. */
+function Sections({ sections, problems }: { sections: Section[]; problems: ProblemListDetails["problems"] }) {
+  const { hash } = useLocation();
+  const [isOpen, setIsOpen] = useState<Record<number, boolean>>(() => {
+    const next = sections.find(({ start }) => hash === `#section-${start}`) ?? sections.find(({ solved = 0, count }) => solved < count);
+    return Object.fromEntries(sections.map(({ start }) => [start, problems.length <= PAGE_SIZE || start === next?.start]));
+  });
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
+  return (
+    <div className="flex flex-col gap-3">
+      {sections.map(({ name = "Others", start, count, solved }) => (
+        <section key={start} id={`section-${start}`} className="plan-section">
+          <div className="plan-section-head">
+            <h2>
+              <button aria-expanded={isOpen[start]} onClick={() => setIsOpen({ ...isOpen, [start]: !isOpen[start] })}>
+                {name}
+              </button>
+            </h2>
+            <span className={`flex-none text-sm tabular-nums ${solved === count ? "ws-good" : "ws-muted"}`}>{solved === undefined ? count : `${solved} / ${count}`}</span>
+            <Icon name={isOpen[start] ? "up" : "down"} />
+          </div>
+          {isOpen[start] && <ProblemRows problems={problems.slice(start, start + count)} />}
+        </section>
+      ))}
+    </div>
+  );
 }
 
-/** Where to find each section, and how much of it is solved. */
-function Sections({ sections }: { sections: ProblemListDetails["sections"] }) {
+const RING = 2 * Math.PI * 48;
+
+function Progress({ solved, count }: { solved: number; count: number }) {
   return (
-    <nav className="mb-8" aria-label="Sections">
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {sections.map(({ name = "Others", start, count, solved }) => (
-          <li key={start}>
-            <Link className="flex h-full items-center gap-3 rounded-lg border border-base-300 bg-base-200 px-3 py-2 text-sm hover:border-base-content/30" to={`?page=${Math.floor(start / PAGE_SIZE) + 1}#section-${start}`}>
-              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{name}</span>
-              <span className={solved === count ? "ws-good flex-none" : "ws-muted flex-none"}>{solved === undefined ? count : `${solved} / ${count}`}</span>
-            </Link>
+    <section className="card-box flex items-center gap-5" aria-label="Your progress">
+      <span className="relative grid place-items-center">
+        <svg className="progress-ring" viewBox="0 0 104 104" aria-hidden="true">
+          <circle cx="52" cy="52" r="48" />
+          {solved > 0 && <circle cx="52" cy="52" r="48" strokeDasharray={`${(solved / count) * RING} ${RING}`} />}
+        </svg>
+        <b className="absolute text-xl tabular-nums">{Math.floor((solved / count) * 100)}%</b>
+      </span>
+      <span>
+        <b className="block">{solved === count ? "Plan completed" : "Your progress"}</b>
+        <span className="ws-muted text-sm">
+          {solved} of {count} solved
+        </span>
+      </span>
+    </section>
+  );
+}
+
+/** Others of the same group. */
+function Related({ title, userId }: { title: string; userId: string | null | undefined }) {
+  const { data } = useQuery(plansQuery(userId));
+  const related = inGroup(data?.lists ?? [], groupOf(title)).filter((plan) => plan.title !== title).slice(0, RELATED);
+  if (related.length === 0) return null;
+  return (
+    <section aria-label="Similar plans">
+      <p className="mb-3 font-bold">Similar plans</p>
+      <ul className="flex flex-col gap-3">
+        {related.map((plan) => (
+          <li key={plan.id}>
+            <PlanCard list={plan} isSmall />
           </li>
         ))}
       </ul>
-    </nav>
+    </section>
   );
 }
 
@@ -68,11 +115,9 @@ function Missing({ missing }: { missing: NonNullable<ProblemListDetails["missing
   );
 }
 
-function List({ list, page }: { list: ProblemListDetails; page: number }) {
-  const { id, title, description, count, solved, ownerName, isPublic, isCurated, isHidden, isOwn, mayEdit, problems, sections } = list;
-  const { hash } = useLocation();
-  const isLong = count > PAGE_SIZE;
-  const start = (page - 1) * PAGE_SIZE;
+/** `list` has one page of its problems, or all of them if there are sections. */
+function List({ list, children }: { list: ProblemListDetails; children: ReactNode }) {
+  const { id, title, description, count, solved, ownerName, isPublic, isCurated, isHidden, isOwn, mayEdit, problems, sections, missing } = list;
   const user = useUser();
   const queryClient = useQueryClient();
   const { run, isBusy, error } = useAction();
@@ -82,35 +127,41 @@ function List({ list, page }: { list: ProblemListDetails; page: number }) {
       await action();
       await forgetLists(queryClient);
     });
-  // A link to a section can lead to another page, which has to be there first
-  useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
-  }, [hash, page]);
-  const state = [ownerName && !isOwn && `by ${ownerName}`, plural(count, "problem"), isCurated && "Recommended", isOwn && !isHidden && (isPublic ? "Public" : "Private")];
+  const next = problems.length === count && problems.find(({ progress }) => progress !== "solved");
+  const state = [ownerName && !isOwn && `by ${ownerName}`, plural(count, "problem"), sections.length > 1 && plural(sections.length, "section"), isCurated && "Recommended", isOwn && !isHidden && (isPublic ? "Public" : "Private")];
 
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-start gap-3">
-        <div className="mr-auto min-w-0">
+      <div className="mb-6 flex gap-5 max-sm:flex-col">
+        <PlanCover title={title} className="plan-cover-large" />
+        <div className="min-w-0 flex-1">
           <h1 className="[overflow-wrap:anywhere]">{title}</h1>
           <p className="ws-muted mt-1 text-sm">{state.filter(Boolean).join(" · ")}</p>
+          {description && <p className="mt-3 whitespace-pre-line [overflow-wrap:anywhere]">{description}</p>}
+          <div className="mt-4 flex flex-wrap gap-2">
+            {next && (
+              <Link className="btn btn-primary btn-sm" to={`/problems/${next.slug ?? next._id}`}>
+                {solved ? "Continue" : "Start"}
+              </Link>
+            )}
+            {may("problem:publish") && isPublic && !isHidden && (
+              <button className="btn btn-sm" disabled={isBusy} onClick={() => change(() => setListCurated(id, !isCurated))}>
+                {isCurated ? "Stop recommending" : "Recommend"}
+              </button>
+            )}
+            {may("discussion:moderate") && isPublic && (
+              <button className="btn btn-sm" disabled={isBusy} onClick={() => change(() => setListHidden(id, !isHidden))}>
+                {isHidden ? "Show to everyone" : "Hide"}
+              </button>
+            )}
+            {mayEdit && (
+              <Link className="btn btn-sm" to={`/lists/${id}/edit`}>
+                <Icon name="edit" />
+                Edit
+              </Link>
+            )}
+          </div>
         </div>
-        {may("problem:publish") && isPublic && !isHidden && (
-          <button className="btn btn-sm" disabled={isBusy} onClick={() => change(() => setListCurated(id, !isCurated))}>
-            {isCurated ? "Stop recommending" : "Recommend"}
-          </button>
-        )}
-        {may("discussion:moderate") && isPublic && (
-          <button className="btn btn-sm" disabled={isBusy} onClick={() => change(() => setListHidden(id, !isHidden))}>
-            {isHidden ? "Show to everyone" : "Hide"}
-          </button>
-        )}
-        {mayEdit && (
-          <Link className="btn btn-sm" to={`/lists/${id}/edit`}>
-            <Icon name="edit" />
-            Edit
-          </Link>
-        )}
       </div>
       {error && (
         <p role="alert" className="ws-bad mb-4">
@@ -118,26 +169,19 @@ function List({ list, page }: { list: ProblemListDetails; page: number }) {
         </p>
       )}
       {isHidden && <p className="ws-warn mb-4">A moderator has hidden this list, so others can't see it.</p>}
-      {description && <p className="mb-5 whitespace-pre-line [overflow-wrap:anywhere]">{description}</p>}
-      {solved !== undefined && count > 0 && (
-        <div className="mb-6 flex items-center gap-3 text-sm">
-          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-base-300">
-            <span className="bar-easy block h-full rounded-full" style={{ width: `${(solved / count) * 100}%` }} />
-          </span>
-          <span className="ws-muted">
-            {solved} of {count} solved
-          </span>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="min-w-0 max-lg:order-1">
+          {children}
+          {missing && <Missing missing={missing} />}
         </div>
-      )}
-      {isLong && sections.length > 1 && <Sections sections={sections} />}
-      {problems.length === 0 && <Empty text={count > 0 ? "There is nothing on this page." : "This list is still empty."} />}
-      <div className="flex flex-col gap-6">
-        {toSections(problems).map(({ name, problems: inSection }) => (
-          <section key={inSection[0]._id} id={`section-${start + problems.indexOf(inSection[0])}`} className="scroll-mt-20">
-            {name && <h2 className="mb-3">{name}</h2>}
-            <ProblemRows problems={inSection} />
-          </section>
-        ))}
+        <aside className="flex min-w-0 flex-col gap-6 max-lg:contents">
+          {solved !== undefined && count > 0 && <Progress solved={solved} count={count} />}
+          {isCurated && (
+            <div className="max-lg:hidden">
+              <Related title={title} userId={user === null ? null : user?.id} />
+            </div>
+          )}
+        </aside>
       </div>
     </>
   );
@@ -147,24 +191,35 @@ function ListPage() {
   const { id = "" } = useParams();
   const user = useUser();
   const { page } = useFilters();
-  const { data, error, isPlaceholderData, refetch } = useQuery(listQuery(user === null ? null : user?.id, id, page, PAGE_SIZE));
+  const userId = user === null ? null : user?.id;
+  const { data, error, isPlaceholderData, refetch } = useQuery(listQuery(userId, id, page, PAGE_SIZE));
   useTitle(data?.title ?? "List");
+  const isPlan = data !== undefined && data.sections.length > 0;
+  // At most 500, of which only those in open sections are shown
+  const whole = useQuery({ ...wholeListQuery(userId, id), enabled: isPlan });
   return (
     <main className="page">
       <Link className="ws-muted mb-4 inline-flex items-center gap-1 text-sm hover:underline" to="/lists">
         <Icon name="back" />
-        All lists
+        All study plans
       </Link>
-      {data ? (
-        <div className={isPlaceholderData ? "opacity-50" : ""} aria-busy={isPlaceholderData}>
-          <List key={id} list={data} page={data.pagination.page} />
-          <Pagination page={page} totalPages={data.pagination.totalPages} />
-          {data.missing && <Missing missing={data.missing} />}
-        </div>
-      ) : error ? (
-        <Failure error={error} onRetry={refetch} />
+      {!data ? (
+        error ? (
+          <Failure error={error} onRetry={refetch} />
+        ) : (
+          <Loading rows={6} />
+        )
+      ) : isPlan ? (
+        <List key={id} list={whole.data ?? data}>
+          {whole.data ? <Sections sections={whole.data.sections} problems={whole.data.problems} /> : whole.error ? <Failure error={whole.error} onRetry={whole.refetch} /> : <Loading rows={6} />}
+        </List>
       ) : (
-        <Loading rows={6} />
+        <List key={id} list={data}>
+          <div className={isPlaceholderData ? "opacity-50" : ""} aria-busy={isPlaceholderData}>
+            {data.problems.length > 0 ? <ProblemRows problems={data.problems} /> : <Empty text={data.count > 0 ? "There is nothing on this page." : "This list is still empty."} />}
+            <Pagination page={page} totalPages={data.pagination.totalPages} />
+          </div>
+        </List>
       )}
     </main>
   );

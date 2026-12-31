@@ -27,7 +27,7 @@ export type CodeStub = {
 
 export type Problem = {
   _id: string;
-  /** The one on LeetCode. Our own problems have none */
+  /** The one on LeetCode, or from 10001 for our own problems */
   number?: number;
   slug?: string; // older problems have none
   title: string;

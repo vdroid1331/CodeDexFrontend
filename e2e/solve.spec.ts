@@ -208,3 +208,18 @@ test("says what went wrong, and shows everything about a sample test", async ({ 
   await expect(result).toContainText("Crashed on hidden test 3");
   await expect(result).not.toContainText("Input");
 });
+
+test("a script in Bash, also in the classic view", async ({ page }) => {
+  await register(page);
+  await page.goto("/problems/pages-that-fail");
+  await expect(editor(page).getByLabel("Language").getByRole("option")).toHaveText(["Bash"]);
+  await expect(editor(page)).toContainText("# Read access.log");
+  await write(page, "cat acces.log");
+  await page.getByRole("button", { name: "Submit", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Runtime error" }).or(page.getByRole("heading", { name: "Wrong answer" }))).toBeVisible();
+  await write(page, "awk '$2 >= 500 { n[$1]++ } END { for (p in n) print n[p], p }' access.log | sort -k1,1nr -k2");
+  await page.getByRole("button", { name: "Submit", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Accepted" })).toBeVisible();
+  await page.getByRole("button", { name: "Classic view" }).click();
+  await expect(page.locator("#codeEditor")).toContainText("access.log");
+});
