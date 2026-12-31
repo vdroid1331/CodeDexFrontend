@@ -37,6 +37,7 @@ import useSavedToggle from "../../hooks/useSavedToggle";
 import type { Run } from "../../hooks/useRun";
 import type { Solution } from "../../hooks/useSolution";
 import type { Submission } from "../../hooks/useSubmission";
+import { formulas } from "../../utils/formulas";
 import toImageUrl from "../../utils/imageUrl";
 import problemName from "../../utils/problemName";
 
@@ -191,7 +192,7 @@ function ClassicDescription({
             <SubmissionList problemId={problem._id} pages="here" />
           ) : (
             // Safe as it is: ReactMarkdown shows HTML as text and drops javascript: links
-            <ReactMarkdown urlTransform={toImageUrl}>{markdown}</ReactMarkdown>
+            <ReactMarkdown components={formulas} urlTransform={toImageUrl}>{markdown}</ReactMarkdown>
           )}
         </div>
       </div>

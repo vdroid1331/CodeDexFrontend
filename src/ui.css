@@ -588,6 +588,12 @@ button.ws-chip:hover,
   text-decoration: underline;
 }
 
+.ws-formula {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+}
+
 .ws-statement table {
   display: block;
   overflow-x: auto;
