@@ -286,6 +286,170 @@
   opacity: 0.4;
 }
 
+/* Buttons that belong together */
+.ws-group {
+  display: inline-flex;
+  gap: 1px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.ws-group-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 9px;
+  background: var(--raised);
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.ws-group-button:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.ws-group-button:focus-visible {
+  outline-offset: -2px;
+}
+
+.ws-group-button:disabled {
+  color: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+
+/* The list of problems, from the left */
+.ws-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(600px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.ws-drawer:focus-visible {
+  outline: none;
+}
+
+.ws-drawer[open] {
+  animation: ws-slide-in 0.18s ease-out;
+}
+
+.ws-drawer::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+@keyframes ws-slide-in {
+  from { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-drawer[open] {
+    animation: none;
+  }
+}
+
+.ws-drawer-box {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.ws-search {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--raised);
+}
+
+.ws-round-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--muted);
+}
+
+.ws-round-button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* Something is not as usual */
+.ws-mark {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bad);
+}
+
+.ws-ring {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 5px, #000 5.5px);
+}
+
+/* ProblemDrawer keeps the place itself, also in browsers that can't */
+.ws-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  padding: 0 12px 12px;
+}
+
+.ws-list-end {
+  display: grid;
+  place-items: center;
+  height: 44px;
+}
+
+.ws-list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+}
+
+/* Weaker than the two rules after it */
+:where(.ws-list li:nth-child(even)) > .ws-list-row {
+  background: var(--raised);
+}
+
+.ws-list .ws-list-row:hover {
+  background: var(--hover);
+}
+
+.ws-list .ws-list-row[aria-current] {
+  background: var(--text);
+  color: var(--page);
+  font-weight: 600;
+}
+
+.ws-text-easy { color: var(--good); }
+.ws-text-medium { color: var(--medium); }
+.ws-text-hard { color: var(--bad); }
+
 .ws-menu {
   position: absolute;
   top: 36px;
@@ -707,6 +871,11 @@ button.ws-chip:hover,
   }
 
   .ws-submit .ws-icon {
+    display: none;
+  }
+
+  /* No room: they are in the list, too */
+  .ws-top .ws-group-button:not(:first-child) {
     display: none;
   }
 

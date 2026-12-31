@@ -12,6 +12,7 @@ import LoadedNotice from "../../../components/LoadedNotice";
 import type { Pair } from "../../../hooks/usePairRoom";
 import type { Solution } from "../../../hooks/useSolution";
 import Icon from "../../../components/Icon";
+import useMenu from "../../../hooks/useMenu";
 import { EditorSettings, FONT_SIZES, TAB_SIZES, THEMES } from "../../../hooks/useEditorSettings";
 
 type CodePanelProps = {
@@ -188,24 +189,7 @@ function usePairEditor(editor: editor.IStandaloneCodeEditor | null, pair: Pair |
 type SettingsMenuProps = { settings: EditorSettings; onChange: (changes: Partial<EditorSettings>) => void };
 
 function SettingsMenu({ settings, onChange }: SettingsMenuProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setIsOpen(false);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [isOpen]);
+  const { isOpen, setIsOpen, root } = useMenu();
 
   return (
     <div ref={root} className="relative">

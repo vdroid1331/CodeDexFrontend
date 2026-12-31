@@ -12,6 +12,7 @@ import type { Run } from "../../../hooks/useRun";
 import type { Solution } from "../../../hooks/useSolution";
 import type { Submission } from "../../../hooks/useSubmission";
 import type { During } from "../during";
+import ProblemNavigation from "../list/ProblemNavigation";
 import CodePanel from "./CodePanel";
 import Icon from "../../../components/Icon";
 import ResultPanel, { CUSTOM, ResultTab } from "./ResultPanel";
@@ -90,10 +91,14 @@ function Workspace(props: WorkspaceProps) {
             <Icon name="code" />
             CodeDex
           </Link>
-          <Link to={during?.back.to ?? "/problems"} className="ws-link">
-            <Icon name="back" />
-            <span className="max-md:sr-only">{during?.back.name ?? "Problems"}</span>
-          </Link>
+          {during ? (
+            <Link to={during.back.to} className="ws-link">
+              <Icon name="back" />
+              <span className="max-md:sr-only">{during.back.name}</span>
+            </Link>
+          ) : (
+            <ProblemNavigation problem={problem} />
+          )}
         </nav>
         <div className="flex gap-1">
           <button className="ws-submit ws-run" disabled={!canSubmit} onClick={onRun}>

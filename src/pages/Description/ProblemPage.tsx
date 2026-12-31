@@ -21,6 +21,7 @@ import useTitle from "../../hooks/useTitle";
 import errorMessage from "../../utils/errorMessage";
 import { loginPath } from "../../utils/nextPath";
 import type { During } from "./during";
+import ProblemNavigation from "./list/ProblemNavigation";
 import problemName from "../../utils/problemName";
 
 // Each brings its own code editor, so only load the one in use
@@ -102,7 +103,13 @@ export function SolveWith({ problem, during, solution, pair }: SolveProps & { so
         <>
           <SiteBanner />
           <Navbar />
-          {during?.bar}
+          {during ? (
+            during.bar
+          ) : (
+            <div className="px-4 pt-3">
+              <ProblemNavigation problem={problem} />
+            </div>
+          )}
           <ClassicDescription hasHelp={during?.hasHelp ?? true} problem={problem} solution={solution} {...views} onLeaveClassic={() => setIsClassic(false)} />
         </>
       ) : (

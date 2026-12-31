@@ -58,6 +58,8 @@ The editor settings (theme, font size, tab size, wrapping and scope lines) are k
 
 **Run** tries the code on the sample tests, or on your own input if that is selected, and shows what it prints. **Submit** judges it on all tests. In the editor, the shortcuts are Cmd/Ctrl+' and Cmd/Ctrl+Enter.
 
+**Problem list** (or Cmd/Ctrl+]) slides in from the left and opens where the current problem is. Scrolling to either end adds the page before or after. It can be searched, sorted and filtered, and the buttons for the previous, the next and a random problem stay within what it shows, until the browser tab is closed. It isn't there in contests, interviews and rooms, and a phone only has the button for the list. The code is in `src/pages/Description/list`.
+
 Next to the statement, you can bookmark a problem, add it to a list and write notes. Notes save themselves a moment after the last key. The **Solutions** tab has what others shared, by language and tag, and opens it next to the editor. The **Discuss** tab has comments about the problem, and questions. An accepted submission has a button to share it.
 
 What users write is Markdown. `components/UserText.tsx` shows HTML as text and loads no images, because their owner would learn who reads them.
