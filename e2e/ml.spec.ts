@@ -5,7 +5,7 @@ import { editor, register, write } from "./helpers";
 test("a problem about machine learning has formulas, and can be solved with PyTorch", async ({ page }) => {
   await register(page);
   await page.goto("/lists");
-  await page.getByRole("region", { name: "AI and machine learning" }).getByRole("link", { name: /^Deep Learning/ }).click();
+  await page.getByRole("region", { name: "AI and machine learning" }).getByRole("link", { name: /^Deep Learning(?! Techniques)/ }).click();
   await page.getByRole("link", { name: /Softmax Without Overflow/ }).click();
   await expect(page).toHaveURL(/\/problems\/softmax-without-overflow/);
   // The formula, and the same for screen readers
