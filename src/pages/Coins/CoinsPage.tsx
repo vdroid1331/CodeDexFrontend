@@ -63,7 +63,7 @@ function Earn({ wallet }: { wallet?: Wallet }) {
   const rows: { icon: IconName; title: string; text: string; coins: string; to?: string; isDone?: boolean }[] = [
     { icon: "day", title: "Visit CodeDex", text: "Once a day, by itself", coins: `+${COINS.visit}`, isDone: wallet?.hasVisitedToday },
     { icon: "flame", title: `Visit ${VISITS_IN_A_ROW} days in a row`, text: wallet ? `${wallet.visitsInRow} of ${VISITS_IN_A_ROW} days` : "Then it starts again", coins: `+${COINS.visits}` },
-    { icon: "solved", title: "Solve the daily problem", text: daily ? problemName(daily.problem) : "On its day, which ends at midnight UTC", coins: `+${COINS.daily}`, to: daily && `/problems/${daily.problem.slug ?? daily.problem._id}`, isDone: isSolved },
+    { icon: "solved", title: "Solve the daily problem", text: daily ? problemName(daily.problem) : "On its day, which ends at midnight in India (IST)", coins: `+${COINS.daily}`, to: daily && `/problems/${daily.problem.slug ?? daily.problem._id}`, isDone: isSolved },
     { icon: "badge", title: "Solve every daily problem of a month", text: wallet ? `${wallet.dailyThisMonth} so far this month` : "Each on its day", coins: `+${COINS.dailyMonth}` },
     { icon: "trophy", title: "Take part in a rated contest", text: `Submit something. With ${MIN_RANKED_PARTICIPANTS} or more participants, the first three get ${LIST.format(COINS.contestRanks.map(String))} more`, coins: `+${COINS.contest}`, to: "/contests" },
   ];

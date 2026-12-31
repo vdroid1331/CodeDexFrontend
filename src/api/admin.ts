@@ -1,5 +1,6 @@
 // What the admin panel loads and changes. The services check the permissions of every request.
 import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
+import { toDay } from "codedex-shared/contracts";
 import type {
   AdminContest,
   AdminContestSummary,
@@ -232,7 +233,7 @@ export async function downloadAuditLog(query: Query) {
   const file: Blob = await sendAsUser(`${AUTH}/audit-logs/export?${toParams(query)}`, { asFile: true });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(file);
-  link.download = `audit-log-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `audit-log-${toDay()}.csv`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 }
