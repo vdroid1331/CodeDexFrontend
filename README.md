@@ -35,7 +35,7 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `/pair/:roomId` | A problem that several users solve in the same editor |
 | `/premium` | What premium has, the plans and your orders |
 | `/ratings` | The best users in contests |
-| `/lists`, `/lists/:id`, `/lists/:id/edit` | Study plans as cards with covers, such as LeetCode 75, NeetCode 150, Striver's A2Z and those for interviews at companies, and lists from others and your own. The page of a plan has its sections to open, your progress and similar plans |
+| `/lists`, `/lists/:id`, `/lists/:id/edit` | Study plans as cards with covers, such as LeetCode 75, NeetCode 150, Striver's A2Z and those for interviews at companies, and lists from others and your own. "Asked recently" has what companies asked in the last six months, with a table of the topics. The page of a plan has its sections to open, your progress and similar plans |
 | `/notes` | Your notes about problems |
 | `/coins` | How to earn coins, the store, and what was earned and spent |
 | `/discuss`, `/discuss/:id`, `/discuss/new`, `/discuss/:id/edit` | Posts by topic, such as interviews and compensation, questions and solutions, with votes, comments and replies |
@@ -128,9 +128,9 @@ In statements, editorials, posts and comments, a block that starts with ```` ```
 
 ## Study plans
 
-`src/constants/plans.ts` says in which group of `/lists` a plan is, and which cover it has, by its title. Covers are SVG files of 320 × 200 in `src/assets/plans`: to change one, replace its file. A plan named "Google Interview" gets `companies/google.svg` by itself, and one without a cover gets `other.svg`.
+`src/constants/plans.ts` says in which group of `/lists` a plan is, and which cover it has, by its title. Covers are SVG files of 320 × 200 in `src/assets/plans`: to change one, replace its file. A plan named "Google Interview" gets `companies/google.svg` by itself, and one without a cover gets `other.svg`. "Asked at Google" gets the same one, and companies without a logo get their name on a plain cover.
 
-The covers are our own drawings. The logos in them come from [Simple Icons](https://simpleicons.org) and only say which company or tool a plan is about: they are trademarks of their owners, who have nothing to do with CodeDex.
+The covers are our own drawings. The logos in them come from [Simple Icons](https://simpleicons.org), and that of Yandex from [CoreUI](https://github.com/coreui/coreui-icons) (both CC0), and only say which company or tool a plan is about: they are trademarks of their owners, who have nothing to do with CodeDex.
 
 ## Data and colors
 

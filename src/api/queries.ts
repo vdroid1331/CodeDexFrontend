@@ -133,6 +133,8 @@ export const listsQuery = (userId: string | null | undefined, query: ListQuery) 
   queryOptions({ queryKey: ["lists", "all", userId, query], queryFn: () => fetchLists(query), placeholderData: keepPreviousData, enabled: userId !== undefined });
 /** Study plans, as many as a page can have, so that their groups are complete. */
 export const plansQuery = (userId: string | null | undefined, page = 1) => listsQuery(userId, { kind: "curated", page, limit: 100 });
+/** What companies asked lately. `search` is part of a title. */
+export const recentPlansQuery = (userId: string | null | undefined, search = "") => listsQuery(userId, { kind: "recent", page: 1, limit: 10, search });
 export const listQuery = (userId: string | null | undefined, id: string, page: number, limit: number) =>
   queryOptions({
     queryKey: ["submissions", "list-of-problems", userId, id, page, limit],

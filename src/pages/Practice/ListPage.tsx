@@ -1,21 +1,21 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ProblemListDetails } from "codedex-shared/contracts";
+import type { ProblemListDetails, RecentQuestions } from "codedex-shared/contracts";
 import { type ReactNode, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 
 import { setListCurated, setListHidden } from "../../api/practice";
-import { forgetLists, listQuery, plansQuery, wholeListQuery } from "../../api/queries";
+import { forgetLists, listQuery, plansQuery, recentPlansQuery, wholeListQuery } from "../../api/queries";
 import { useUser } from "../../api/session";
 import Icon from "../../components/Icon";
 import Pagination from "../../components/Pagination";
 import { PlanCard, PlanCover } from "../../components/PlanCards";
 import ProblemRows from "../../components/ProblemRows";
 import { Empty, Failure, Loading } from "../../components/States";
-import { groupOf, inGroup } from "../../constants/plans";
+import { companyOf, groupOf, inGroup } from "../../constants/plans";
 import useAction from "../../hooks/useAction";
 import useFilters from "../../hooks/useFilters";
 import useTitle from "../../hooks/useTitle";
-import { plural } from "../../utils/format";
+import { fullDate, plural, signed } from "../../utils/format";
 
 const PAGE_SIZE = 20;
 const RELATED = 4;
@@ -74,10 +74,54 @@ function Progress({ solved, count }: { solved: number; count: number }) {
   );
 }
 
-/** Others of the same group. */
+/** Which topics the questions were about, and whether that has changed. */
+function Patterns({ recent: { company, asOf, reported, patterns } }: { recent: RecentQuestions }) {
+  const canCompare = patterns.some(({ before }) => before !== undefined);
+  return (
+    <section className="card-box max-lg:order-2" aria-label="Patterns">
+      <p className="font-bold">What it is about</p>
+      <p className="ws-muted mb-3 text-sm">
+        {plural(reported, "problem")} in the six months before {fullDate(asOf)}
+      </p>
+      <table className="w-full text-sm">
+        <thead className="ws-muted">
+          <tr>
+            <th className="pb-1 text-left font-normal">Topic</th>
+            <th className="pb-1 text-right font-normal">Share</th>
+            {canCompare && <th className="pb-1 pl-3 text-right font-normal">Change</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {patterns.map(({ topic, share, before }) => (
+            <tr key={topic}>
+              <td className="py-1">
+                <Link className="link" to={`/problems?tag=${encodeURIComponent(topic)}`}>
+                  {topic}
+                </Link>
+              </td>
+              <td className="py-1 text-right tabular-nums">{share}%</td>
+              {canCompare && <td className="ws-muted py-1 pl-3 text-right tabular-nums">{before !== undefined && signed(share - before)}</td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="ws-muted mt-3 text-xs">
+        A problem can have several topics.{canCompare && ` The change is in percentage points, against what ${company ?? "they"} asked before that.`}
+      </p>
+    </section>
+  );
+}
+
+/** Others of the same company first, then of the same group. */
 function Related({ title, userId }: { title: string; userId: string | null | undefined }) {
-  const { data } = useQuery(plansQuery(userId));
-  const related = inGroup(data?.lists ?? [], groupOf(title)).filter((plan) => plan.title !== title).slice(0, RELATED);
+  const company = companyOf(title);
+  const isRecent = title.startsWith("Asked at ");
+  const { data: plans } = useQuery(plansQuery(userId));
+  const { data: recent } = useQuery({ ...recentPlansQuery(userId, isRecent ? "" : company), enabled: userId !== undefined && (isRecent || company !== undefined) });
+  const curated = plans?.lists ?? [];
+  const ofCompany = [...(recent?.lists ?? []), ...curated].filter((plan) => company !== undefined && companyOf(plan.title) === company);
+  const ofGroup = isRecent ? (recent?.lists ?? []) : inGroup(curated, groupOf(title));
+  const related = [...new Set([...ofCompany, ...ofGroup])].filter((plan) => plan.title !== title).slice(0, RELATED);
   if (related.length === 0) return null;
   return (
     <section aria-label="Similar plans">
@@ -117,7 +161,7 @@ function Missing({ missing }: { missing: NonNullable<ProblemListDetails["missing
 
 /** `list` has one page of its problems, or all of them if there are sections. */
 function List({ list, children }: { list: ProblemListDetails; children: ReactNode }) {
-  const { id, title, description, count, solved, ownerName, isPublic, isCurated, isHidden, isOwn, mayEdit, problems, sections, missing } = list;
+  const { id, title, description, count, solved, ownerName, isPublic, isCurated, isHidden, isOwn, mayEdit, problems, sections, missing, recent } = list;
   const user = useUser();
   const queryClient = useQueryClient();
   const { run, isBusy, error } = useAction();
@@ -176,6 +220,7 @@ function List({ list, children }: { list: ProblemListDetails; children: ReactNod
         </div>
         <aside className="flex min-w-0 flex-col gap-6 max-lg:contents">
           {solved !== undefined && count > 0 && <Progress solved={solved} count={count} />}
+          {recent && <Patterns recent={recent} />}
           {isCurated && (
             <div className="max-lg:hidden">
               <Related title={title} userId={user === null ? null : user?.id} />
@@ -199,9 +244,9 @@ function ListPage() {
   const whole = useQuery({ ...wholeListQuery(userId, id), enabled: isPlan });
   return (
     <main className="page">
-      <Link className="ws-muted mb-4 inline-flex items-center gap-1 text-sm hover:underline" to="/lists">
+      <Link className="ws-muted mb-4 inline-flex items-center gap-1 text-sm hover:underline" to={data?.recent ? "/lists?kind=recent" : "/lists"}>
         <Icon name="back" />
-        All study plans
+        {data?.recent ? "All recent plans" : "All study plans"}
       </Link>
       {!data ? (
         error ? (

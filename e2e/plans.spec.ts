@@ -8,6 +8,22 @@ test("study plans are cards in groups, and some move past in a row", async ({ pa
   await expect(page.getByRole("heading", { name: "SQL from Zero" })).toBeVisible();
 });
 
+test("recent plans have their own tab", async ({ page }) => {
+  await page.goto("/lists");
+  await page.getByRole("button", { name: "Asked recently" }).click();
+  await expect(page).toHaveURL(/kind=recent/);
+  await expect(page.getByRole("heading", { name: "Asked recently" })).toBeVisible();
+  // The samples have too few of their problems, so there are only plans after importing those of LeetCode
+  const plan = page.getByRole("link", { name: /^Asked at Google/ });
+  const none = page.getByText("There are no recent plans here yet.");
+  await expect(plan.or(none)).toBeVisible();
+  if (await none.isVisible()) return;
+  await plan.click();
+  await expect(page.getByRole("region", { name: "Patterns" }).getByRole("row", { name: /^Array \d+%/ })).toBeVisible();
+  await page.getByRole("link", { name: "All recent plans" }).click();
+  await expect(plan).toBeVisible();
+});
+
 test("a long study plan has sections that open and close", async ({ page }) => {
   await page.goto("/lists?search=SQL+from+Zero");
   await page.getByRole("link", { name: /^SQL from Zero/ }).click();
