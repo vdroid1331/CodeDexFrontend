@@ -13,6 +13,8 @@ export function timeAgo(date: string) {
   return unit && size ? relative.format(-Math.floor(seconds / size), unit) : "just now";
 }
 
+/** Of a day such as 2026-12-20, which is the same everywhere. */
+export const fullDate = (day: string) => new Date(day).toLocaleDateString("en", { dateStyle: "medium", timeZone: "UTC" });
 export const fullTime = (date: string) => new Date(date).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" });
 
 export const formatMemory = (kb: number) => `${(kb / 1024).toLocaleString("en", { maximumFractionDigits: 1 })} MB`;

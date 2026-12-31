@@ -17,6 +17,7 @@ import useTitle from "../../hooks/useTitle";
 
 const KINDS: { value: ListKind; name: string; empty: string }[] = [
   { value: "curated", name: "Study plans", empty: "Nothing is recommended right now." },
+  { value: "recent", name: "Asked recently", empty: "There are no recent plans here yet." },
   { value: "public", name: "From others", empty: "Nobody has shared a list yet." },
   { value: "mine", name: "Yours", empty: "You have no lists yet." },
 ];
@@ -28,22 +29,23 @@ function ListsPage() {
   const { page, get, oneOf, set } = useFilters();
   const [isCreating, setIsCreating] = useState(false);
   const kinds = KINDS.filter(({ value }) => value !== "mine" || user);
-  const { value: kind, empty } = kinds.find(({ value }) => value === oneOf("kind", kinds.map(({ value }) => value))) ?? kinds[0];
+  const { value: kind, name, empty } = kinds.find(({ value }) => value === oneOf("kind", kinds.map(({ value }) => value))) ?? kinds[0];
   const search = get("search").slice(0, 100);
   const { data, error, isPlaceholderData, refetch } = useQuery(kind === "curated" && !search ? plansQuery(userId, page) : listsQuery(userId, { kind, page, search }));
 
   return (
     <main className="page">
       <div className="mb-5 flex items-center justify-between gap-4">
-        <h1>{kind === "curated" ? "Study plans" : "Lists"}</h1>
+        <h1>{kind === "curated" || kind === "recent" ? name : "Lists"}</h1>
         {user && (
           <button className="btn btn-primary btn-sm" onClick={() => setIsCreating(true)}>
             New list
           </button>
         )}
       </div>
+      {kind === "recent" && <p className="ws-muted mb-4">What companies asked in the last six months, and which topics that was about.</p>}
       <div className="mb-4 flex flex-wrap gap-2">
-        <div className="join" role="group" aria-label="Which lists">
+        <div className="join max-w-full overflow-x-auto" role="group" aria-label="Which lists">
           {kinds.map(({ value, name }) => (
             <button key={value} className={`btn join-item btn-sm ${value === kind ? "btn-active" : ""}`} aria-pressed={value === kind} onClick={() => set({ kind: value === "curated" ? "" : value, search: "" })}>
               {name}

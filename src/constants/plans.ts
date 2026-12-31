@@ -72,10 +72,23 @@ const PLANS: Record<string, { cover: string; group?: string }> = {
 /** The large cards at the top, in this order. */
 const FEATURED = ["LeetCode 75", "NeetCode 150", "Striver's A2Z Sheet", "SQL 50", "Build a Language Model", "Dynamic Programming", "30 Days of JavaScript", "Graph Theory", "First Steps"];
 
-/** "Google Interview" and "Google Spring '23 High Frequency" have the logo of Google. */
+/** Of "Google Interview", "Google Spring '23 High Frequency" and "Asked at Google". */
+export const companyOf = (title: string) => title.match(/^(.+?) (?:Interview|Spring '\d\d High Frequency)$/)?.[1] ?? title.match(/^Asked at (?!Many Companies$)(.+)$/)?.[1];
+
 const logoOf = (title: string) => {
-  const company = title.match(/^(.+?) (?:Interview|Spring '\d\d High Frequency)$/)?.[1];
+  const company = companyOf(title);
   return company && COVERS[`../assets/plans/companies/${company.toLowerCase()}.svg`];
+};
+
+/** For companies without a logo here: their name. New ones can come with every update of the recent plans. */
+const nameCoverOf = (title: string) => {
+  const name = title.startsWith("Asked at ") && companyOf(title);
+  if (!name) return undefined;
+  const text = name.replace(/[&<>]/g, (character) => `&#${character.charCodeAt(0)};`);
+  const size = Math.min(44, Math.round(460 / name.length));
+  return `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><path fill="#171b23" d="M0 0h320v200H0z"/><text x="160" y="100" fill="#fff" font-family="Helvetica, Arial, sans-serif" font-size="${size}" font-weight="700" text-anchor="middle" dominant-baseline="central">${text}</text></svg>`,
+  )}`;
 };
 
 export const groupOf = (title: string) => PLANS[title]?.group ?? (logoOf(title) ? COMPANIES : undefined);
@@ -84,5 +97,5 @@ export const inGroup = (plans: ProblemListSummary[], group: string | undefined) 
   const titles = Object.keys(PLANS);
   return plans.filter(({ title }) => groupOf(title) === group).sort((a, b) => titles.indexOf(a.title) - titles.indexOf(b.title));
 };
-export const coverOf = (title: string) => logoOf(title) || COVERS[`../assets/plans/${PLANS[title]?.cover ?? "other"}.svg`];
+export const coverOf = (title: string) => logoOf(title) || nameCoverOf(title) || COVERS[`../assets/plans/${PLANS[title]?.cover ?? "other"}.svg`];
 export const pickFeatured = (plans: ProblemListSummary[]) => FEATURED.flatMap((title) => plans.find((plan) => plan.title === title) ?? []);
