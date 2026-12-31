@@ -62,10 +62,13 @@ const PLANS: Record<string, { cover: string; group?: string }> = {
   "Computer Vision": { cover: "computer-vision", group: ML },
   "Build an LLM from Scratch": { cover: "build-an-llm-from-scratch", group: ML },
   "Build a Language Model": { cover: "build-a-language-model", group: ML },
+  "NLP From the Beginning": { cover: "nlp-from-the-beginning", group: ML },
+  "NLP Interview": { cover: "nlp-interview", group: ML },
   "Generative Models": { cover: "generative-models", group: ML },
   "Reinforcement Learning": { cover: "reinforcement-learning", group: ML },
   "Search and Recommendations": { cover: "search-and-recommendations", group: ML },
   "Research Papers": { cover: "research-papers", group: ML },
+  "Papers in NLP": { cover: "papers-in-nlp", group: ML },
   "Deep-ML": { cover: "deep-ml", group: ML },
 };
 
