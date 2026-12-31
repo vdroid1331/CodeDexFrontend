@@ -1,4 +1,4 @@
-import { type Checker, type CodeStub, type Language, type ProblemContent, TABLE_LANGUAGES, TABLE_STUBS } from "codedex-shared/contracts";
+import { type Checker, type CodeStub, isScriptLanguage, type Language, type ProblemContent, scriptStart, TABLE_LANGUAGES, TABLE_STUBS } from "codedex-shared/contracts";
 import { useState } from "react";
 
 import { generateCode } from "../../../api/admin";
@@ -30,12 +30,13 @@ function LanguageCode({ problemId, language, draft }: { problemId: string; langu
   const stub = content.codeStubs.find((stub) => stub.language === language);
   // There is no code around a solution for tables
   const tableLanguage = TABLE_LANGUAGES.find((value) => value === language);
-  const hasMethod = !tableLanguage;
+  const isScript = isScriptLanguage(language);
+  const hasMethod = !tableLanguage && !isScript;
   if (!stub) {
     const signature = hasMethod ? content.signature : undefined;
     const add = async () => {
       const made = signature && (await generateCode(signature)).find((stub) => stub.language === language);
-      const added = made ?? { language, startSnippet: "", userSnippet: tableLanguage ? TABLE_STUBS[tableLanguage] : "", endSnippet: "" };
+      const added = made ?? { language, startSnippet: isScript ? scriptStart("file.txt") : "", userSnippet: tableLanguage ? TABLE_STUBS[tableLanguage] : "", endSnippet: "" };
       change(({ codeStubs }) => (codeStubs.some((stub) => stub.language === language) ? {} : { codeStubs: [...codeStubs, added] }));
     };
     return (
@@ -43,7 +44,7 @@ function LanguageCode({ problemId, language, draft }: { problemId: string; langu
         <button className="btn btn-sm" disabled={isBusy} onClick={() => run(add)}>
           Add {languageName(language)}
         </button>
-        <p className="ws-muted text-sm">{!hasMethod ? "The input of each test is SQL that makes the tables, and the output is the table that a solution finds, as CSV with the names of the columns. For all of PostgreSQL, MySQL and Pandas, use only SQL that every database knows." : signature ? "Its code is made from the method above. Then only a reference solution is missing." : "Describe the method above to get the code made for you, or write it yourself."}</p>
+        <p className="ws-muted text-sm">{isScript ? "The input of each test is what a file contains, and the output is what a script prints. The code before the solution names the file." : tableLanguage ? "The input of each test is SQL that makes the tables, and the output is the table that a solution finds, as CSV with the names of the columns. For all of PostgreSQL, MySQL and Pandas, use only SQL that every database knows." : signature ? "Its code is made from the method above. Then only a reference solution is missing." : "Describe the method above to get the code made for you, or write it yourself."}</p>
         <ErrorText>{error}</ErrorText>
       </div>
     );
@@ -69,9 +70,9 @@ function LanguageCode({ problemId, language, draft }: { problemId: string; langu
   const editor = { language };
   return (
     <>
-      {hasMethod && <CodeEditor {...editor} key={path("start")} path={path("start")} label="Before the solution" hint="Such as imports. Users don't see it" value={stub.startSnippet} onChange={(startSnippet) => setStub({ startSnippet })} />}
+      {!tableLanguage && <CodeEditor {...editor} key={path("start")} path={path("start")} label="Before the solution" hint={isScript ? "Saves the input as a file. Users don't see it" : "Such as imports. Users don't see it"} value={stub.startSnippet} onChange={(startSnippet) => setStub({ startSnippet })} />}
       <CodeEditor {...editor} key={path("user")} path={path("user")} label="What users start with" value={stub.userSnippet} onChange={(userSnippet) => setStub({ userSnippet })} />
-      {hasMethod && <CodeEditor {...editor} key={path("end")} path={path("end")} label="After the solution" hint="Reads the input, calls the solution and prints the result. Users don't see it" value={stub.endSnippet} onChange={(endSnippet) => setStub({ endSnippet })} />}
+      {!tableLanguage && <CodeEditor {...editor} key={path("end")} path={path("end")} label="After the solution" hint="Reads the input, calls the solution and prints the result. Users don't see it" value={stub.endSnippet} onChange={(endSnippet) => setStub({ endSnippet })} />}
       <CodeEditor
         {...editor}
         key={path("solution")}
