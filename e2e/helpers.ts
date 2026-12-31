@@ -20,8 +20,10 @@ export const press = (page: Page, name: string, result: Locator) =>
 export async function register(page: Page) {
   // One address may only make a few accounts an hour, and all tests come from the same one
   inContainer("redis", "sh", "-c", "redis-cli --scan --pattern 'auth:limit:*-ip:*' | xargs -r redis-cli del");
-  // Waiting for the gateway shouldn't take the time of the test
-  test.setTimeout(test.info().timeout + 60_000);
+  // Waiting for the gateway shouldn't take the time of the test, however long it is
+  const { timeout } = test.info();
+  const start = Date.now();
+  test.setTimeout(timeout + 240_000);
   const username = `e2e${Date.now()}${test.info().parallelIndex}`;
   const email = `${username}@example.com`;
   await page.goto("/register");
@@ -42,6 +44,7 @@ export async function register(page: Page) {
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await press(page, "Log in", page.getByRole("heading", { name: "Problems" }));
+  test.setTimeout(timeout + Date.now() - start);
   return username;
 }
 

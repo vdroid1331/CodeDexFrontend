@@ -7,7 +7,7 @@ export default defineConfig({
   fullyParallel: true,
   expect: { timeout: 20_000 }, // code is compiled and judged
   forbidOnly: Boolean(process.env.CI),
-  reporter: "list",
+  reporter: process.env.CI ? [["list"], ["github"]] : "list", // on GitHub, also next to the run, where no login is needed
   // The admin test turns things off for everyone, so it goes last and alone
   projects: [
     { name: "pages", testIgnore: /admin/ },

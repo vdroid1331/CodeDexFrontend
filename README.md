@@ -83,6 +83,10 @@ The **Hints** tab of a problem has three hints that are opened one by one. After
 
 `src/pages/Questions` has the page of a question and the tests. `AnswerFields.tsx` shows the options, the number or the text in both, and in the preview of the admin panel. The page never knows what is right before the user has answered.
 
+Some questions have other numbers for each user and day (`question.day`). After somebody logs in or out, these are loaded again, and an old answer shows what was asked then.
+
+`components/Chart.tsx` draws the `chart` blocks of a statement, with HTML and SVG and no library. The values are next to the marks, or shown after a tap where there is no room, and below is a table with the same numbers. The colors are `--series-1` to `--series-6` in `src/theme.css`: they were chosen for each theme so that people with color blindness can tell them apart.
+
 What is typed but not sent stays in the browser. In a test, `useTestAnswers` sends each change to the server a moment later, so a test goes on after a reload or on another device.
 
 ## Admin panel

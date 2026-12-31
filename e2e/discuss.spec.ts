@@ -27,7 +27,8 @@ test("a post with comments and replies, which guests can read", async ({ page, b
   await button(page, "Reply").click();
   await page.getByLabel(`Reply to ${name}`).fill("A reply");
   await page.getByLabel(`Reply to ${name}`).locator("xpath=../..").getByRole("button", { name: "Reply", exact: true }).click();
-  await expect(comment.getByText("A reply", { exact: true })).toBeVisible();
+  // Not the field it was typed in, which is still there for a moment
+  await expect(comment.getByRole("paragraph").filter({ hasText: /^A reply$/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "2 comments" })).toBeVisible();
 
   const guest = await (await browser.newContext()).newPage();

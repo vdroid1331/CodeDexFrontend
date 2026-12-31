@@ -4,8 +4,8 @@ import type { ProblemListSummary } from "codedex-shared/contracts";
 const COVERS = import.meta.glob<string>("../assets/plans/**/*.svg", { eager: true, import: "default" });
 
 export const COMPANIES = "Companies";
-export const GROUPS = [COMPANIES, "Interview preparation", "In-depth topics", "AI and machine learning", "SQL, Pandas and JavaScript", "NeetCode", "Striver (takeUforward)"];
-const [, INTERVIEW, TOPICS, ML, LANGUAGES, NEETCODE, STRIVER] = GROUPS;
+export const GROUPS = [COMPANIES, "Interview preparation", "In-depth topics", "Aptitude and CS basics", "AI and machine learning", "SQL, Pandas and JavaScript", "NeetCode", "Striver (takeUforward)"];
+const [, INTERVIEW, TOPICS, BASICS, ML, LANGUAGES, NEETCODE, STRIVER] = GROUPS;
 
 const PLANS: Record<string, { cover: string; group?: string }> = {
   "LeetCode 75": { cover: "leetcode-75", group: INTERVIEW },
@@ -49,6 +49,15 @@ const PLANS: Record<string, { cover: string; group?: string }> = {
   "Math and Number Theory": { cover: "math-and-number-theory", group: TOPICS },
   "Segment Trees and Range Queries": { cover: "segment-trees-and-range-queries", group: TOPICS },
   "Design Data Structures": { cover: "design-data-structures", group: TOPICS },
+  "Aptitude for Placement Tests": { cover: "aptitude", group: BASICS },
+  "Logical Reasoning": { cover: "logical-reasoning", group: BASICS },
+  "Data Interpretation": { cover: "data-interpretation", group: BASICS },
+  "Verbal Ability": { cover: "verbal-ability", group: BASICS },
+  "Word Problems": { cover: "word-problems", group: BASICS },
+  "CS Basics for Interviews": { cover: "cs-basics", group: BASICS },
+  "CS Interview Questions": { cover: "cs-interview-questions", group: BASICS },
+  "What Does It Print?": { cover: "output-of-code", group: BASICS },
+  "JavaScript Questions": { cover: "javascript-questions", group: BASICS },
   "NumPy and PyTorch": { cover: "numpy-and-pytorch", group: ML },
   "Tensor Puzzles": { cover: "tensor-puzzles", group: ML },
   "Machine Learning": { cover: "machine-learning", group: ML },

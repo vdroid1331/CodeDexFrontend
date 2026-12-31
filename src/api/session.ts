@@ -40,6 +40,15 @@ function change(nextUser: CurrentUser | null, nextSession: Session | null) {
   listeners.forEach((listener) => listener());
 }
 
+/** Calls back when it is somebody else, but not when we only find out who it is. */
+export function onOtherUser(callback: () => void) {
+  let last = user;
+  listeners.add(() => {
+    if (last !== undefined && last?.id !== user?.id) callback();
+    last = user;
+  });
+}
+
 export function signIn({ accessToken, expiresIn, user }: SignedIn) {
   writeHint(true);
   change(user, { accessToken, expiresAt: Date.now() + expiresIn * 1000 });

@@ -618,6 +618,149 @@ button.ws-chip:hover,
   border-radius: 8px;
 }
 
+/* Charts in statements */
+.chart {
+  max-width: 640px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.chart-legend.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.chart-legend.chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.chart-pie + .chart-legend {
+  flex-direction: column;
+}
+
+.chart-key {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* The widest number makes the room for the others */
+.chart-axis {
+  position: relative;
+  width: 44px;
+  height: 200px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-axis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+}
+
+.chart-plot {
+  position: relative;
+  height: 200px;
+  container-type: inline-size;
+}
+
+.chart-line {
+  position: absolute;
+  width: 100%;
+  height: 1px;
+  background: var(--line);
+}
+
+.chart-plot svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chart-plot polyline {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-band {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 100%;
+  padding: 0 4px;
+}
+
+.chart-band[data-shown="true"] {
+  background: color-mix(in srgb, var(--muted) 12%, transparent);
+}
+
+.chart-bar {
+  position: relative;
+  flex: 0 1 24px;
+  border-radius: 4px 4px 0 0;
+}
+
+.chart-dot {
+  position: absolute;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  transform: translate(-50%, 50%);
+}
+
+.chart-bar span,
+.chart-dot span {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  padding-bottom: 2px;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-dot .is-below {
+  top: 100%;
+  bottom: auto;
+}
+
+/* Next to each other they would run together. A tap shows them */
+@container (max-width: 480px) {
+  .has-several .chart-bar span {
+    display: none;
+  }
+}
+
+.chart-pie {
+  width: 180px;
+  height: 180px;
+}
+
+.chart-pie path {
+  stroke: var(--panel);
+  stroke-width: 0.025;
+}
+
 .ws-white-images img {
   padding: 8px;
   background: #fff;
