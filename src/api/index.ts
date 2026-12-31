@@ -59,13 +59,35 @@ export type ProblemQuery = { page: number; search: string; difficulty: string; t
 const request = async <T>(url: string): Promise<T> => (await send(url)).data;
 const requestAsUser = async <T>(url: string, body?: unknown): Promise<T> => (await sendAsUser(url, { body })).data;
 
-export async function fetchProblems(query: ProblemQuery): Promise<ProblemPage> {
-  const params = new URLSearchParams({ ...query, page: String(query.page), limit: "20" });
-  // The list is for everyone, also while nobody can log in
+/** The list is for everyone, also while nobody can log in. */
+async function sendIfUser(path: string, params: Record<string, string>) {
   const token = await getAccessToken().catch(() => null);
-  const { data, pagination } = await (token ? sendAsUser : send)(`${PROBLEM_SERVICE_URL}/api/v1/problems?${params}`);
+  return (token ? sendAsUser : send)(`${PROBLEM_SERVICE_URL}/api/v1/problems${path}?${new URLSearchParams(params)}`);
+}
+
+export async function fetchProblems(query: ProblemQuery): Promise<ProblemPage> {
+  const { data, pagination } = await sendIfUser("", { ...query, page: String(query.page), limit: "20" });
   return { problems: data, pagination };
 }
+
+export const PROBLEM_SORTS = ["number", "-number", "title", "-title"] as const;
+
+/** What the list next to a problem shows. Empty text means no filter. */
+export type ListFilters = { search: string; difficulty: string; tag: string; progress: string; sort: (typeof PROBLEM_SORTS)[number] };
+
+/** One page of that list: by its number, or the one where the problem with this id is. */
+export async function fetchListPage(filters: ListFilters, page: number | { near: string }): Promise<ProblemPage> {
+  const { data, pagination } = await sendIfUser("", { ...filters, limit: "50", ...(typeof page === "number" ? { page: String(page) } : page) });
+  return { problems: data, pagination };
+}
+
+export type Neighbors = { previous: ProblemSummary | null; next: ProblemSummary | null };
+
+export const fetchNeighbors = async (problemId: string, filters: ListFilters): Promise<Neighbors> => (await sendIfUser(`/${problemId}/neighbors`, filters)).data;
+
+/** Any other problem of that list, if there is one. */
+export const fetchRandomProblem = async (problemId: string, filters: ListFilters): Promise<ProblemSummary | undefined> =>
+  (await sendIfUser("/random", { ...filters, exclude: problemId })).data.problem;
 
 /** The titles of these problems, by their ids. Deleted ones are missing. */
 export async function fetchTitles(ids: string[]): Promise<Record<string, ProblemSummary>> {

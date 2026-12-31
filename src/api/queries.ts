@@ -1,6 +1,6 @@
 // What the pages load, and under which name it is kept. Everything that changes with a
 // submission starts with "submissions", so that it can be loaded again.
-import { keepPreviousData, QueryClient, queryOptions } from "@tanstack/react-query";
+import { infiniteQueryOptions, keepPreviousData, QueryClient, queryOptions } from "@tanstack/react-query";
 import { isJudged } from "codedex-shared/contracts";
 
 import {
@@ -8,6 +8,8 @@ import {
   fetchActivity,
   fetchCompanies,
   fetchCompaniesOf,
+  fetchListPage,
+  fetchNeighbors,
   fetchProblem,
   fetchProblems,
   fetchSettings,
@@ -19,6 +21,7 @@ import {
   fetchTags,
   fetchTitles,
   fetchUser,
+  type ListFilters,
   type ProblemQuery,
   type SubmissionQuery,
 } from ".";
@@ -55,6 +58,20 @@ export const sameUser =
 /** `userId` because the list shows the user's progress: null for guests, undefined to wait. */
 export const problemsQuery = (userId: string | null | undefined, query: ProblemQuery) =>
   queryOptions({ queryKey: ["submissions", "problems", userId, query], queryFn: () => fetchProblems(query), placeholderData: keepPreviousData, enabled: userId !== undefined });
+
+/** The same list in pages that are added above and below the first one. */
+export const problemPagesQuery = (userId: string | null | undefined, filters: ListFilters, start: number | { near: string }) =>
+  infiniteQueryOptions({
+    queryKey: ["submissions", "problemPages", userId, filters, start],
+    queryFn: ({ pageParam }) => fetchListPage(filters, pageParam),
+    initialPageParam: start,
+    getPreviousPageParam: ({ pagination: { page } }) => (page > 1 ? page - 1 : undefined),
+    getNextPageParam: ({ pagination: { page, totalPages } }) => (page < totalPages ? page + 1 : undefined),
+    enabled: userId !== undefined,
+  });
+
+export const neighborsQuery = (userId: string | null | undefined, problemId: string, filters: ListFilters) =>
+  queryOptions({ queryKey: ["submissions", "neighbors", userId, problemId, filters], queryFn: () => fetchNeighbors(problemId, filters), enabled: userId !== undefined });
 
 export const problemQuery = (idOrSlug: string) =>
   // Not again while someone is solving it

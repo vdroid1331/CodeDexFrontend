@@ -61,7 +61,8 @@ test("sign up, get it wrong, submit again from the submission, and solve it", as
   await similar.getByText("Similar problems").click();
   await expect(similar.getByRole("link").first()).toBeVisible();
 
-  await page.getByRole("link", { name: "Problems" }).click();
+  await page.getByRole("button", { name: "Problem list" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Problem list" }).click();
   await page.getByLabel("Progress").selectOption("solved");
   await expect(page.getByText("1 problem", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: /Solved.*Maximum Subarray/ })).toBeVisible();
