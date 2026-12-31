@@ -5,7 +5,7 @@ import type { ProblemQuery } from "../../api";
 import Icon, { type IconName } from "../../components/Icon";
 
 // eslint-disable-next-line react-refresh/only-export-components
-export const ALL: ProblemQuery = { page: 1, search: "", difficulty: "", tag: "", company: "", progress: "", bookmarked: "" };
+export const ALL: ProblemQuery = { page: 1, search: "", difficulty: "", kind: "", tag: "", company: "", progress: "", bookmarked: "" };
 
 export function Section({ title, more, children }: { title: string; more: string; children: ReactNode }) {
   return (

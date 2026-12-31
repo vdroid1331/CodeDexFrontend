@@ -158,7 +158,7 @@ export function ProblemDiscussion({ problem }: { problem: Problem }) {
         <Questions problem={problem} onOpen={setOpened} />
       ) : (
         <>
-          <p className="ws-muted mb-4 text-sm">Hints and tips are welcome. Whole solutions belong in the Solutions tab.</p>
+          <p className="ws-muted mb-4 text-sm">{problem.question ? "Hints and tips are welcome. Please don't write the answer." : "Hints and tips are welcome. Whole solutions belong in the Solutions tab."}</p>
           <Thread problemId={problem._id} />
         </>
       )}

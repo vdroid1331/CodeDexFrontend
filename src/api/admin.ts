@@ -17,9 +17,12 @@ import type {
   DecideMatch,
   DecideReport,
   FailedJob,
+  ImportQuestions,
+  ImportResult,
   Language,
   ProblemContent,
   ProblemDraft,
+  ProblemKind,
   ProblemStatus,
   ProblemVersion,
   ProblemVersionDetails,
@@ -111,7 +114,8 @@ export const useProblemVersions = (id: string, version: number, page: number) =>
 export const useProblemVersion = (id: string, version: number) => useOne<ProblemVersionDetails>("version", `${PROBLEMS}/${id}/versions/${version}`, { staleTime: Infinity });
 
 /** Each of these answers with the problem as it is afterwards. */
-export const createProblem = (title: string, draft?: ProblemDraft) => request<AdminProblem>(PROBLEMS, { body: { title, draft } });
+export const createProblem = (title: string, { kind, draft }: { kind?: ProblemKind; draft?: ProblemDraft }) => request<AdminProblem>(PROBLEMS, { body: { title, kind, draft } });
+export const importQuestions = (body: ImportQuestions) => request<ImportResult>(`${PROBLEMS}/import-questions`, { body });
 /** The code around the solution, and what users start with, in every language. Saves nothing. */
 export const generateCode = (signature: Signature) => request<CodeStub[]>(`${PROBLEMS}/driver-code`, { body: { signature } });
 export const saveProblem = (id: string, baseVersion: number, content: ProblemContent) =>
@@ -174,7 +178,7 @@ export const decideMatch = (id: string, matchId: string, body: DecideMatch) => r
 
 /** Problems that a contest can have. */
 export const searchForContest = async (search: string) => {
-  const found = await Promise.all(["reserved", "published"].map((status) => request<AdminProblemSummary[]>(`${PROBLEMS}?${toParams({ search, status, limit: 10 })}`)));
+  const found = await Promise.all(["reserved", "published"].map((status) => request<AdminProblemSummary[]>(`${PROBLEMS}?${toParams({ search, status, kind: "code", limit: 10 })}`)));
   return found.flat();
 };
 

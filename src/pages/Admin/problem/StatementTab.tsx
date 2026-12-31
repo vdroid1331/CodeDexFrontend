@@ -1,4 +1,4 @@
-import type { Difficulty, ProblemContent } from "codedex-shared/contracts";
+import type { Difficulty, ProblemContent, ProblemKind } from "codedex-shared/contracts";
 import { useState } from "react";
 
 import Statement from "../../../components/Statement";
@@ -59,6 +59,12 @@ function Markdown({ label, hint, value, onChange }: { label: string; hint: strin
   );
 }
 
+const EDITORIALS: Record<ProblemKind, { label: string; hint: string }> = {
+  code: { label: "Editorial", hint: "How to solve it. Everyone can read it, so it can stay empty" },
+  choice: { label: "Explanation", hint: "Why the answer is right. Users see it once they have answered" },
+  written: { label: "Model answer", hint: "Users compare theirs with it, once they have sent it" },
+};
+
 function StatementTab({ draft: { content, change } }: { draft: DraftState }) {
   const set = (changes: Partial<ProblemContent>) => change(() => changes);
   return (
@@ -86,8 +92,8 @@ function StatementTab({ draft: { content, change } }: { draft: DraftState }) {
         <Tags name="Tags" one="tag" tags={content.tags} onChange={(tags) => set({ tags })} />
         <Tags name="Companies" one="company" hint="Who asks it in interviews. Shown to users with premium" tags={content.companies} onChange={(companies) => set({ companies })} />
       </div>
-      <Markdown label="Statement" hint="Markdown, with examples and constraints" value={content.description} onChange={(description) => set({ description })} />
-      <Markdown label="Editorial" hint="How to solve it. Everyone can read it, so it can stay empty" value={content.editorial} onChange={(editorial) => set({ editorial })} />
+      <Markdown label={content.kind === "code" ? "Statement" : "Question"} hint={content.kind === "code" ? "Markdown, with examples and constraints" : "Markdown"} value={content.description} onChange={(description) => set({ description })} />
+      <Markdown {...EDITORIALS[content.kind]} value={content.editorial} onChange={(editorial) => set({ editorial })} />
     </div>
   );
 }

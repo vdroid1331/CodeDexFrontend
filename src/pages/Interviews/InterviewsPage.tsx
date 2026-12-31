@@ -29,6 +29,13 @@ function InterviewsPage() {
       <h1>Practice interviews</h1>
       <p className="ws-muted mb-5 mt-1">A few problems you haven&apos;t solved yet, and a clock. No hints, no editorials.{ai?.isOn && " If you like, an AI interviewer asks about your ideas and your code."}</p>
       <Start />
+      <p className="mt-4 text-sm">
+        Many companies start with a quiz:{" "}
+        <Link className="link" to="/tests">
+          take a timed test
+        </Link>
+        .
+      </p>
       <h2 className="mb-3 mt-8">Your interviews</h2>
       {!data ? (
         error ? (

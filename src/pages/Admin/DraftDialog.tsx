@@ -21,7 +21,7 @@ function Preview({ draft }: { draft: Draft }) {
   const { run, isBusy, error } = useAction();
   const create = () =>
     run(async () => {
-      const { id, version } = await createProblem(title, { difficulty, tags, description, editorial, signature, solution });
+      const { id, version } = await createProblem(title, { draft: { difficulty, tags, description, editorial, signature, solution } });
       const generators = toGenerators(items);
       // The draft is there by now. If its tests can't be made, they can still be added to it
       const hasTests = generators.length > 0 && (await generateTests(id, version, "PYTHON", generators).then(() => true, () => false));

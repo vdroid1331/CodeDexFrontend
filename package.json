@@ -15,7 +15,7 @@
     "@tanstack/react-query": "^5.109.0",
     "@types/ace": "^0.0.52",
     "ace-builds": "^1.36.2",
-    "codedex-shared": "https://github.com/vdroid1331/codedex-shared/releases/download/v1.20.0/codedex-shared-1.20.0.tgz",
+    "codedex-shared": "https://github.com/vdroid1331/codedex-shared/releases/download/v1.21.0/codedex-shared-1.21.0.tgz",
     "katex": "^0.19.6",
     "monaco-editor": "^0.58.0",
     "qrcode.react": "^4.2.0",

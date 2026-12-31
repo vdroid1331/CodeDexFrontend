@@ -43,6 +43,8 @@ const RatingsPage = lazy(() => import("./pages/Contests/RatingsPage"));
 const SettingsPage = lazy(() => import("./pages/Account/SettingsPage"));
 const SubmissionPage = lazy(() => import("./pages/Submissions/SubmissionPage"));
 const SubmissionsPage = lazy(() => import("./pages/Submissions/SubmissionsPage"));
+const TestPage = lazy(() => import("./pages/Questions/TestPage"));
+const TestsPage = lazy(() => import("./pages/Questions/TestsPage"));
 
 /** The problem pages are not in here: they use the whole window. */
 function WithNavbar() {
@@ -116,6 +118,8 @@ function App() {
                 <Route element={<RequireUser />}>
                   <Route path="/interviews" element={<InterviewsPage />} />
                   <Route path="/interviews/:id" element={<InterviewPage />} />
+                  <Route path="/tests" element={<TestsPage />} />
+                  <Route path="/tests/:id" element={<TestPage />} />
                   <Route path="/submissions" element={<SubmissionsPage />} />
                   <Route path="/submissions/:id" element={<SubmissionPage />} />
                   <Route path="/lists/:id/edit" element={<EditListPage />} />

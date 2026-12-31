@@ -49,13 +49,14 @@ function PublishTab({ problem, update }: { problem: AdminProblem; update: Update
   const { run, isBusy, error } = useAction();
   const [asking, setAsking] = useState<ProblemStatus | null>(null);
   const { id, status, version, publishedVersion, validation, missing } = problem;
+  const takesCode = problem.content.kind === "code";
   const isReady = missing.length === 0;
   const isLatest = status === "published" && publishedVersion === version;
   const isReserved = status === "reserved";
 
   return (
-    <div className="admin-pair">
-      <section className="card-box admin-form" aria-label="Checks">
+    <div className={takesCode ? "admin-pair" : ""}>
+      {takesCode && <section className="card-box admin-form" aria-label="Checks">
         <h2>Checks</h2>
         <p className="ws-muted text-sm">Runs your reference solution on all tests, in every language. Only a version that passes can be published.</p>
         <button className="btn btn-sm self-start" disabled={isBusy} onClick={() => run(() => update((version) => checkProblem(id, version)))}>
@@ -63,9 +64,10 @@ function PublishTab({ problem, update }: { problem: AdminProblem; update: Update
         </button>
         <ErrorText>{error}</ErrorText>
         {validation && validation.kind !== "tests" && <Results validation={validation} />}
-      </section>
+      </section>}
       <section className="card-box admin-form" aria-label="Publishing">
         <h2>Publishing</h2>
+        {!takesCode && <ErrorText>{error}</ErrorText>}
         {isLatest ? (
           <p>Users see the latest version.</p>
         ) : isReady ? (
@@ -90,7 +92,7 @@ function PublishTab({ problem, update }: { problem: AdminProblem; update: Update
               Publish version {version}
             </button>
           )}
-          {can(user, "problem:publish") && (status === "draft" || status === "review" || (isReserved && publishedVersion !== version)) && (
+          {takesCode && can(user, "problem:publish") && (status === "draft" || status === "review" || (isReserved && publishedVersion !== version)) && (
             <button className="btn btn-sm" disabled={!isReady} onClick={() => setAsking("reserved")}>
               {isReserved ? `Use version ${version} in contests` : "Reserve for a contest"}
             </button>
@@ -120,7 +122,7 @@ function PublishTab({ problem, update }: { problem: AdminProblem; update: Update
           onConfirm={() => update((version) => changeProblemStatus(id, version, asking))}
           onClose={() => setAsking(null)}
         >
-          <p>{QUESTIONS[asking].text}</p>
+          <p>{!takesCode && asking === "published" ? "Everyone sees it at once. Old answers stay as they are." : QUESTIONS[asking].text}</p>
         </ConfirmDialog>
       )}
     </div>

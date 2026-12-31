@@ -171,7 +171,7 @@ function List({ list, children }: { list: ProblemListDetails; children: ReactNod
       await action();
       await forgetLists(queryClient);
     });
-  const next = problems.length === count && problems.find(({ progress }) => progress !== "solved");
+  const next = problems.length === count && problems.find(({ progress }) => progress !== "solved" && progress !== "done");
   const state = [ownerName && !isOwn && `by ${ownerName}`, plural(count, "problem"), sections.length > 1 && plural(sections.length, "section"), isCurated && "Recommended", isOwn && !isHidden && (isPublic ? "Public" : "Private")];
 
   return (
@@ -186,6 +186,11 @@ function List({ list, children }: { list: ProblemListDetails; children: ReactNod
             {next && (
               <Link className="btn btn-primary btn-sm" to={`/problems/${next.slug ?? next._id}`}>
                 {solved ? "Continue" : "Start"}
+              </Link>
+            )}
+            {problems.some(({ kind }) => kind === "choice") && (
+              <Link className="btn btn-sm" to={`/tests?list=${id}`}>
+                Take a timed test
               </Link>
             )}
             {may("problem:publish") && isPublic && !isHidden && (

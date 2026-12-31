@@ -27,11 +27,12 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 |---|---|
 | `/` | What CodeDex is for guests. For users: study plans, topics, the daily problem, what to solve next, a calendar and the latest posts |
 | `/problems` | All problems, with search, filters and what you solved |
-| `/problems/:slug` | One problem, with the editor |
+| `/problems/:slug` | One problem, with the editor, or a question with options, a number or a text |
 | `/contests`, `/contests/:id` | Contests, with their problems, standings and announcements |
 | `/contests/:id/problems/:problemId` | A problem in a contest, with the time that is left |
 | `/interviews`, `/interviews/:id` | Practice interviews: random problems and a clock, and afterwards a score |
 | `/interviews/:id/problems/:problemId` | A problem in an interview, without anything that helps |
+| `/tests`, `/tests/:id` | Timed tests: questions with one clock, and afterwards the marks and what was right |
 | `/pair/:roomId` | A problem that several users solve in the same editor |
 | `/premium` | What premium has, the plans and your orders |
 | `/ratings` | The best users in contests |
@@ -78,11 +79,17 @@ The **Hints** tab of a problem has three hints that are opened one by one. After
 
 **Edit and submit again** on a submission opens its problem with that code in that language, and does not submit it. If you had other code there, you can bring it back. `src/utils/handOver.ts` hands the code over in memory, so a reload keeps your latest changes.
 
+## Questions and timed tests
+
+`src/pages/Questions` has the page of a question and the tests. `AnswerFields.tsx` shows the options, the number or the text in both, and in the preview of the admin panel. The page never knows what is right before the user has answered.
+
+What is typed but not sent stays in the browser. In a test, `useTestAnswers` sends each change to the server a moment later, so a test goes on after a reload or on another device.
+
 ## Admin panel
 
 `src/pages/Admin` is only loaded when it is opened. `sections.ts` lists its pages with the permission each one needs: dashboard, problems, contests, submissions, reports, users, judge, AI, settings and audit log. That only hides them: the services check every request themselves.
 
-A problem is edited in `Admin/problem`. **Save** makes a new version, and if someone else saved in the meantime, says so instead of overwriting it. Unsaved changes stay in the browser's local storage, so a reload loses nothing.
+A problem is edited in `Admin/problem`. **Save** makes a new version, and if someone else saved in the meantime, says so instead of overwriting it. Unsaved changes stay in the browser's local storage, so a reload loses nothing. Questions have the tab **Answer** instead of code and tests, and **Upload questions** adds many of them from a JSON file.
 
 The AI only suggests. **Draft with AI** writes a problem from a topic, **Suggest tests** writes code that makes inputs, and **Compare them with AI** describes two solutions of a contest that look alike. People see and change it first, and nothing is made, published or decided until they press a button.
 
