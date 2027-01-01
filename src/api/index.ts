@@ -41,6 +41,8 @@ export type Problem = {
   difficulty: Difficulty;
   /** Those of questions without code are only shown with the answer */
   editorial?: string;
+  /** Of code: what a good design has. Nobody judges it */
+  checklist?: string[];
   tags?: string[];
   /** That companies ask it. Which ones is part of premium */
   hasCompanies?: boolean;

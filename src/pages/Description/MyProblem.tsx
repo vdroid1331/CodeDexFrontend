@@ -3,14 +3,17 @@ import { MAX_NOTE_LENGTH } from "codedex-shared/contracts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 
-import { saveBookmark, saveNote } from "../../api/practice";
+import type { Problem } from "../../api";
+import { saveBookmark, saveNote, saveTicked } from "../../api/practice";
 import { myProblemQuery } from "../../api/queries";
 import { useUser } from "../../api/session";
+import Checklist from "../../components/Checklist";
 import Icon from "../../components/Icon";
 import { Failure, Loading } from "../../components/States";
 import useAction from "../../hooks/useAction";
 import errorMessage from "../../utils/errorMessage";
 import { loginPath } from "../../utils/nextPath";
+import withCode from "../../utils/withCode";
 import SaveToList from "./SaveToList";
 
 /** Ways to keep a problem, for users who are logged in. */
@@ -47,6 +50,38 @@ export function KeepButtons({ problemId }: { problemId: string }) {
       )}
       {isSaving && <SaveToList problemId={problemId} onClose={() => setIsSaving(false)} />}
     </>
+  );
+}
+
+/** What tests can't see about a solution, below the editorial. Guests see it without the boxes. */
+export function DesignChecklist({ problem: { _id, checklist } }: { problem: Problem }) {
+  const user = useUser();
+  const query = myProblemQuery(user?.id, _id);
+  const { data, error, refetch } = useQuery(query);
+  const queryClient = useQueryClient();
+  if (!checklist?.length || user === undefined) return null;
+  if (error && !data) return <Failure error={error} onRetry={refetch} />;
+  if (user && !data) return <Loading rows={3} />;
+  const save = async (ticked: number[]) => {
+    await saveTicked(_id, ticked);
+    queryClient.setQueryData(query.queryKey, (old) => old && { ...old, ticked });
+  };
+  return (
+    <div className="mt-8">
+      {data ? (
+        <Checklist title="Check your design" hint="Tests only see what your methods return. Read your code again, and tick what it has." points={checklist} ticked={data.ticked} onSave={save} />
+      ) : (
+        <section aria-label="Checklist" className="ws-statement">
+          <h2>Check your design</h2>
+          <p>Tests only see what your methods return. Read your code again: does it have this?</p>
+          <ul>
+            {checklist.map((point, i) => (
+              <li key={i}>{withCode(point)}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
   );
 }
 

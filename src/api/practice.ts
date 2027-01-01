@@ -34,6 +34,7 @@ export function saveNote(problemId: string, note: string) {
   return result;
 }
 
+export const saveTicked = (problemId: string, ticked: number[]) => change(`/my-problems/${problemId}/checklist`, { method: "PUT", body: { ticked } });
 export const saveBookmark = (problemId: string, isBookmarked: boolean) => change(`/my-problems/${problemId}/bookmark`, { method: "PUT", body: { isBookmarked } });
 
 export async function fetchNotes(page: number): Promise<{ notes: NoteSummary[]; pagination: PageInfo }> {

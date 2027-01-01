@@ -1,9 +1,10 @@
 import type { AdminProblem, Question } from "codedex-shared/contracts";
-import { MAX_CHECKLIST, MAX_OPTIONS } from "codedex-shared/contracts";
+import { MAX_OPTIONS } from "codedex-shared/contracts";
 import { useState } from "react";
 
 import Statement from "../../../components/Statement";
 import parseNumber from "../../../utils/parseNumber";
+import ChecklistFields from "./ChecklistFields";
 import type { DraftState } from "./useDraft";
 
 type Of<Type extends Question["type"]> = Extract<Question, { type: Type }>;
@@ -55,7 +56,7 @@ function QuestionTab({ problem, draft: { content, change } }: { problem: AdminPr
       )}
       {question.type === "options" && <Options question={question} onChange={set} />}
       {question.type === "number" && <NumberForm question={question} onChange={set} />}
-      {question.type === "written" && <Checklist question={question} onChange={set} />}
+      {question.type === "written" && <ChecklistFields title="What a good answer has" hint="Users tick these once they have sent their answer. Nobody else judges it." checklist={question.checklist} onChange={(checklist) => set({ ...question, checklist })} />}
     </div>
   );
 }
@@ -152,29 +153,6 @@ function NumberForm({ question, onChange }: FormProps<"number">) {
         <span className="ws-muted text-xs">Shown after the field, such as km/h</span>
       </label>
     </div>
-  );
-}
-
-function Checklist({ question, onChange }: FormProps<"written">) {
-  const { checklist } = question;
-  return (
-    <>
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-1 font-medium">What a good answer has</legend>
-        <p className="ws-muted text-sm">Users tick these once they have sent their answer. Nobody else judges it.</p>
-        {checklist.map((text, i) => (
-          <div key={i} className="flex items-center gap-3">
-            <input className="input input-bordered input-sm flex-1" aria-label={`Point ${i + 1}`} maxLength={300} value={text} onChange={(e) => onChange({ ...question, checklist: checklist.map((other, j) => (i === j ? e.target.value : other)) })} />
-            <button className="btn btn-sm" aria-label={`Remove point ${i + 1}`} onClick={() => onChange({ ...question, checklist: without(checklist, i) })}>
-              ×
-            </button>
-          </div>
-        ))}
-      </fieldset>
-      <button className="btn btn-sm self-start" disabled={checklist.length >= MAX_CHECKLIST} onClick={() => onChange({ ...question, checklist: [...checklist, ""] })}>
-        Add a point
-      </button>
-    </>
   );
 }
 

@@ -13,7 +13,7 @@ import type { Solution } from "../../../hooks/useSolution";
 import { DIFFICULTIES } from "../../../constants/Difficulties";
 import Interviewer from "../../Interviews/Interviewer";
 import Hints from "../Hints";
-import { KeepButtons, Notes } from "../MyProblem";
+import { DesignChecklist, KeepButtons, Notes } from "../MyProblem";
 import { DiscussionLink, ProblemDiscussion, Solutions } from "../ProblemPosts";
 import Tabs from "./Tabs";
 import problemName from "../../../utils/problemName";
@@ -83,6 +83,7 @@ function StatementPanel({ problem, solution, hasHelp, interviewId }: { problem: 
         ) : (
           <>
             <Statement markdown={markdown} />
+            {tab === "editorial" && <DesignChecklist problem={problem} />}
             {tab === "description" && hasHelp && (
               <>
                 <SimilarProblems problemId={problem._id} />

@@ -1,12 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Answer, Attempt, AttemptSummary } from "codedex-shared/contracts";
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import type { Problem } from "../../api";
 import { forgetSubmissions } from "../../api/queries";
 import { attemptQuery, attemptsQuery, revealAnswer, saveChecklist, sendAnswer } from "../../api/questions";
 import { useUser } from "../../api/session";
+import Checklist from "../../components/Checklist";
 import Companies from "../../components/Companies";
 import DifficultyChip from "../../components/DifficultyChip";
 import Icon from "../../components/Icon";
@@ -16,7 +17,6 @@ import SiteBanner from "../../components/SiteBanner";
 import Statement from "../../components/Statement";
 import { Empty, Failure, Loading } from "../../components/States";
 import useAction from "../../hooks/useAction";
-import errorMessage from "../../utils/errorMessage";
 import { fullTime } from "../../utils/format";
 import { loginPath } from "../../utils/nextPath";
 import problemName from "../../utils/problemName";
@@ -182,55 +182,19 @@ function Review({ attempt }: { attempt: Attempt }) {
           <Statement markdown={attempt.review.explanation} />
         </section>
       )}
-      {attempt.checklist && <Checklist key={attempt.id} attempt={attempt} checklist={attempt.checklist} />}
+      {attempt.checklist && <AnswerChecklist key={attempt.id} attempt={attempt} checklist={attempt.checklist} />}
     </>
   );
 }
 
-/** Saves each tick at once. */
-function Checklist({ attempt: { id }, checklist }: { attempt: Attempt; checklist: NonNullable<Attempt["checklist"]> }) {
+function AnswerChecklist({ attempt: { id }, checklist }: { attempt: Attempt; checklist: NonNullable<Attempt["checklist"]> }) {
   const queryClient = useQueryClient();
-  const [points, setPoints] = useState(checklist);
-  const [error, setError] = useState("");
-  const saving = useRef<Promise<unknown>>(Promise.resolve());
-  const toggle = (index: number) => {
-    const next = points.map((point, i) => (i === index ? { ...point, isTicked: !point.isTicked } : point));
-    setPoints(next);
-    // One after the other, so that the last one stays
-    saving.current = saving.current.then(async () => {
-      try {
-        await saveChecklist(id, next.flatMap(({ isTicked }, i) => (isTicked ? [i] : [])));
-        setError("");
-        queryClient.invalidateQueries({ queryKey: ["submissions", "attempts"] });
-        queryClient.invalidateQueries({ queryKey: ["submissions", "attempt"] });
-      } catch (error) {
-        setError(errorMessage(error));
-      }
-    });
+  const save = async (ticked: number[]) => {
+    await saveChecklist(id, ticked);
+    queryClient.invalidateQueries({ queryKey: ["submissions", "attempts"] });
+    queryClient.invalidateQueries({ queryKey: ["submissions", "attempt"] });
   };
-  return (
-    <section aria-label="Checklist">
-      <h2>What does your answer have?</h2>
-      <p className="ws-muted mb-3 text-sm">
-        Only you see this. {points.filter(({ isTicked }) => isTicked).length} of {points.length} ticked
-      </p>
-      <ul className="flex flex-col gap-2">
-        {points.map(({ text, isTicked }, i) => (
-          <li key={i}>
-            <label className="flex cursor-pointer items-start gap-3">
-              <input type="checkbox" className="checkbox checkbox-sm mt-0.5" checked={isTicked} onChange={() => toggle(i)} />
-              {text}
-            </label>
-          </li>
-        ))}
-      </ul>
-      {error && (
-        <p role="alert" className="ws-bad mt-2 text-sm">
-          Not saved: {error}
-        </p>
-      )}
-    </section>
-  );
+  return <Checklist title="What does your answer have?" points={checklist.map(({ text }) => text)} ticked={checklist.flatMap(({ isTicked }, i) => (isTicked ? [i] : []))} onSave={save} />;
 }
 
 function Answers({ problemId, question }: { problemId: string; question: Question }) {

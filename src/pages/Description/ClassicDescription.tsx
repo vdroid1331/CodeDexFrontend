@@ -40,6 +40,7 @@ import type { Submission } from "../../hooks/useSubmission";
 import { formulas } from "../../utils/formulas";
 import toImageUrl from "../../utils/imageUrl";
 import problemName from "../../utils/problemName";
+import { DesignChecklist } from "./MyProblem";
 
 // react-ace is a CommonJS package. Vite gives us all of it, with the editor in `default`, unlike what its types say.
 const AceEditor = (ReactAce as unknown as { default?: typeof ReactAce }).default ?? ReactAce;
@@ -192,7 +193,10 @@ function ClassicDescription({
             <SubmissionList problemId={problem._id} pages="here" />
           ) : (
             // Safe as it is: ReactMarkdown shows HTML as text and drops javascript: links
-            <ReactMarkdown components={formulas} urlTransform={toImageUrl}>{markdown}</ReactMarkdown>
+            <>
+              <ReactMarkdown components={formulas} urlTransform={toImageUrl}>{markdown}</ReactMarkdown>
+              {activeTab === "editorial" && <DesignChecklist problem={problem} />}
+            </>
           )}
         </div>
       </div>
