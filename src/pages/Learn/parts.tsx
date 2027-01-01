@@ -47,6 +47,7 @@ export function ProjectCards({ projects }: { projects: ProjectSummary[] }) {
             <span className="ws-muted flex items-center justify-between gap-2 text-xs">
               {track}
               {kind === "browser" && " · In the browser"}
+              {kind === "sandbox" && " · In the sandbox"}
               <DifficultyChip difficulty={level} />
             </span>
             <b className="text-base leading-snug">{title}</b>

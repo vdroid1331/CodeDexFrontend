@@ -25,7 +25,7 @@ export function withTools(files: WorkspaceFiles, name: string): WorkspaceFiles {
 
 export default function download(files: WorkspaceFiles, name: string) {
   // In a folder of its own
-  const all = Object.fromEntries(Object.entries(withTools(files, name)).map(([path, text]) => [`${name}/${path}`, text]));
+  const all = Object.fromEntries(Object.entries(files).map(([path, text]) => [`${name}/${path}`, text]));
   const url = URL.createObjectURL(toZip(all));
   const link = Object.assign(document.createElement("a"), { href: url, download: `${name}.zip` });
   link.click();

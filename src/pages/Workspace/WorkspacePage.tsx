@@ -2,11 +2,12 @@ import "../../utils/monaco";
 
 import Editor, { type OnMount } from "@monaco-editor/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PageTest, ProjectDetails, ProjectMilestone, SavedWorkspace, WorkspaceFiles } from "codedex-shared/contracts";
+import { type PageTest, PROJECT_ENVIRONMENTS, type ProjectDetails, type ProjectMilestone, type ProjectRunResult, type SavedWorkspace, type WorkspaceFiles } from "codedex-shared/contracts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 
-import { projectQuery, saveResults, workspaceQuery } from "../../api/learn";
+import { forgetLearned, projectQuery, saveResults, workspaceQuery } from "../../api/learn";
+import runProject from "../../api/projectRuns";
 import { useUser } from "../../api/session";
 import AccountMenu from "../../components/AccountMenu";
 import Icon from "../../components/Icon";
@@ -27,12 +28,12 @@ import Tabs from "../Description/workspace/Tabs";
 import { ArticleRows, DoneMark } from "../Learn/parts";
 import Preview from "../Pages/Preview";
 import TestResults from "../Pages/TestResults";
-import download from "./download";
+import download, { withTools } from "./download";
 import FileTree from "./FileTree";
 import languageOf from "./languageOf";
 import useWorkspace, { type SaveState } from "./useWorkspace";
 
-type BrowserProject = ProjectDetails & { workspace: NonNullable<ProjectDetails["workspace"]> };
+type BuiltProject = ProjectDetails & { workspace: NonNullable<ProjectDetails["workspace"]> };
 type Draft = ReturnType<typeof useWorkspace>;
 
 function WorkspacePage() {
@@ -45,7 +46,7 @@ function WorkspacePage() {
 
   const error = project.error ?? saved.error;
   const { data } = project;
-  if (data?.workspace && (userId === null || saved.data)) return <Workspace key={`${userId} ${slug}`} project={data as BrowserProject} saved={userId === null ? null : saved.data!} />;
+  if (data?.workspace && (userId === null || saved.data)) return <Workspace key={`${userId} ${slug}`} project={data as BuiltProject} saved={userId === null ? null : saved.data!} />;
   return (
     <main className="page">
       {error ? (
@@ -67,22 +68,33 @@ function WorkspacePage() {
 const isDone = ({ checklist }: ProjectMilestone) => checklist.every(({ isChecked }) => isChecked);
 const testsOf = (milestone: ProjectMilestone): PageTest[] => milestone.tests ?? [];
 
-const RESULT_TABS = [
-  { id: "page", name: "Your page", icon: "description" },
-  { id: "tests", name: "Tests", icon: "testcase" },
-] as const;
+const TESTS_TAB = { id: "tests", name: "Tests", icon: "testcase" } as const;
+const PAGE_TABS = [{ id: "page", name: "Your page", icon: "description" } as const, TESTS_TAB];
+const SANDBOX_TABS = [{ id: "page", name: "Output", icon: "result" } as const, TESTS_TAB];
+/** In place of a milestone, while the program runs */
+const PROGRAM = "the program";
 
-function Workspace({ project, saved }: { project: BrowserProject; saved: SavedWorkspace | null }) {
+function Workspace({ project, saved }: { project: BuiltProject; saved: SavedWorkspace | null }) {
   const { slug, title, milestones, workspace } = project;
   const queryClient = useQueryClient();
   const draft = useWorkspace({ slug, start: workspace.files, saved });
   const { files } = draft;
+  const { sandbox } = workspace;
+  // The judge only works for users
+  const mayRun = !sandbox || saved !== null;
   const [milestoneId, setMilestoneId] = useState(() => (milestones.find((milestone) => !isDone(milestone)) ?? milestones[0]).id);
-  const [resultTab, setResultTab] = useState<(typeof RESULT_TABS)[number]["id"]>("page");
+  const [resultTab, setResultTab] = useState<"page" | "tests">("page");
   const [results, setResults] = useState<Record<string, TestResult[]>>({});
+  const [program, setProgram] = useState<ProjectRunResult["program"]>();
   const [running, setRunning] = useState<string | null>(null);
   const { run, error } = useAction();
   const controller = useRef<AbortController>();
+  const resultPanel = useRef<HTMLElement>(null);
+  const showResult = (tab: "page" | "tests") => {
+    setResultTab(tab);
+    // On a phone, it is below everything else
+    resultPanel.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
   useEffect(() => () => controller.current?.abort(), []);
 
   const page: AnyPage = useMemo(() => ({ workspace: files, setup: workspace.setup }), [files, workspace.setup]);
@@ -95,15 +107,40 @@ function Workspace({ project, saved }: { project: BrowserProject; saved: SavedWo
     setResults({});
   };
 
-  const start = async (wanted: ProjectMilestone[]) => {
-    if (running) return;
+  /** The judge takes the files that are saved. */
+  const runSaved = async (milestone: string | undefined, signal: AbortSignal) => {
+    if (!(await draft.flush())) throw new Error("Your files have to be saved first, and that didn't work.");
+    return signal.aborted ? null : runProject({ project: slug, milestone }, signal);
+  };
+
+  const startProgram = async () => {
+    if (running || !mayRun) return;
     controller.current = new AbortController();
     const { signal } = controller.current;
-    setResultTab("tests");
+    showResult("page");
+    setProgram(undefined);
+    setRunning(PROGRAM);
+    await run(async () => setProgram((await runSaved(undefined, signal))?.program));
+    setRunning(null);
+  };
+
+  const start = async (wanted: ProjectMilestone[]) => {
+    if (running || !mayRun) return;
+    controller.current = new AbortController();
+    const { signal } = controller.current;
+    showResult("tests");
     setResults({});
     await run(async () => {
       for (const { id, checklist, ...milestone } of wanted) {
         setRunning(id);
+        if (sandbox) {
+          const result = await runSaved(id, signal);
+          if (!result) return;
+          setResults((all) => ({ ...all, [id]: result.tests.map(({ isPassed, message, output }) => ({ isPassed, message, logs: output ? [{ level: "log", text: output }] : [] })) }));
+          // The judge has saved by itself what has passed
+          if (result.tests.some(({ isPassed }) => isPassed)) await forgetLearned(queryClient);
+          continue;
+        }
         const results = await runTests(page, testsOf({ id, checklist, ...milestone }), { signal, onResult: (results) => !signal.aborted && setResults((all) => ({ ...all, [id]: results })) });
         if (signal.aborted) return;
         const passed = checklist.filter((item, i) => results[i]?.isPassed && !item.isChecked).map(({ id }) => id);
@@ -128,10 +165,24 @@ function Workspace({ project, saved }: { project: BrowserProject; saved: SavedWo
             <span className="truncate">{title}</span>
           </Link>
         </nav>
-        <button className="ws-submit" disabled={running !== null} onClick={() => start([milestone])}>
-          {running ? <span className="ws-spinner" /> : <Icon name="run" />}
-          {running ? "Testing…" : "Run tests"}
-        </button>
+        {mayRun ? (
+          <div className="flex items-center gap-2">
+            {sandbox && (
+              <button className="ws-submit ws-run" disabled={running !== null} onClick={startProgram} title={sandbox.command}>
+                <Icon name="run" />
+                Run
+              </button>
+            )}
+            <button className="ws-submit" disabled={running !== null} onClick={() => start([milestone])}>
+              {running ? <span className="ws-spinner" /> : <Icon name={sandbox ? "testcase" : "run"} />}
+              {running === PROGRAM ? "Running…" : running ? "Testing…" : "Run tests"}
+            </button>
+          </div>
+        ) : (
+          <Link className="ws-submit" to={loginPath(`/projects/${slug}/workspace`)}>
+            Log in to run it
+          </Link>
+        )}
         <div className="flex items-center gap-1 justify-self-end">
           <span className="max-md:hidden">
             <ThemeButton />
@@ -171,14 +222,18 @@ function Workspace({ project, saved }: { project: BrowserProject; saved: SavedWo
             </div>
           </section>
           <SplitPane direction="column" storageKey="codedex.split.page" initial={55} label="Height of the editor">
-            <FilesPanel slug={slug} draft={draft} onChange={put} isGuest={saved === null} onRun={() => start([milestone])} />
-            <section className="ws-panel" aria-label="Result">
+            <FilesPanel slug={slug} first={sandbox?.command.split(" ").pop()} draft={draft} onChange={put} isGuest={saved === null} onRun={() => start([milestone])} />
+            <section ref={resultPanel} className="ws-panel" aria-label="Result">
               <div className="ws-panel-header">
-                <Tabs label="Result" active={resultTab} onChange={setResultTab} tabs={[...RESULT_TABS]} />
+                <Tabs label="Result" active={resultTab} onChange={setResultTab} tabs={sandbox ? SANDBOX_TABS : PAGE_TABS} />
               </div>
               <div className="ws-scroll" role="tabpanel">
                 {resultTab === "page" ? (
-                  <Preview page={page} />
+                  sandbox ? (
+                    <Output program={program} error={error} isRunning={running === PROGRAM} command={sandbox.command} environment={PROJECT_ENVIRONMENTS[sandbox.environment].name} />
+                  ) : (
+                    <Preview page={page} />
+                  )
                 ) : (
                   <div className="p-5">
                     <Summary milestones={milestones} results={results} isRunning={running !== null} />
@@ -187,11 +242,17 @@ function Workspace({ project, saved }: { project: BrowserProject; saved: SavedWo
                         {error}
                       </p>
                     )}
-                    <TestResults tests={testsOf(milestone)} results={results[milestoneId] ?? []} isRunning={running === milestoneId} />
-                    <button className="btn btn-sm mt-3" disabled={running !== null} onClick={() => start(milestones)}>
+                    <TestResults tests={testsOf(milestone)} results={results[milestoneId] ?? []} isRunning={running === milestoneId} isPage={!sandbox} />
+                    {sandbox && workspace.setup && (
+                      <details className="mt-3">
+                        <summary className="ws-muted cursor-pointer text-sm">What comes before each test</summary>
+                        <pre className="ws-block mt-2">{workspace.setup.trim()}</pre>
+                      </details>
+                    )}
+                    <button className="btn btn-sm mt-3" disabled={running !== null || !mayRun} onClick={() => start(milestones)}>
                       Test all milestones
                     </button>
-                    <p className="ws-muted mt-3 text-sm">The tests run in your browser, so keep this tab open. What has passed once stays done.</p>
+                    <p className="ws-muted mt-3 text-sm">{sandbox ? "Each test runs in a new copy of your files, without the internet." : "The tests run in your browser, so keep this tab open."} What has passed once stays done.</p>
                   </div>
                 )}
               </div>
@@ -199,6 +260,45 @@ function Workspace({ project, saved }: { project: BrowserProject; saved: SavedWo
           </SplitPane>
         </SplitPane>
       </main>
+    </div>
+  );
+}
+
+type OutputProps = { program: ProjectRunResult["program"]; error: string; isRunning: boolean; command: string; environment: string };
+
+/** What the program has printed. */
+function Output({ program, error, isRunning, command, environment }: OutputProps) {
+  const hasText = program && (program.output || program.errors);
+  return (
+    <div className="p-5">
+      <p className="ws-muted mb-3 text-sm">
+        <code>{command}</code> · {environment}
+      </p>
+      <div role="status">
+        {isRunning && <p>Running…</p>}
+        {program && (
+          <p className={`mb-2 font-semibold ${program.exitCode === 0 ? "ws-good" : "ws-bad"}`}>
+            {program.message || (program.exitCode === 0 ? `Finished in ${program.timeMs} ms` : `Ended with the code ${program.exitCode}`)}
+          </p>
+        )}
+      </div>
+      {error && (
+        <p role="alert" className="ws-bad">
+          {error}
+        </p>
+      )}
+      {program?.output && (
+        <pre className="ws-block" aria-label="Output">
+          {program.output}
+        </pre>
+      )}
+      {program?.errors && (
+        <pre className="ws-block ws-bad mt-2" aria-label="Errors">
+          {program.errors}
+        </pre>
+      )}
+      {program && !hasText && <p className="ws-muted">It printed nothing.</p>}
+      {!program && !isRunning && !error && <p>"Run" starts your program, and shows here what it prints.</p>}
     </div>
   );
 }
@@ -263,12 +363,12 @@ function MilestoneText({ milestone: { title, text, checklist, hints, articles, p
   );
 }
 
-type FilesPanelProps = { slug: string; draft: Draft; onChange: (files: WorkspaceFiles) => void; isGuest: boolean; onRun: () => void };
+type FilesPanelProps = { slug: string; /** What is open at the start, if it is there */ first?: string; draft: Draft; onChange: (files: WorkspaceFiles) => void; isGuest: boolean; onRun: () => void };
 
-function FilesPanel({ slug, draft, onChange, isGuest, onRun }: FilesPanelProps) {
+function FilesPanel({ slug, first, draft, onChange, isGuest, onRun }: FilesPanelProps) {
   const { files, generation } = draft;
   const [settings, changeSettings] = useEditorSettings();
-  const [wanted, setWanted] = useState(() => Object.keys(files).find((path) => /^src\/(main|App)\./.test(path)) ?? "index.html");
+  const [wanted, setWanted] = useState(() => first ?? Object.keys(files).find((path) => /^src\/(main|App)\./.test(path)) ?? "index.html");
   const active = wanted in files ? wanted : Object.keys(files)[0];
   const { run, isBusy, error } = useAction();
   // Different each time the page opens, or the editor would show texts from the last time
@@ -292,7 +392,7 @@ function FilesPanel({ slug, draft, onChange, isGuest, onRun }: FilesPanelProps) 
           {active}
         </span>
         <div className="ml-auto flex items-center gap-1">
-          <button className="ws-link text-sm" onClick={() => download(files, slug)} title="All files as a ZIP, to go on at your computer">
+          <button className="ws-link text-sm" onClick={() => download(first ? files : withTools(files, slug), slug)} title="All files as a ZIP, to go on at your computer">
             Download
           </button>
           <button
@@ -339,7 +439,7 @@ function FilesPanel({ slug, draft, onChange, isGuest, onRun }: FilesPanelProps) 
             loading={<span className="ws-muted">Loading the editor…</span>}
             onMount={onMount}
             onChange={(text = "") => text !== files[active] && onChange({ ...files, [active]: text })}
-            options={{ ...editorOptions({ ...settings, tabSize: 2 }), ariaLabel: `${active} editor` }}
+            options={{ ...editorOptions({ ...settings, tabSize: active?.endsWith(".py") ? 4 : 2 }), ariaLabel: `${active} editor` }}
           />
         </div>
       </div>

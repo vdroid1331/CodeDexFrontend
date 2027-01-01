@@ -60,7 +60,7 @@ export const workspaceQuery = (userId: string | null | undefined, slug: string) 
   queryOptions({ queryKey: ["workspace", userId, slug], queryFn: () => fetchWorkspace(slug), gcTime: 0, staleTime: Infinity, enabled: !!userId });
 export const shownWorkspaceQuery = (postId: string) => queryOptions({ queryKey: ["discuss", "workspace", postId], queryFn: async (): Promise<ShownWorkspace> => (await read(`/posts/${postId}/workspace`)).data });
 
-const forgetLearned = (client: QueryClient) => client.invalidateQueries({ queryKey: ["submissions", "learn"] });
+export const forgetLearned = (client: QueryClient) => client.invalidateQueries({ queryKey: ["submissions", "learn"] });
 
 export async function saveRead(client: QueryClient, slug: string, isRead: boolean) {
   await change(`/articles/${slug}/read`, { method: "PUT", body: { isRead } });

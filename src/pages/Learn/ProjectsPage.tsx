@@ -10,7 +10,7 @@ import useFilters from "../../hooks/useFilters";
 import useTitle from "../../hooks/useTitle";
 import { ProjectCards } from "./parts";
 
-const KIND_NAMES = { guided: "On your computer", browser: "In the browser" };
+const KIND_NAMES = { guided: "On your computer", browser: "In the browser", sandbox: "In the sandbox" };
 const LEVEL_NAMES = { easy: "Easy", medium: "Medium", hard: "Hard" };
 
 function ProjectsPage() {

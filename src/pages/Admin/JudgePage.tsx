@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AI_QUEUE, COIN_QUEUE, EVALUATION_QUEUE, type Language, LANGUAGES, NOTIFICATION_QUEUE, type QueueInfo, RUN_QUEUE, SUBMISSION_QUEUE, VALIDATION_QUEUE } from "codedex-shared/contracts";
+import { AI_QUEUE, COIN_QUEUE, EVALUATION_QUEUE, type Language, LANGUAGES, NOTIFICATION_QUEUE, PROJECT_RUN_QUEUE, type QueueInfo, RUN_QUEUE, SUBMISSION_QUEUE, VALIDATION_QUEUE } from "codedex-shared/contracts";
 import { useState } from "react";
 
 import { pauseQueue, retryAllJobs, retryJob, saveLanguages, useFailedJobs, useQueues } from "../../api/admin";
@@ -14,6 +14,7 @@ import { ConfirmDialog, ErrorText, Table, Time } from "./parts";
 const QUEUES: Record<string, { name: string; text: string }> = {
   [SUBMISSION_QUEUE]: { name: "Submissions", text: "Code that waits for its verdict" },
   [RUN_QUEUE]: { name: "Runs", text: "Code that users try out" },
+  [PROJECT_RUN_QUEUE]: { name: "Projects", text: "Programs and tests of projects" },
   [EVALUATION_QUEUE]: { name: "Verdicts", text: "From the judge to the submissions" },
   [VALIDATION_QUEUE]: { name: "Problem checks", text: "Reference solutions of problems" },
   RejudgeQueue: { name: "Judge again", text: "Puts many old submissions into the first queue" },

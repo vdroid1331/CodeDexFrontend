@@ -7,8 +7,8 @@ import FileTree from "../pages/Workspace/FileTree";
 import { Failure, Loading } from "./States";
 import Preview from "../pages/Pages/Preview";
 
-/** What somebody has built in the browser. Nothing of it is loaded or runs before the reader asks for it. */
-function ShownWorkspace({ postId, title }: { postId: string; title: string }) {
+/** What somebody has built here. Nothing of it is loaded or runs before the reader asks for it. */
+function ShownWorkspace({ postId, title, isPage }: { postId: string; title: string; /** Others can only be read */ isPage: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   const { data, error, refetch } = useQuery({ ...shownWorkspaceQuery(postId), enabled: isOpen });
   const [wanted, setWanted] = useState("index.html");
@@ -33,9 +33,9 @@ function ShownWorkspace({ postId, title }: { postId: string; title: string }) {
         </pre>
       </div>
       <p className="ws-muted my-3 text-sm">
-        {data.authorName} has written this, not CodeDex. It runs in a frame that can reach neither your account nor the internet. Don't type passwords into it.
+        {data.authorName} has written this, not CodeDex.{isPage && " It runs in a frame that can reach neither your account nor the internet. Don't type passwords into it."}
       </p>
-      {isRunning ? (
+      {isPage && (isRunning ? (
         <div className="shown-page">
           <Preview page={page} />
         </div>
@@ -43,7 +43,7 @@ function ShownWorkspace({ postId, title }: { postId: string; title: string }) {
         <button className="btn btn-sm" onClick={() => setIsRunning(true)}>
           Run it
         </button>
-      )}
+      ))}
     </section>
   );
 }

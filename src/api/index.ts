@@ -66,7 +66,7 @@ export type ProblemPage = { problems: ProblemSummary[]; pagination: PageInfo };
 export type ProblemQuery = { page: number; search: string; difficulty: string; kind: string; tag: string; company: string; progress: string; bookmarked: string };
 
 const request = async <T>(url: string): Promise<T> => (await send(url)).data;
-const requestAsUser = async <T>(url: string, body?: unknown): Promise<T> => (await sendAsUser(url, { body })).data;
+export const requestAsUser = async <T>(url: string, body?: unknown): Promise<T> => (await sendAsUser(url, { body })).data;
 
 /** The list is for everyone, also while nobody can log in. */
 async function sendIfUser(path: string, params: Record<string, string> = {}) {

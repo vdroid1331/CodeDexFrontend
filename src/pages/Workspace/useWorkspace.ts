@@ -34,6 +34,7 @@ export default function useWorkspace({ slug, start, saved }: Options) {
   const version = useRef(saved?.version ?? 0);
   const latest = useRef(files);
   const stateNow = useRef(state);
+  const storing = useRef<Promise<void>>();
   const isGuest = saved === null;
 
   const show = (state: SaveState) => {
@@ -41,7 +42,7 @@ export default function useWorkspace({ slug, start, saved }: Options) {
     setState(state);
   };
 
-  const store = useCallback(async () => {
+  const storeNow = useCallback(async () => {
     if (stateNow.current !== "changed" && stateNow.current !== "failed") return;
     const sent = latest.current;
     const problem = workspaceProblem(sent);
@@ -63,6 +64,14 @@ export default function useWorkspace({ slug, start, saved }: Options) {
       show(error instanceof ApiError && error.status === 409 ? "conflict" : "failed");
     }
   }, [slug, isGuest]);
+  const store = useCallback(() => (storing.current = storeNow()), [storeNow]);
+  /** Saves what isn't saved yet, and waits for it. False if that didn't work. */
+  const flush = async () => {
+    // What is typed while it saves comes after that
+    while (stateNow.current === "saving" || stateNow.current === "changed") await (stateNow.current === "saving" ? storing.current : store());
+    if (stateNow.current === "failed") await store();
+    return stateNow.current === "saved" || stateNow.current === "start";
+  };
 
   useEffect(() => {
     if (state !== "changed") return;
@@ -98,6 +107,7 @@ export default function useWorkspace({ slug, start, saved }: Options) {
     error,
     generation,
     put,
+    flush,
     retry: store,
     takeNewer: async () => {
       const newer = await fetchWorkspace(slug);
