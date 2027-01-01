@@ -24,7 +24,7 @@ if (jobs.length === 0) throw new Error("There is no such problem");
 const server = await createServer({ logLevel: "error", server: { port: 0, host: "127.0.0.1" } });
 await server.listen();
 const { port } = server.httpServer.address();
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chrome" }); // the installed one, as in playwright.config.ts
 let failed = 0;
 const queue = [...jobs];
 
