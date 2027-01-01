@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { button, editor, inContainer, register, write } from "./helpers";
+
 test("study plans are cards in groups, and some move past in a row", async ({ page }) => {
   await page.goto("/lists");
   const featured = page.getByRole("region", { name: "Featured" });
@@ -59,4 +61,20 @@ test("a role has a plan that mixes code, tables and questions", async ({ page })
 
   await page.goto("/problems/an-agent-in-a-loop");
   await expect(page.getByText("a model is shown by its fixed replies")).toBeVisible();
+});
+
+test("a solution can be a server, which the tests send requests to", async ({ page }) => {
+  await register(page);
+  await page.goto("/lists");
+  await page.getByRole("region", { name: "Roles" }).getByRole("link", { name: /^Backend Engineer/ }).click();
+  await page.getByRole("link", { name: /A Small List of Notes/ }).click();
+  await expect(page.getByText("A real HTTP server calls it for each request")).toBeVisible();
+  await editor(page).getByLabel("Language").selectOption({ label: "JavaScript" });
+  await write(page, "const handle = ({ method }) => ({ status: method === 'GET' ? 404 : 418 });");
+  await button(page, "Submit").click();
+  await expect(page.getByRole("heading", { name: "Wrong Answer" })).toBeVisible();
+  const solution = "console.log(require('./scripts/backend').find(({ problem }) => problem.slug === 'a-small-list-of-notes').solutions.JAVASCRIPT)";
+  await write(page, inContainer("problem", "node", "-e", solution));
+  await button(page, "Submit").click();
+  await expect(page.getByRole("heading", { name: "Accepted" })).toBeVisible();
 });
