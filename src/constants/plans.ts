@@ -21,6 +21,7 @@ const PLANS: Record<string, { cover: string; group?: string }> = {
   "Frontend Engineer": { cover: "frontend-engineer", group: ROLES },
   "ML Engineer": { cover: "ml-engineer", group: ROLES },
   "Forward Deployed Engineer": { cover: "forward-deployed-engineer", group: ROLES },
+  "Mobile Engineer": { cover: "mobile-engineer", group: ROLES },
   "NeetCode 150": { cover: "neetcode-150", group: NEETCODE },
   "NeetCode 250": { cover: "neetcode-250", group: NEETCODE },
   "Striver's A2Z Sheet": { cover: "striver-a2z", group: STRIVER },
