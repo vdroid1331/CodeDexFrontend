@@ -93,7 +93,7 @@ function Project({ project }: { project: ProjectDetails }) {
         </ol>
       </section>
 
-      {links && <Links key={`${links.repoUrl} ${links.demoUrl}`} project={slug} links={links} isFinished={isFinished} postId={postId} isInBrowser={workspace !== undefined} />}
+      {links && <Links key={`${links.repoUrl} ${links.demoUrl}`} project={slug} links={links} isFinished={isFinished} postId={postId} isBuiltHere={workspace !== undefined} isPage={workspace?.sandbox === undefined} />}
       <Shown project={slug} />
     </>
   );
@@ -164,7 +164,7 @@ function Item({ project, item: { id, text, isChecked = false }, isLoggedIn, isTe
   );
 }
 
-function Links({ project, links, isFinished, postId, isInBrowser }: { project: string; links: ProjectLinks; isFinished: boolean; postId?: string; isInBrowser: boolean }) {
+function Links({ project, links, isFinished, postId, isBuiltHere, isPage }: { project: string; links: ProjectLinks; isFinished: boolean; postId?: string; isBuiltHere: boolean; isPage: boolean }) {
   const queryClient = useQueryClient();
   const { run, isBusy, error } = useAction();
   const [draft, setDraft] = useState(links);
@@ -173,8 +173,8 @@ function Links({ project, links, isFinished, postId, isInBrowser }: { project: s
   return (
     <section className="card-box mt-8" aria-label="Your project">
       <h2>Your project</h2>
-      <p className="ws-muted mb-4 mt-1 text-sm">{isInBrowser
-          ? "When you show your project, others can read and run your files as they are then. To show newer ones, edit and save your post. Addresses are up to you."
+      <p className="ws-muted mb-4 mt-1 text-sm">{isBuiltHere
+          ? `When you show your project, others can read ${isPage ? "and run " : ""}your files as they are then. To show newer ones, edit and save your post. Addresses are up to you.`
           : "CodeDex only keeps the addresses. It never opens or runs your code. Others see them when you show your project."}</p>
       <form
         className="flex flex-col gap-3"
@@ -185,7 +185,7 @@ function Links({ project, links, isFinished, postId, isInBrowser }: { project: s
       >
         <label className="flex flex-col gap-1">
           Address of your code
-          <input className="input input-bordered w-full" type="url" maxLength={300} placeholder={isInBrowser ? "If you like" : "https://github.com/you/your-project"} {...field("repoUrl")} />
+          <input className="input input-bordered w-full" type="url" maxLength={300} placeholder={isBuiltHere ? "If you like" : "https://github.com/you/your-project"} {...field("repoUrl")} />
         </label>
         <label className="flex flex-col gap-1">
           Where one can try it
@@ -204,12 +204,12 @@ function Links({ project, links, isFinished, postId, isInBrowser }: { project: s
             <Link className="btn btn-sm" to={`/discuss/${postId}`}>
               Your post about it
             </Link>
-          ) : isFinished && (links.repoUrl || isInBrowser) && isSaved ? (
+          ) : isFinished && (links.repoUrl || isBuiltHere) && isSaved ? (
             <Link className="btn btn-primary btn-sm" to={`/discuss/new?topic=project&project=${project}`}>
               Show it to others
             </Link>
           ) : (
-            <span className="ws-muted text-sm">{isFinished ? (isInBrowser ? "Save the addresses, then you can show your project." : "Save the address of your code, then you can show your project.") : "Finish all milestones, then you can show your project."}</span>
+            <span className="ws-muted text-sm">{isFinished ? (isBuiltHere ? "Save the addresses, then you can show your project." : "Save the address of your code, then you can show your project.") : "Finish all milestones, then you can show your project."}</span>
           )}
         </div>
       </form>

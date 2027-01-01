@@ -50,7 +50,7 @@ function ProjectFacts({ postId, project: { slug, title, kind, repoUrl, demoUrl }
         )}
       </dl>
     </section>
-    {kind === "browser" && <ShownWorkspace postId={postId} title={title} />}
+    {kind && kind !== "guided" && <ShownWorkspace postId={postId} title={title} isPage={kind === "browser"} />}
     </>
   );
 }

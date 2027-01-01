@@ -4,8 +4,8 @@ import Icon from "../../components/Icon";
 import type { TestResult } from "../../frame/runTests";
 import { Logs } from "./Preview";
 
-/** All tests, with what came out so far. Nothing about them is secret, since the browser of the user runs them. */
-function TestResults({ tests, results, isRunning }: { tests: PageTest[]; results: TestResult[]; isRunning: boolean }) {
+/** All tests, with what came out so far. Nothing about them is secret, since users should see what they have to do. */
+function TestResults({ tests, results, isRunning, isPage = true }: { tests: PageTest[]; results: TestResult[]; isRunning: boolean; isPage?: boolean }) {
   return (
     <ul className="row-list">
       {tests.map(({ name, code, width }, i) => {
@@ -21,10 +21,10 @@ function TestResults({ tests, results, isRunning }: { tests: PageTest[]; results
               <span className="min-w-0">{name}</span>
             </p>
             <div className="ml-7">
-              {result?.message && <p className="ws-bad mt-1 [overflow-wrap:anywhere]">{result.message}</p>}
+              {result?.message && <p className="ws-bad mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{result.message}</p>}
               {result && result.logs.length > 0 && <Logs logs={result.logs} />}
               <details className="mt-1">
-                <summary className="ws-muted cursor-pointer text-sm">What it does, in a window of {width ?? PAGE_WIDTH} px</summary>
+                <summary className="ws-muted cursor-pointer text-sm">What it does{isPage && `, in a window of ${width ?? PAGE_WIDTH} px`}</summary>
                 <pre className="ws-block mt-2">{code.trim()}</pre>
               </details>
             </div>

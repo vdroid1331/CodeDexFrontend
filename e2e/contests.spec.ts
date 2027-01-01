@@ -30,10 +30,10 @@ test("a contest with a copied solution, from the draft to the ratings and a virt
   const bobName = await register(bob);
   await makeAdmin(admin, adminName);
 
-  // A problem that nobody knows, like after "Reserve for a contest". Its number is far from those of the others
+  // A problem that nobody knows, like after "Reserve for a contest"
   const secret = `Secret sum ${Date.now()}`;
   const slug = secret.toLowerCase().replaceAll(" ", "-");
-  const problemId = mongo("codedex_problems", `const { _id, ...rest } = db.problems.findOne({ slug: "maximum-subarray" }); print(db.problems.insertOne({ ...rest, title: "${secret}", slug: "${slug}", number: ${900000 + (Date.now() % 100000)}, status: "reserved" }).insertedId.toString())`).trim();
+  const problemId = mongo("codedex_problems", `const { _id, number, ...rest } = db.problems.findOne({ slug: "maximum-subarray" }); print(db.problems.insertOne({ ...rest, title: "${secret}", slug: "${slug}", status: "reserved" }).insertedId.toString())`).trim();
   expect((await ann.request.get(`/api/v1/problems/${slug}`)).status()).toBe(404);
 
   const title = `Weekly ${Date.now()}`;
@@ -109,7 +109,10 @@ test("a contest with a copied solution, from the draft to the ratings and a virt
   goTo(91);
   await ann.reload();
   await expect(ann.getByText("This contest is over.", { exact: false })).toBeVisible();
-  expect((await ann.request.get(`/api/v1/problems/${slug}`)).status()).toBe(200);
+  const published = await ann.request.get(`/api/v1/problems/${slug}`);
+  expect(published.status()).toBe(200);
+  // Only now it has a number
+  expect((await published.json()).data.number).toBeGreaterThan(20000);
 
   await admin.getByRole("tab", { name: "Matches and ratings" }).click();
   await admin.getByRole("link", { name: "Compare" }).click();
