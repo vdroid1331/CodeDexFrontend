@@ -12,7 +12,7 @@ import { Failure, Loading } from "../../components/States";
 import useAction from "../../hooks/useAction";
 import useTitle from "../../hooks/useTitle";
 import { plural } from "../../utils/format";
-import { ArticleRows, DoneMark, Progress } from "./parts";
+import { ArticleRows, DoneMark, Progress, ProjectCards } from "./parts";
 
 function RoadmapPage() {
   const { slug = "" } = useParams();
@@ -132,7 +132,7 @@ function StepButton({ step: { id, title, total, done, isDone }, order, isOpen, o
   );
 }
 
-function StepDetails({ roadmap, step: { id, title, text, articles, problems, plans, isKnown, isDone }, order, onClose }: { roadmap: string; step: RoadmapStep; order: number; onClose: () => void }) {
+function StepDetails({ roadmap, step: { id, title, text, articles, problems, projects, plans, isKnown, isDone }, order, onClose }: { roadmap: string; step: RoadmapStep; order: number; onClose: () => void }) {
   const queryClient = useQueryClient();
   const user = useUser();
   const { run, isBusy, error } = useAction();
@@ -165,6 +165,12 @@ function StepDetails({ roadmap, step: { id, title, text, articles, problems, pla
               <PlanRow key={`${plan.id}-${plan.section?.name}`} plan={plan} />
             ))}
           </ul>
+        </div>
+      )}
+      {projects.length > 0 && (
+        <div>
+          <h4 className="mb-2 font-semibold">Build</h4>
+          <ProjectCards projects={projects} />
         </div>
       )}
       {user && (isKnown || !isDone) && (

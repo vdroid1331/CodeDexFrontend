@@ -42,6 +42,8 @@ const PostPage = lazy(() => import("./pages/Discuss/PostPage"));
 const PremiumPage = lazy(() => import("./pages/Premium/PremiumPage"));
 const ProfilePage = lazy(() => import("./pages/Profile/ProfilePage"));
 const RatingsPage = lazy(() => import("./pages/Contests/RatingsPage"));
+const ProjectPage = lazy(() => import("./pages/Learn/ProjectPage"));
+const ProjectsPage = lazy(() => import("./pages/Learn/ProjectsPage"));
 const RoadmapPage = lazy(() => import("./pages/Learn/RoadmapPage"));
 const SettingsPage = lazy(() => import("./pages/Account/SettingsPage"));
 const StoriesPage = lazy(() => import("./pages/Stories/StoriesPage"));
@@ -110,6 +112,8 @@ function App() {
                 <Route path="/learn" element={<LearnPage />} />
                 <Route path="/learn/:slug" element={<ArticlePage />} />
                 <Route path="/roadmaps/:slug" element={<RoadmapPage />} />
+                <Route path="/projects" element={<ProjectsPage />} />
+                <Route path="/projects/:slug" element={<ProjectPage />} />
                 <Route path="/contests" element={<ContestsPage />} />
                 <Route path="/contests/:id" element={<ContestPage />} />
                 <Route path="/ratings" element={<RatingsPage />} />

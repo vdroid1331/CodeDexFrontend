@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 import { useUser } from "../../api/session";
 import Avatar from "../../components/Avatar";
 import JobFacts from "../../components/JobFacts";
+import ProjectFacts from "../../components/ProjectFacts";
 import UserText from "../../components/UserText";
 import { sectionOf } from "../../constants/Topics";
 import { fullTime, languageName, timeAgo } from "../../utils/format";
@@ -15,7 +16,7 @@ const linkOf = ({ kind, topic = "general" }: Post) => `/discuss?${kind === "gene
 
 /** A post with its comments, on its own page or next to the editor. */
 function PostView({ post, onDeleted }: { post: Post; onDeleted: () => void }) {
-  const { id, title, body, problem, language, tags, job, authorId, authorName, isAnonymous, createdAt, editedAt, score, myVote, isHidden, commentCount } = post;
+  const { id, title, body, problem, language, tags, job, project, authorId, authorName, isAnonymous, createdAt, editedAt, score, myVote, isHidden, commentCount } = post;
   const navigate = useNavigate();
   const isOwn = useUser()?.id === authorId;
   const target = { type: "post", id } as const;
@@ -58,6 +59,7 @@ function PostView({ post, onDeleted }: { post: Post; onDeleted: () => void }) {
         </div>
         {isHidden && <p className="ws-warn mb-4">A moderator has hidden this post, so others can't see it.</p>}
         {job && <JobFacts job={job} />}
+        {project && <ProjectFacts project={project} />}
         <UserText markdown={body} />
         <div className="mt-5 flex flex-wrap items-center gap-1">
           <Votes target={target} score={score} myVote={myVote} isOwn={isOwn} />

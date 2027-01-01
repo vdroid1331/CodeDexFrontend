@@ -8,7 +8,7 @@ import { sendAsUser } from "./session";
 import { PROBLEM_SERVICE_URL } from "./config";
 
 type Page<T> = { items: T[]; pagination: PageInfo };
-export type PostQuery = { page: number; limit?: number; sort?: PostSort; kind?: PostKind; topic?: PostTopic; company?: string; tag?: string; language?: Language; problemId?: string; author?: string; search?: string };
+export type PostQuery = { page: number; limit?: number; sort?: PostSort; kind?: PostKind; topic?: PostTopic; company?: string; tag?: string; language?: Language; problemId?: string; project?: string; author?: string; search?: string };
 /** What can be voted on, reported and hidden. */
 export type Target = { type: "post" | "comment"; id: string };
 
@@ -62,8 +62,8 @@ export const warningsQuery = (userId: UserId) =>
     staleTime: 60 * 1000,
   });
 
-/** After any change to a post or comment. */
-export const forgetDiscussions = (client: QueryClient) => client.invalidateQueries({ queryKey: ["discuss"] });
+/** After any change to a post or comment. Projects know whether they are shown in a post. */
+export const forgetDiscussions = (client: QueryClient) => Promise.all([client.invalidateQueries({ queryKey: ["discuss"] }), client.invalidateQueries({ queryKey: ["submissions", "learn"] })]);
 
 export const createPost = (post: CreatePost): Promise<Post> => change("/posts", { body: post });
 export const savePost = (id: string, post: SavePost): Promise<Post> => change(`/posts/${id}`, { method: "PUT", body: post });

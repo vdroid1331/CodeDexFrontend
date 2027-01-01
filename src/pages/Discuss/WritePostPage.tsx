@@ -18,11 +18,11 @@ import JobFields from "./JobFields";
 import { ErrorLine, TextEditor } from "./parts";
 import problemName from "../../utils/problemName";
 
-type EditorProps = { post?: Post; problem?: Pick<Problem, "_id" | "title">; kind: PostKind; topic?: PostTopic; language?: Language; body: string };
+type EditorProps = { post?: Post; project?: string; problem?: Pick<Problem, "_id" | "title">; kind: PostKind; topic?: PostTopic; language?: Language; body: string };
 
 const toTags = (text: string) => text.split(",").map((tag) => tag.trim()).filter(Boolean);
 
-function Editor({ post, problem, ...given }: EditorProps) {
+function Editor({ post, problem, project, ...given }: EditorProps) {
   const [kind, setKind] = useState(given.kind);
   const [title, setTitle] = useState(post?.title ?? "");
   const [body, setBody] = useState(given.body);
@@ -44,7 +44,7 @@ function Editor({ post, problem, ...given }: EditorProps) {
   const save = () =>
     run(async () => {
       const fields = { title, body, tags: toTags(tags), ...(kind === "solution" && { language }), ...(hasJob && { job: toJob(topic, job) }) };
-      const { id } = post ? await savePost(post.id, fields) : await createPost({ kind, problemId: problem?._id, ...(kind === "general" && { topic }), isAnonymous, ...fields });
+      const { id } = post ? await savePost(post.id, fields) : await createPost({ kind, problemId: problem?._id, ...(kind === "general" && { topic }), isAnonymous, project, ...fields });
       await forgetDiscussions(queryClient);
       navigate(`/discuss/${id}`, { replace: true });
     });
@@ -70,9 +70,9 @@ function Editor({ post, problem, ...given }: EditorProps) {
           ))}
         </div>
       )}
-      {kind === "general" && !post && (
+      {kind === "general" && !post && !project && (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="What it is about">
-          {(Object.keys(TOPICS) as PostTopic[]).map((value) => (
+          {(Object.keys(TOPICS) as PostTopic[]).filter((value) => value !== "project").map((value) => (
             <button key={value} type="button" className="topic-tile" aria-pressed={value === topic} onClick={() => choose(value)}>
               <Icon name={TOPICS[value].icon} />
               <span className="min-w-0">
@@ -107,7 +107,7 @@ function Editor({ post, problem, ...given }: EditorProps) {
         <input className="input input-bordered" maxLength={200} placeholder={kind === "solution" ? "Such as two pointers, dp" : "Such as graphs, system design"} value={tags} onChange={(e) => setTags(e.target.value)} />
         <span className="ws-muted text-xs">Up to {MAX_POST_TAGS}, with commas between them.</span>
       </label>
-      {!post && (
+      {!post && !project && (
         <label className="ws-check">
           <input type="checkbox" className="checkbox checkbox-sm" checked={isAnonymous} onChange={(e) => setIsAnonymous(e.target.checked)} />
           Post without my name. Only moderators see it, if somebody reports the post.
@@ -133,7 +133,7 @@ function toCodeBlock(code: string) {
   return `${fence}\n${code}\n${fence}`;
 }
 
-/** /discuss/new, with ?topic=, or with ?problem= and ?submission= to start from. */
+/** /discuss/new, with ?topic=, with ?project= to show one, or with ?problem= and ?submission= to start from. */
 export function NewPostPage() {
   useTitle("New post");
   const user = useUser();
@@ -145,15 +145,19 @@ export function NewPostPage() {
   const failed = [problem, submission].find(({ error, data }) => error && !data);
   const isReady = (!problemId || problem.data) && (!submissionId || submission.data);
   const code = submission.data?.code;
-  const topic = POST_TOPICS.find((topic) => topic === searchParams.get("topic")) ?? "general";
+  const project = searchParams.get("project") ?? undefined;
+  const asked = POST_TOPICS.find((topic) => topic === searchParams.get("topic")) ?? "general";
+  // That topic is only for projects, which are shown from their own page
+  const topic = project ? "project" : asked === "project" ? "general" : asked;
   return (
     <main className="page page-text">
-      <h1 className="mb-5">New post</h1>
+      <h1 className="mb-5">{project ? "Show your project" : "New post"}</h1>
       {failed ? (
         <Failure error={failed.error} onRetry={failed.refetch} />
       ) : isReady ? (
         <Editor
           problem={problem.data}
+          project={project}
           kind={!problemId ? "general" : code !== undefined || searchParams.get("kind") === "solution" ? "solution" : "question"}
           topic={topic}
           language={submission.data?.language}
@@ -162,7 +166,7 @@ export function NewPostPage() {
       ) : (
         <Loading rows={6} />
       )}
-      {!problemId && (
+      {!problemId && !project && (
         <p className="ws-muted mt-4 text-sm">
           To ask about a problem or share a solution, open the{" "}
           <Link className="link" to="/problems">

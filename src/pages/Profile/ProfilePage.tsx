@@ -1,11 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import type { PublicUser } from "codedex-shared/contracts";
+import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 
+import { postsQuery } from "../../api/discussions";
 import { activityQuery, solvedCountsQuery, titlesQuery, userQuery } from "../../api/queries";
 import { useUser } from "../../api/session";
 import DifficultyChip from "../../components/DifficultyChip";
 import Pagination from "../../components/Pagination";
+import PostRows from "../../components/PostRows";
 import SolvedCounts from "../../components/SolvedCounts";
 import { Empty, Failure, Loading } from "../../components/States";
 import useTitle from "../../hooks/useTitle";
@@ -51,6 +54,7 @@ function Profile({ user: { id, username, createdAt } }: { user: PublicUser }) {
       </section>
 
       <RatingCard userId={id} />
+      <Projects userId={id} />
 
       {activity.error && <Failure error={activity.error} onRetry={activity.refetch} />}
       {activity.isPending && <Loading rows={4} />}
@@ -87,6 +91,21 @@ function Profile({ user: { id, username, createdAt } }: { user: PublicUser }) {
         </>
       )}
     </div>
+  );
+}
+
+/** That this user has finished and shown. Without any, nothing. */
+function Projects({ userId }: { userId: string }) {
+  const user = useUser();
+  const [page, setPage] = useState(1);
+  const { data } = useQuery(postsQuery(user === null ? null : user?.id, { page, limit: 5, topic: "project", author: userId, sort: "new" }));
+  if (!data || data.pagination.total === 0) return null;
+  return (
+    <section aria-label="Projects">
+      <h2 className="mb-3">Projects</h2>
+      <PostRows posts={data.items} />
+      <Pagination page={page} totalPages={data.pagination.totalPages} onChange={setPage} />
+    </section>
   );
 }
 

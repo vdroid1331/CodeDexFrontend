@@ -1,7 +1,9 @@
-import type { ArticleSummary } from "codedex-shared/contracts";
+import type { ArticleSummary, ProjectSummary } from "codedex-shared/contracts";
 import { Link } from "react-router";
 
+import DifficultyChip from "../../components/DifficultyChip";
 import Icon from "../../components/Icon";
+import { plural } from "../../utils/format";
 
 /** How much of something is done. Its numbers are next to it, for everyone. */
 export const Progress = ({ done, total }: { done: number; total: number }) => (
@@ -29,6 +31,29 @@ export function ArticleRows({ articles, withSummary }: { articles: ArticleSummar
               {withSummary && <span className="ws-muted block text-sm">{summary}</span>}
             </span>
             <span className="ws-muted whitespace-nowrap text-sm">{minutes} min</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ProjectCards({ projects }: { projects: ProjectSummary[] }) {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {projects.map(({ slug, title, summary, track, level, hours, milestones, done }) => (
+        <li key={slug} className="min-w-0">
+          <Link className="learn-card" to={`/projects/${slug}`}>
+            <span className="ws-muted flex items-center justify-between gap-2 text-xs">
+              {track}
+              <DifficultyChip difficulty={level} />
+            </span>
+            <b className="text-base leading-snug">{title}</b>
+            <span className="ws-muted line-clamp-3 text-sm">{summary}</span>
+            <span className="ws-muted mt-auto pt-2 text-xs">
+              About {hours} hours · {done ? `${done} of ${plural(milestones, "milestone")} done` : plural(milestones, "milestone")}
+            </span>
+            {done !== undefined && done > 0 && <Progress done={done} total={milestones} />}
           </Link>
         </li>
       ))}

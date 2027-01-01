@@ -44,8 +44,9 @@ function DiscussPage() {
     <main className="page">
       <div className="mb-5 flex items-center justify-between gap-4">
         <h1>Discuss</h1>
-        <Link className="btn btn-primary btn-sm" to={topic ? `/discuss/new?topic=${topic}` : "/discuss/new"}>
-          New post
+        {/* A project is shown from its own page */}
+        <Link className="btn btn-primary btn-sm" to={topic === "project" ? "/projects" : topic ? `/discuss/new?topic=${topic}` : "/discuss/new"}>
+          {topic === "project" ? "Projects to build" : "New post"}
         </Link>
       </div>
       <div className="section-tabs mb-5" role="group" aria-label="What posts are about">
