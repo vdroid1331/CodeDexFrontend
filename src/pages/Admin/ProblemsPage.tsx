@@ -39,6 +39,7 @@ function NewProblem({ onClose }: { onClose: () => void }) {
             <option value="code">Code, which the judge runs</option>
             <option value="choice">Options or a number</option>
             <option value="written">A text or a system design, which they compare with a model answer</option>
+            <option value="page">A page, which their browser tests</option>
           </select>
         </label>
         <p className="ws-muted text-sm">It starts as a draft that only you and the admins can see.</p>

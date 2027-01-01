@@ -63,6 +63,7 @@ function Markdown({ label, hint, value, onChange }: { label: string; hint: strin
 const EDITORIALS: Record<ProblemKind, { label: string; hint: string }> = {
   code: { label: "Editorial", hint: "How to solve it. Everyone can read it, so it can stay empty" },
   choice: { label: "Explanation", hint: "Why the answer is right. Users see it once they have answered" },
+  page: { label: "Explanation", hint: "Why the solution is written like that. Users see it together with the solution, once they have looked at it" },
   written: { label: "Model answer", hint: "Users compare theirs with it, once they have sent it" },
 };
 

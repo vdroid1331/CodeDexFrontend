@@ -5,6 +5,7 @@ import { useState } from "react";
 import Statement from "../../../components/Statement";
 import parseNumber from "../../../utils/parseNumber";
 import ChecklistFields from "./ChecklistFields";
+import PageFields from "./PageFields";
 import type { DraftState } from "./useDraft";
 
 type Of<Type extends Question["type"]> = Extract<Question, { type: Type }>;
@@ -15,6 +16,7 @@ const NEW: { [Type in Question["type"]]: Of<Type> } = {
   number: { type: "number", tolerance: 0, unit: "" },
   written: { type: "written", checklist: [] },
   design: { type: "design", estimates: [], checklist: [] },
+  page: { type: "page", library: "none", files: { html: "", css: "", js: "" }, solution: { html: "", css: "", js: "" }, setup: "", tests: [] },
 };
 /** What an author can switch between. */
 const TYPES: { name: string; type: Question["type"] }[][] = [
@@ -36,6 +38,13 @@ function QuestionTab({ problem, draft: { content, change } }: { problem: AdminPr
   const [other, setOther] = useState<Question | null>(null);
   if (!question) return null;
   const set = (question: Question) => change(() => ({ question }));
+  if (question.type === "page") {
+    return (
+      <div className="admin-form" key={problem.version}>
+        <PageFields problemId={problem.id} question={question} onChange={set} />
+      </div>
+    );
+  }
   if ("generator" in question && question.generator) {
     return (
       <div className="admin-form">

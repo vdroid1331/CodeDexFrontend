@@ -1,7 +1,7 @@
 import "../../../utils/monaco";
 
 import { DiffEditor } from "@monaco-editor/react";
-import type { AdminProblem, ProblemVersionDetails, Question } from "codedex-shared/contracts";
+import type { AdminProblem, PageFiles, ProblemVersionDetails, Question } from "codedex-shared/contracts";
 import { useState } from "react";
 
 import { restoreVersion, useNames, useProblemVersion, useProblemVersions } from "../../../api/admin";
@@ -32,6 +32,16 @@ function describe(question: Question) {
     const estimates = question.type === "design" ? question.estimates.map(({ text, answer, unit, tolerance }) => `${text} ${answer ?? "?"} ${unit}, ${tolerance} more or less`) : [];
     return [...estimates, ...question.checklist.map((text) => `[ ] ${text}`)].join("\n");
   }
+  if (question.type === "page") {
+    const files = (name: string, files: PageFiles) => Object.entries(files).map(([language, code]) => `${name}, ${language}:\n${code}`);
+    return [
+      question.library === "react" ? "With React" : "Without a library",
+      ...files("Start", question.files),
+      ...files("Solution", question.solution),
+      `Setup:\n${question.setup}`,
+      ...question.tests.map(({ name, code, width }) => `Test, ${name}${width ? ` (${width} px)` : ""}:\n${code}`),
+    ].join("\n");
+  }
   const { options, hasSeveral, isShuffled } = question;
   return [hasSeveral ? "Several can be chosen" : "One can be chosen", isShuffled ? "In any order" : "In this order", ...options.map(({ text, isRight }) => `[${isRight ? "x" : " "}] ${text}`)].join("\n");
 }
@@ -48,7 +58,7 @@ function toText({ content, tests }: ProblemVersionDetails) {
     ...(signature ? [part("Method", `${signature.name}(${signature.params.map(({ name, type }) => `${name}: ${type}`).join(", ")}): ${signature.returns}${signature.sortAnswer ? ", sorted" : ""}`)] : []),
     ...(kind === "code" ? [part("Tests", [`Tests: ${tests.count}`, `Samples: ${tests.samples}`, `Fingerprint: ${tests.hash.slice(0, 12)}`].join("\n"))] : []),
     part(kind === "code" ? "Statement" : "Question", description),
-    part({ code: "Editorial", choice: "Explanation", written: "Model answer" }[kind], editorial),
+    part({ code: "Editorial", choice: "Explanation", written: "Model answer", page: "Explanation" }[kind], editorial),
     ...codeStubs.flatMap(({ language, startSnippet, userSnippet, endSnippet }) => [
       part(`${languageName(language)}: before the solution`, startSnippet),
       part(`${languageName(language)}: what users start with`, userSnippet),

@@ -5,10 +5,10 @@ import { type Language, LANGUAGE_INFO } from "codedex-shared/contracts";
 
 import useEditorSettings from "../../../hooks/useEditorSettings";
 
-type CodeEditorProps = { path: string; label: string; language: Language; value: string; onChange: (value: string) => void; hint?: string };
+type CodeEditorProps = { path: string; label: string; /** `monaco` is for languages that the judge doesn't know */ language?: Language; monaco?: string; value: string; onChange: (value: string) => void; hint?: string };
 
 /** As high as its code. */
-function CodeEditor({ path, label, language, value, onChange, hint }: CodeEditorProps) {
+function CodeEditor({ path, label, language, monaco, value, onChange, hint }: CodeEditorProps) {
   const [{ theme, fontSize, tabSize, wordWrap, scopeLines }] = useEditorSettings();
   const lines = Math.min(Math.max(value.split("\n").length + 1, 4), 26);
   return (
@@ -19,7 +19,7 @@ function CodeEditor({ path, label, language, value, onChange, hint }: CodeEditor
         <Editor
           height={Math.ceil(lines * fontSize * 1.6 + 16)}
           path={path}
-          language={LANGUAGE_INFO[language].monaco}
+          language={language ? LANGUAGE_INFO[language].monaco : monaco}
           value={value}
           onChange={(value = "") => onChange(value)}
           theme={theme}

@@ -1943,3 +1943,36 @@ fieldset:disabled .answer-option {
 .drawing-board .sidebar-trigger__label-element {
   display: none;
 }
+
+/* Problems about pages */
+.page-frame {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: white;
+}
+
+.page-frame iframe {
+  display: block;
+  height: 100%;
+  border: 0;
+}
+
+.page-logs {
+  flex: none;
+  max-height: 40%;
+  overflow: auto;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .page-frame {
+    height: 60dvh;
+    flex: none;
+  }
+}

@@ -27,6 +27,7 @@ import QuestionView from "../Questions/QuestionView";
 
 // Each brings its own code editor, so only load the one in use
 const Workspace = lazy(() => import("./workspace/Workspace"));
+const PageProblem = lazy(() => import("../Pages/PageProblem"));
 const ClassicDescription = lazy(() => import("./ClassicDescription"));
 
 type SolveProps = { problem: Problem; during?: During };
@@ -158,6 +159,13 @@ function ProblemPage() {
         <Navbar />
         <main className="page">{error ? <Failure error={error} onRetry={refetch} /> : <Loading />}</main>
       </>
+    );
+  }
+  if (problem.question?.type === "page") {
+    return (
+      <Suspense fallback={<p className="p-8">Loading…</p>}>
+        <PageProblem key={problem._id} problem={problem} question={problem.question} />
+      </Suspense>
     );
   }
   if (problem.question) return <QuestionView key={problem._id} problem={problem} question={problem.question} />;

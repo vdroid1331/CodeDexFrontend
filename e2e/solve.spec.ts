@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { editor, register, write } from "./helpers";
+import { editor, register, signUp, write } from "./helpers";
 
 // Without indentation, because the editor adds its own while text is typed
 const WRONG = "class Solution: maxSubArray = lambda self, nums: max(nums)";
@@ -10,7 +10,7 @@ class Solution: maxSubArray = lambda self, nums: max(accumulate(nums, lambda bes
 test("sign up, get it wrong, submit again from the submission, and solve it", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  const username = await register(page);
+  const username = await signUp(page);
 
   // Set now, gone after a reload
   await page.evaluate(() => Object.assign(window, { notReloaded: true }));

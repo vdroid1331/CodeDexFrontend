@@ -7,6 +7,7 @@ import { formulas } from "../../utils/formulas";
 import toImageUrl from "../../utils/imageUrl";
 import DesignFields from "./DesignFields";
 import NumberField from "./NumberField";
+import PageAnswer from "./PageAnswer";
 
 type AnswerFieldsProps = {
   question: ShownQuestion;
@@ -70,6 +71,7 @@ function AnswerFields({ question, value, onChange, review, results }: AnswerFiel
     );
   }
   if (question.type === "design") return value?.type === "design" ? <DesignFields question={question} value={value} onChange={onChange} review={review} results={results} /> : null;
+  if (question.type === "page") return value?.type === "page" ? <PageAnswer tests={question.tests} answer={value} solution={review?.solution} /> : null;
   const text = value?.type === "written" ? value.text : "";
   if (!onChange) return <div className="ws-block !max-h-none !font-sans">{text}</div>;
   return (

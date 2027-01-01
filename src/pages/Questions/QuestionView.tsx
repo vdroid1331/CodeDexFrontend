@@ -188,7 +188,7 @@ function Result({ attempt: { isRight, isRevealed, isSolve } }: { attempt: Attemp
 }
 
 /** Why it is so, or the model answer with the checklist. */
-function Review({ attempt }: { attempt: Attempt }) {
+export function Review({ attempt }: { attempt: Attempt }) {
   return (
     <>
       {attempt.review && (
@@ -213,7 +213,8 @@ function AnswerChecklist({ attempt: { id }, checklist }: { attempt: Attempt; che
   return <Checklist title="What does your answer have?" points={checklist.map(({ text }) => text)} ticked={checklist.flatMap(({ isTicked }, i) => (isTicked ? [i] : []))} onSave={save} />;
 }
 
-function Answers({ problemId, question }: { problemId: string; question: Question }) {
+/** What the user has sent for this problem. `onUse` puts an old answer back to where it is written. */
+export function Answers({ problemId, question, onUse }: { problemId: string; question: Question; onUse?: (answer: Answer) => void }) {
   const user = useUser();
   const { pathname } = useLocation();
   const [page, setPage] = useState(1);
@@ -229,7 +230,7 @@ function Answers({ problemId, question }: { problemId: string; question: Questio
       </p>
     );
   }
-  if (opened) return <OpenAnswer id={opened} question={question} onClose={() => setOpened(null)} />;
+  if (opened) return <OpenAnswer id={opened} question={question} onClose={() => setOpened(null)} onUse={onUse} />;
   if (!data) return error ? <Failure error={error} onRetry={refetch} /> : <Loading rows={3} />;
   if (data.pagination.total === 0) return <Empty text="You haven't answered it yet." />;
   return (
@@ -265,7 +266,7 @@ function Verdict({ attempt: { isRight, ticked, points } }: { attempt: AttemptSum
   return <span className={isRight ? "ws-good" : "ws-bad"}>{isRight ? "Right" : "Not right"}</span>;
 }
 
-function OpenAnswer({ id, question, onClose }: { id: string; question: Question; onClose: () => void }) {
+function OpenAnswer({ id, question, onClose, onUse }: { id: string; question: Question; onClose: () => void; onUse?: (answer: Answer) => void }) {
   const { data, error, refetch } = useQuery(attemptQuery(useUser()?.id, id));
   return (
     <div className="flex flex-col gap-4">
@@ -278,6 +279,11 @@ function OpenAnswer({ id, question, onClose }: { id: string; question: Question;
           <p>
             <Verdict attempt={data} /> <span className="ws-muted">· {fullTime(data.createdAt)}</span>
           </p>
+          {onUse && (
+            <button className="btn btn-sm self-start" onClick={() => onUse(data.answer)}>
+              Put it into the editor
+            </button>
+          )}
           {data.asked && <Statement markdown={data.asked.description} />}
           <AnswerFields question={data.asked?.question ?? question} value={data.answer} review={data.review} results={data.estimates} />
           <Review attempt={data} />
