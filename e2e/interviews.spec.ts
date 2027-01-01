@@ -73,7 +73,8 @@ test("an SQL interview, then premium with a test payment, and companies", async 
   await page.getByRole("link", { name: "Problems", exact: true }).click();
   await page.getByLabel("Company").selectOption("Globex");
   await expect(page).toHaveURL(/company=Globex/);
-  await page.getByRole("link", { name: /Customers Who Never Ordered/ }).click();
+  // Not the link of the daily problem, which can be the same one
+  await page.locator(".row-list").getByRole("link", { name: /Customers Who Never Ordered/ }).click();
   await expect(page.getByRole("link", { name: "Hooli" })).toBeVisible();
   await page.goto("/interviews");
   await page.getByLabel("Company").selectOption("Acme");
