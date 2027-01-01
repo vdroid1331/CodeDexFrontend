@@ -1,9 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Answer, Attempt, AttemptSummary } from "codedex-shared/contracts";
+import { type Answer, type Attempt, type AttemptSummary, isEmptyDesign } from "codedex-shared/contracts";
 import { type FormEvent, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import type { Problem } from "../../api";
+import { forgetInterviews } from "../../api/interviews";
 import { forgetSubmissions } from "../../api/queries";
 import { attemptQuery, attemptsQuery, revealAnswer, saveChecklist, sendAnswer } from "../../api/questions";
 import { useUser } from "../../api/session";
@@ -17,10 +18,10 @@ import SiteBanner from "../../components/SiteBanner";
 import Statement from "../../components/Statement";
 import { Empty, Failure, Loading } from "../../components/States";
 import useAction from "../../hooks/useAction";
+import useAnswerDraft, { type AnswerDraft, dayOf, type Question } from "../../hooks/useAnswerDraft";
 import { fullTime } from "../../utils/format";
 import { loginPath } from "../../utils/nextPath";
 import problemName from "../../utils/problemName";
-import { readSaved, save } from "../../utils/storage";
 import { KeepButtons, Notes } from "../Description/MyProblem";
 import { ProblemDiscussion } from "../Description/ProblemPosts";
 import ProblemNavigation from "../Description/list/ProblemNavigation";
@@ -34,20 +35,17 @@ const TABS = [
   { id: "notes", name: "Notes", icon: "edit" },
 ] as const;
 
-type Question = NonNullable<Problem["question"]>;
-
-const dayOf = (question: Question) => (question.type === "written" ? undefined : question.day);
 const changesDaily = (question: Question) => dayOf(question) !== undefined;
 
 /** The page of a problem without code. */
 function QuestionView({ problem, question }: { problem: Problem; question: Question }) {
   const { hash } = useLocation();
-  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>(hash === "#notes" ? "notes" : "question");
+  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>(TABS.find(({ id }) => hash === `#${id}`)?.id ?? "question");
   return (
     <>
       <SiteBanner />
       <Navbar />
-      <main className="page page-text">
+      <main className={`page ${question.type === "design" ? "" : "page-text"}`}>
         <ProblemNavigation problem={problem} />
         <h1 className="mt-5">{problemName(problem)}</h1>
         <div className="mb-5 mt-3 flex flex-wrap gap-2">
@@ -72,7 +70,7 @@ function QuestionView({ problem, question }: { problem: Problem; question: Quest
               <hr className="my-5 border-[var(--line)]" />
               {changesDaily(question) && <p className="ws-muted -mt-2 mb-4 text-sm">These numbers are only yours. Tomorrow there are new ones.</p>}
               {/* Starts over when the question is another one, such as after logging in */}
-              <Answering key={problem.description} problem={problem} question={question} />
+              <OwnAnswer key={problem.description} problem={problem} question={question} />
             </div>
             {tab === "answers" && <Answers problemId={problem._id} question={question} />}
             {tab === "discuss" && <ProblemDiscussion problem={problem} />}
@@ -84,40 +82,49 @@ function QuestionView({ problem, question }: { problem: Problem; question: Quest
   );
 }
 
-function Answering({ problem: { _id, isArchived }, question }: { problem: Problem; question: Question }) {
+type AnsweringProps = {
+  problem: Problem;
+  question: Question;
+  draft: AnswerDraft;
+  /** Of an interview about system design. The answer ends it */
+  interviewId?: string;
+  /** False once its time is over */
+  canSend?: boolean;
+};
+
+function OwnAnswer({ problem, question }: { problem: Problem; question: Question }) {
+  return <Answering problem={problem} question={question} draft={useAnswerDraft(problem._id, question)} />;
+}
+
+export function Answering({ problem: { _id, isArchived }, question, draft, interviewId, canSend = true }: AnsweringProps) {
   const user = useUser();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const queryClient = useQueryClient();
   const { run, isBusy, error } = useAction();
-  const isWritten = question.type === "written";
-  // Long texts would be a pity to lose. It also survives logging in, unless the user gets other numbers then
-  const day = dayOf(question);
-  const draftKey = `codedex.answer.${_id}${day ? `.${day}.${user?.id ?? ""}` : ""}`;
-  const [answer, setAnswer] = useState<Answer | null>(() => {
-    const saved = readSaved(draftKey) as Answer | null;
-    return saved?.type === question.type ? saved : null;
-  });
+  const isWritten = question.type === "written" || question.type === "design";
+  const { answer } = draft;
+  const isEmpty = !answer || (answer.type === "design" && isEmptyDesign(answer));
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [round, setRound] = useState(0);
 
   const change = (answer: Answer | null) => {
-    setAnswer(answer);
+    draft.change(answer);
     setAttempt(null); // the result was about the old one
-    save(draftKey, answer);
   };
   const keep = (attempt: Attempt) => {
     setAttempt(attempt);
     forgetSubmissions(queryClient);
+    if (interviewId) forgetInterviews(queryClient);
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!answer) return;
+    if (!answer || isEmpty) return;
     if (user === null) navigate(loginPath(pathname));
     else {
       run(async () => {
-        keep(await sendAnswer(_id, answer, day));
-        save(draftKey, null);
+        keep(await sendAnswer(_id, answer, { day: dayOf(question), interviewId }));
+        draft.forget();
       });
     }
   };
@@ -125,7 +132,7 @@ function Answering({ problem: { _id, isArchived }, question }: { problem: Proble
 
   return (
     <form className="flex flex-col gap-4" onSubmit={submit}>
-      <AnswerFields key={round} question={question} value={answer} onChange={isOver ? undefined : change} review={attempt?.review} />
+      <AnswerFields key={round} question={question} value={answer} onChange={isOver ? undefined : change} review={attempt?.review} results={attempt?.estimates} />
       {error && (
         <p role="alert" className="ws-bad">
           {error}
@@ -134,7 +141,7 @@ function Answering({ problem: { _id, isArchived }, question }: { problem: Proble
       <div role="status">{attempt && <Result attempt={attempt} />}</div>
       {!isOver && (
         <div className="flex flex-wrap gap-3">
-          <button className="btn btn-primary btn-sm" disabled={!answer || isBusy || isArchived || attempt !== null}>
+          <button className="btn btn-primary btn-sm" disabled={isEmpty || isBusy || isArchived || !canSend || attempt !== null}>
             {isWritten ? "Send the answer" : "Check the answer"}
           </button>
           {attempt && (
@@ -145,7 +152,7 @@ function Answering({ problem: { _id, isArchived }, question }: { problem: Proble
         </div>
       )}
       {attempt?.review && <Review attempt={attempt} />}
-      {isOver && (
+      {isOver && !interviewId && (
         <button
           type="button"
           className="btn btn-sm self-start"
@@ -263,7 +270,7 @@ function OpenAnswer({ id, question, onClose }: { id: string; question: Question;
             <Verdict attempt={data} /> <span className="ws-muted">· {fullTime(data.createdAt)}</span>
           </p>
           {data.asked && <Statement markdown={data.asked.description} />}
-          <AnswerFields question={data.asked?.question ?? question} value={data.answer} review={data.review} />
+          <AnswerFields question={data.asked?.question ?? question} value={data.answer} review={data.review} results={data.estimates} />
           <Review attempt={data} />
         </>
       ) : error ? (

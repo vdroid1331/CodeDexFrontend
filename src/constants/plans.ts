@@ -49,6 +49,7 @@ const PLANS: Record<string, { cover: string; group?: string }> = {
   "Math and Number Theory": { cover: "math-and-number-theory", group: TOPICS },
   "Segment Trees and Range Queries": { cover: "segment-trees-and-range-queries", group: TOPICS },
   "Design Data Structures": { cover: "design-data-structures", group: TOPICS },
+  "System Design": { cover: "system-design", group: DESIGN },
   "Low-Level Design": { cover: "low-level-design", group: DESIGN },
   "Design Patterns": { cover: "design-patterns", group: DESIGN },
   "Aptitude for Placement Tests": { cover: "aptitude", group: BASICS },

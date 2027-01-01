@@ -9,6 +9,7 @@ import { loginPath } from "../../utils/nextPath";
 import InterviewBar from "../Description/InterviewBar";
 import { Solve, Waiting } from "../Description/ProblemPage";
 import problemName from "../../utils/problemName";
+import DesignInterview from "./DesignInterview";
 
 /** A problem of an interview: the same editor, but without help, and what is submitted counts for the interview. */
 function InterviewProblemPage() {
@@ -21,6 +22,7 @@ function InterviewProblemPage() {
   const back = { to: `/interviews/${id}`, name: "Interview" };
   if (user === null) return <Navigate to={loginPath(`/interviews/${id}/problems/${problemId}`)} replace />;
   if (!problem || !interview) return <Waiting back={back} error={interviewError ?? problemError} onRetry={() => Promise.all([loadInterview(), loadProblem()])} />;
+  if (problem.question?.type === "design") return <DesignInterview key={`${id}.${problem._id}`} interview={interview} problem={problem} question={problem.question} />;
   return (
     <Solve
       key={`${id}.${problem._id}`}

@@ -38,7 +38,7 @@ function NewProblem({ onClose }: { onClose: () => void }) {
           <select className="select select-bordered" name="kind">
             <option value="code">Code, which the judge runs</option>
             <option value="choice">Options or a number</option>
-            <option value="written">A text, which they compare with a model answer</option>
+            <option value="written">A text or a system design, which they compare with a model answer</option>
           </select>
         </label>
         <p className="ws-muted text-sm">It starts as a draft that only you and the admins can see.</p>

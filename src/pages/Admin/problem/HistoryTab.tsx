@@ -28,7 +28,10 @@ const ACTIONS: Record<string, string> = {
 /** What is right, line by line. */
 function describe(question: Question) {
   if (question.type === "number") return `${question.answer ?? "?"} ${question.unit}, ${question.tolerance} more or less`;
-  if (question.type === "written") return question.checklist.map((text) => `[ ] ${text}`).join("\n");
+  if (question.type === "written" || question.type === "design") {
+    const estimates = question.type === "design" ? question.estimates.map(({ text, answer, unit, tolerance }) => `${text} ${answer ?? "?"} ${unit}, ${tolerance} more or less`) : [];
+    return [...estimates, ...question.checklist.map((text) => `[ ] ${text}`)].join("\n");
+  }
   const { options, hasSeveral, isShuffled } = question;
   return [hasSeveral ? "Several can be chosen" : "One can be chosen", isShuffled ? "In any order" : "In this order", ...options.map(({ text, isRight }) => `[${isRight ? "x" : " "}] ${text}`)].join("\n");
 }

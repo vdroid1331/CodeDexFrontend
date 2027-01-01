@@ -1,5 +1,5 @@
 import type { AdminProblem, Question } from "codedex-shared/contracts";
-import { MAX_OPTIONS } from "codedex-shared/contracts";
+import { MAX_ESTIMATES, MAX_OPTIONS } from "codedex-shared/contracts";
 import { useState } from "react";
 
 import Statement from "../../../components/Statement";
@@ -10,10 +10,23 @@ import type { DraftState } from "./useDraft";
 type Of<Type extends Question["type"]> = Extract<Question, { type: Type }>;
 type FormProps<Type extends Question["type"]> = { question: Of<Type>; onChange: (question: Of<Type>) => void };
 
-const NEW: { options: Of<"options">; number: Of<"number"> } = {
+const NEW: { [Type in Question["type"]]: Of<Type> } = {
   options: { type: "options", options: [{ text: "", isRight: true }, { text: "", isRight: false }], hasSeveral: false, isShuffled: true },
   number: { type: "number", tolerance: 0, unit: "" },
+  written: { type: "written", checklist: [] },
+  design: { type: "design", estimates: [], checklist: [] },
 };
+/** What an author can switch between. */
+const TYPES: { name: string; type: Question["type"] }[][] = [
+  [
+    { type: "options", name: "Options" },
+    { type: "number", name: "A number" },
+  ],
+  [
+    { type: "written", name: "One text" },
+    { type: "design", name: "The steps of a system design" },
+  ],
+];
 
 const without = <Item,>(items: Item[], index: number) => items.filter((_, i) => i !== index);
 
@@ -23,7 +36,7 @@ function QuestionTab({ problem, draft: { content, change } }: { problem: AdminPr
   const [other, setOther] = useState<Question | null>(null);
   if (!question) return null;
   const set = (question: Question) => change(() => ({ question }));
-  if (question.type !== "written" && question.generator) {
+  if ("generator" in question && question.generator) {
     return (
       <div className="admin-form">
         <p>
@@ -37,26 +50,29 @@ function QuestionTab({ problem, draft: { content, change } }: { problem: AdminPr
   }
   return (
     <div className="admin-form" key={`${problem.version}-${question.type}`}>
-      {question.type !== "written" && (
-        <label className="flex max-w-xs flex-col gap-1">
-          <span className="font-medium">Users answer with</span>
-          <select
-            className="select select-bordered select-sm"
-            value={question.type}
-            onChange={(e) => {
-              const type = e.target.value as "options" | "number";
-              setOther(question); // switching back loses nothing
-              set(other?.type === type ? other : NEW[type]);
-            }}
-          >
-            <option value="options">Options</option>
-            <option value="number">A number</option>
-          </select>
-        </label>
-      )}
+      <label className="flex max-w-xs flex-col gap-1">
+        <span className="font-medium">Users answer with</span>
+        <select
+          className="select select-bordered select-sm"
+          value={question.type}
+          onChange={(e) => {
+            const type = e.target.value as Question["type"];
+            setOther(question); // switching back loses nothing
+            const next = other?.type === type ? other : NEW[type];
+            set("checklist" in next && "checklist" in question ? { ...next, checklist: question.checklist } : next);
+          }}
+        >
+          {TYPES.find((types) => types.some(({ type }) => type === question.type))!.map(({ type, name }) => (
+            <option key={type} value={type}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>
       {question.type === "options" && <Options question={question} onChange={set} />}
       {question.type === "number" && <NumberForm question={question} onChange={set} />}
-      {question.type === "written" && <ChecklistFields title="What a good answer has" hint="Users tick these once they have sent their answer. Nobody else judges it." checklist={question.checklist} onChange={(checklist) => set({ ...question, checklist })} />}
+      {question.type === "design" && <Estimates question={question} onChange={set} />}
+      {"checklist" in question && <ChecklistFields title="What a good answer has" hint="Users tick these once they have sent their answer. Nobody else judges it." checklist={question.checklist} onChange={(checklist) => set({ ...question, checklist })} />}
     </div>
   );
 }
@@ -115,7 +131,35 @@ function Options({ question, onChange }: FormProps<"options">) {
   );
 }
 
-function NumberForm({ question, onChange }: FormProps<"number">) {
+/** What can be calculated from the description, each with one number. */
+function Estimates({ question, onChange }: FormProps<"design">) {
+  const { estimates } = question;
+  const setEstimate = (index: number, changes: Partial<(typeof estimates)[number]>) => onChange({ ...question, estimates: estimates.map((estimate, i) => (i === index ? { ...estimate, ...changes } : estimate)) });
+  return (
+    <>
+      <fieldset className="flex flex-col gap-4">
+        <legend className="mb-1 font-medium">Estimates</legend>
+        <p className="ws-muted text-sm">Each asks for one number that follows from the description. Let it be off by about as much as round numbers are.</p>
+        {estimates.map((estimate, i) => (
+          <div key={i} role="group" aria-label={`Estimate ${i + 1}`} className="flex flex-col gap-3 border-b border-[var(--line)] pb-4">
+            <div className="flex items-center gap-3">
+              <input className="input input-bordered input-sm flex-1" aria-label={`What estimate ${i + 1} asks for`} maxLength={500} value={estimate.text} onChange={(e) => setEstimate(i, { text: e.target.value })} />
+              <button className="btn btn-sm" aria-label={`Remove estimate ${i + 1}`} onClick={() => onChange({ ...question, estimates: without(estimates, i) })}>
+                ×
+              </button>
+            </div>
+            <NumberForm question={estimate} onChange={(changes) => setEstimate(i, changes)} />
+          </div>
+        ))}
+      </fieldset>
+      <button className="btn btn-sm self-start" disabled={estimates.length >= MAX_ESTIMATES} onClick={() => onChange({ ...question, estimates: [...estimates, { text: "", tolerance: 0, unit: "" }] })}>
+        Add an estimate
+      </button>
+    </>
+  );
+}
+
+function NumberForm<Asked extends Pick<Of<"number">, "answer" | "tolerance" | "unit">>({ question, onChange }: { question: Asked; onChange: (question: Asked) => void }) {
   const [answer, setAnswer] = useState(question.answer === undefined ? "" : String(question.answer));
   const [tolerance, setTolerance] = useState(String(question.tolerance));
   const field = "input input-bordered input-sm";
