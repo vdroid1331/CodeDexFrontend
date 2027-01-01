@@ -15,7 +15,7 @@ import useFilters from "../../hooks/useFilters";
 import useTitle from "../../hooks/useTitle";
 import { formatMinutes, fullTime, plural } from "../../utils/format";
 import { hasPremium } from "../../utils/premium";
-import { KIND_NAMES } from "./kinds";
+import { hasInterviewer, isOnlySent, KIND_NAMES } from "./kinds";
 
 function InterviewsPage() {
   useTitle("Practice interviews");
@@ -28,6 +28,13 @@ function InterviewsPage() {
     <main className="page">
       <h1>Practice interviews</h1>
       <p className="ws-muted mb-5 mt-1">A few problems you haven&apos;t solved yet, and a clock. No hints, no editorials.{ai?.isOn && " If you like, an AI interviewer asks about your ideas and your code."} In a system design interview, you design one system.</p>
+      <p className="mb-5">
+        Want the whole day?{" "}
+        <Link className="link font-semibold" to="/loops">
+          Interview loops
+        </Link>{" "}
+        have all rounds of a role or a company, and a report at the end.
+      </p>
       <Start />
       <p className="mt-4 text-sm">
         Many companies start with a quiz:{" "}
@@ -121,7 +128,7 @@ function Start() {
         </label>
         {options.kind !== "design" && (
           <label className="flex flex-col gap-1 text-sm">
-            Problems
+            {options.kind === "talk" ? "Questions" : "Problems"}
             <select className={select} value={options.count} onChange={(e) => set({ count: Number(e.target.value) })}>
               {Array.from({ length: MAX_INTERVIEW_PROBLEMS }, (_, i) => (
                 <option key={i} value={i + 1}>
@@ -142,7 +149,7 @@ function Start() {
             ))}
           </select>
         </label>
-        {options.kind === "design" ? null : isPremium ? (
+        {options.kind === "design" || !hasInterviewer(options.kind) ? null : isPremium ? (
           <label className="flex flex-col gap-1 text-sm">
             Company
             <select className={select} value={options.company ?? ""} onChange={(e) => set({ company: e.target.value || undefined })}>
@@ -197,7 +204,7 @@ function Row({ interview: { id, kind, minutes, company, startedAt, isRunning, pr
         </span>
         {isRunning && <span className="ws-chip ws-easy">Running</span>}
         <span className="ws-muted text-sm">
-          {kind === "design" ? (solvedCount > 0 ? "Answer sent" : "No answer") : `${solvedCount} of ${plural(problemCount, "problem")} solved`}
+          {kind === "design" ? (solvedCount > 0 ? "Answer sent" : "No answer") : isOnlySent(kind) ? `${solvedCount} of ${plural(problemCount, "question")} answered` : `${solvedCount} of ${plural(problemCount, "problem")} solved`}
         </span>
       </Link>
     </li>

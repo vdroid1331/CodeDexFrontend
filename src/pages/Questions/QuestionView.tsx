@@ -91,7 +91,7 @@ type AnsweringProps = {
   problem: Problem;
   question: Question;
   draft: AnswerDraft;
-  /** Of an interview about system design. The answer ends it */
+  /** Of an interview. The answer counts for it */
   interviewId?: string;
   /** False once its time is over */
   canSend?: boolean;
@@ -159,7 +159,7 @@ export function Answering({ problem: { _id, isArchived, tags }, question, draft,
           )}
         </div>
       )}
-      {attempt?.review && <Review attempt={attempt} />}
+      {attempt?.review && <Review attempt={attempt} hasCoaching={!interviewId} />}
       {isOver && !interviewId && (
         <button
           type="button"
@@ -187,8 +187,8 @@ function Result({ attempt: { isRight, isRevealed, isSolve } }: { attempt: Attemp
   );
 }
 
-/** Why it is so, or the model answer with the checklist. */
-export function Review({ attempt }: { attempt: Attempt }) {
+/** Why it is so, or the model answer with the checklist. There is no AI while an interview is running. */
+export function Review({ attempt, hasCoaching = true }: { attempt: Attempt; hasCoaching?: boolean }) {
   return (
     <>
       {attempt.review && (
@@ -198,7 +198,7 @@ export function Review({ attempt }: { attempt: Attempt }) {
         </section>
       )}
       {attempt.checklist && <AnswerChecklist key={attempt.id} attempt={attempt} checklist={attempt.checklist} />}
-      {attempt.answer.type === "written" && <Coaching key={`ai-${attempt.id}`} about={{ attemptId: attempt.id }} question={{ kind: "answer", attemptId: attempt.id }} what="Your answer goes" />}
+      {hasCoaching && attempt.answer.type === "written" && <Coaching key={`ai-${attempt.id}`} about={{ attemptId: attempt.id }} question={{ kind: "answer", attemptId: attempt.id }} what="Your answer goes" />}
     </>
   );
 }

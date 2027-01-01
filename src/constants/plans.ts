@@ -4,8 +4,8 @@ import type { ProblemListSummary } from "codedex-shared/contracts";
 const COVERS = import.meta.glob<string>("../assets/plans/**/*.svg", { eager: true, import: "default" });
 
 export const COMPANIES = "Companies";
-export const GROUPS = [COMPANIES, "Interview preparation", "Roles", "In-depth topics", "Software design", "Aptitude and CS basics", "AI and machine learning", "SQL, Pandas and JavaScript", "NeetCode", "Striver (takeUforward)"];
-const [, INTERVIEW, ROLES, TOPICS, DESIGN, BASICS, ML, LANGUAGES, NEETCODE, STRIVER] = GROUPS;
+export const GROUPS = [COMPANIES, "Interview preparation", "All rounds of an interview", "Roles", "In-depth topics", "Software design", "Aptitude and CS basics", "AI and machine learning", "SQL, Pandas and JavaScript", "NeetCode", "Striver (takeUforward)"];
+const [, INTERVIEW, LOOPS, ROLES, TOPICS, DESIGN, BASICS, ML, LANGUAGES, NEETCODE, STRIVER] = GROUPS;
 
 const PLANS: Record<string, { cover: string; group?: string }> = {
   "LeetCode 75": { cover: "leetcode-75", group: INTERVIEW },
@@ -14,6 +14,10 @@ const PLANS: Record<string, { cover: string; group?: string }> = {
   "Top 100 Liked": { cover: "top-100-liked", group: INTERVIEW },
   "Premium Algo 100": { cover: "premium-algo-100", group: INTERVIEW },
   "Behavioral and HR Interviews": { cover: "behavioral-and-hr", group: INTERVIEW },
+  "All Rounds in 30 Days": { cover: "all-rounds-in-30-days", group: LOOPS },
+  "Placement Season": { cover: "placement-season", group: LOOPS },
+  "All Rounds: Weekend Loop": { cover: "weekend-loop", group: LOOPS },
+  "All Rounds: Campus Placement": { cover: "campus-placement", group: LOOPS },
   "SDE Intern": { cover: "sde-intern", group: ROLES },
   "SDE 1": { cover: "sde-1", group: ROLES },
   "SDE 2": { cover: "sde-2", group: ROLES },
@@ -99,8 +103,12 @@ const PLANS: Record<string, { cover: string; group?: string }> = {
 /** The large cards at the top, in this order. */
 const FEATURED = ["LeetCode 75", "NeetCode 150", "Striver's A2Z Sheet", "SQL 50", "Build a Language Model", "Dynamic Programming", "30 Days of JavaScript", "Graph Theory", "First Steps"];
 
-/** Of "Google Interview", "Google Spring '23 High Frequency" and "Asked at Google". */
-export const companyOf = (title: string) => title.match(/^(.+?) (?:Interview|Spring '\d\d High Frequency)$/)?.[1] ?? title.match(/^Asked at (?!Many Companies$)(.+)$/)?.[1];
+/** Of "Google Interview", "Google Spring '23 High Frequency", "Asked at Google" and "All Rounds: Google SDE 1 (L3)". */
+export const companyOf = (title: string) =>
+  title.match(/^(.+?) (?:Interview|Spring '\d\d High Frequency)$/)?.[1] ?? title.match(/^Asked at (?!Many Companies$)(.+)$/)?.[1] ?? title.match(/^All Rounds: (.+?)(?: SDE [12].*| Graduate| on Campus|, by .+)$/)?.[1];
+
+/** The plan of a role has the same cover as that of all its rounds. */
+const roleOf = (title: string) => title.match(/^All Rounds: (.+)$/)?.[1] ?? "";
 
 const logoOf = (title: string) => {
   const company = companyOf(title);
@@ -109,7 +117,7 @@ const logoOf = (title: string) => {
 
 /** For companies without a logo here: their name. New ones can come with every update of the recent plans. */
 const nameCoverOf = (title: string) => {
-  const name = title.startsWith("Asked at ") && companyOf(title);
+  const name = /^(Asked at|All Rounds:) /.test(title) && companyOf(title);
   if (!name) return undefined;
   const text = name.replace(/[&<>]/g, (character) => `&#${character.charCodeAt(0)};`);
   const size = Math.min(44, Math.round(460 / name.length));
@@ -118,11 +126,11 @@ const nameCoverOf = (title: string) => {
   )}`;
 };
 
-export const groupOf = (title: string) => PLANS[title]?.group ?? (logoOf(title) ? COMPANIES : undefined);
+export const groupOf = (title: string) => PLANS[title]?.group ?? (PLANS[roleOf(title)] ? LOOPS : logoOf(title) || (roleOf(title) && companyOf(title)) ? COMPANIES : undefined);
 /** In the order from above. Others, such as those of companies, stay as they are. */
 export const inGroup = (plans: ProblemListSummary[], group: string | undefined) => {
   const titles = Object.keys(PLANS);
   return plans.filter(({ title }) => groupOf(title) === group).sort((a, b) => titles.indexOf(a.title) - titles.indexOf(b.title));
 };
-export const coverOf = (title: string) => logoOf(title) || nameCoverOf(title) || COVERS[`../assets/plans/${PLANS[title]?.cover ?? "other"}.svg`];
+export const coverOf = (title: string) => logoOf(title) || nameCoverOf(title) || COVERS[`../assets/plans/${(PLANS[title] ?? PLANS[roleOf(title)])?.cover ?? "other"}.svg`];
 export const pickFeatured = (plans: ProblemListSummary[]) => FEATURED.flatMap((title) => plans.find((plan) => plan.title === title) ?? []);

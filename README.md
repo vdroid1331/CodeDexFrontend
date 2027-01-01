@@ -32,6 +32,8 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `/contests`, `/contests/:id` | Contests, with their problems, standings and announcements |
 | `/contests/:id/problems/:problemId` | A problem in a contest, with the time that is left |
 | `/interviews`, `/interviews/:id` | Practice interviews: random problems and a clock, and afterwards a score |
+| `/loops`, `/loops/:slug` | All rounds of an interview for a role or a company, and where that was reported |
+| `/loops/runs/:id` | A loop of the user: start or skip the next round, and the report at the end |
 | `/interviews/:id/problems/:problemId` | A problem in an interview, without anything that helps |
 | `/tests`, `/tests/:id` | Timed tests: questions with one clock, and afterwards the marks and what was right |
 | `/pair/:roomId` | A problem that several users solve in the same editor |
@@ -142,6 +144,10 @@ Organizers work in `Admin/contest`.
 `src/api/interviews.ts` knows the server's clock, too. Code in an interview has drafts of its own, so it starts without what you wrote before.
 
 `During` (`src/pages/Description/during.ts`) is all that the editor knows about contests, interviews and rooms: what is sent along, the bar above the problem, and whether there is help.
+
+Questions about the user are in `TalkInterview.tsx`, and pages in `src/pages/Pages/PageProblem.tsx`, without the tabs that help. Neither has an interviewer.
+
+`src/pages/Loops` has the loops. A round opens the same pages as a practice interview or a timed test, and these lead back to the loop.
 
 ## Coding together
 

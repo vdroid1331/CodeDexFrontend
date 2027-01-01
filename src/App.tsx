@@ -34,6 +34,9 @@ const InterviewsPage = lazy(() => import("./pages/Interviews/InterviewsPage"));
 const LearnPage = lazy(() => import("./pages/Learn/LearnPage"));
 const ListPage = lazy(() => import("./pages/Practice/ListPage"));
 const ListsPage = lazy(() => import("./pages/Practice/ListsPage"));
+const LoopPage = lazy(() => import("./pages/Loops/LoopPage"));
+const LoopRunPage = lazy(() => import("./pages/Loops/LoopRunPage"));
+const LoopsPage = lazy(() => import("./pages/Loops/LoopsPage"));
 const NewPostPage = lazy(() => import("./pages/Discuss/WritePostPage").then(({ NewPostPage }) => ({ default: NewPostPage })));
 const NotesPage = lazy(() => import("./pages/Practice/NotesPage"));
 const NotificationsPage = lazy(() => import("./pages/Account/NotificationsPage"));
@@ -116,6 +119,8 @@ function App() {
                 <Route path="/roadmaps/:slug" element={<RoadmapPage />} />
                 <Route path="/projects" element={<ProjectsPage />} />
                 <Route path="/projects/:slug" element={<ProjectPage />} />
+                <Route path="/loops" element={<LoopsPage />} />
+                <Route path="/loops/:slug" element={<LoopPage />} />
                 <Route path="/contests" element={<ContestsPage />} />
                 <Route path="/contests/:id" element={<ContestPage />} />
                 <Route path="/ratings" element={<RatingsPage />} />
@@ -132,6 +137,7 @@ function App() {
                 <Route element={<RequireUser />}>
                   <Route path="/interviews" element={<InterviewsPage />} />
                   <Route path="/interviews/:id" element={<InterviewPage />} />
+                  <Route path="/loops/runs/:id" element={<LoopRunPage />} />
                   <Route path="/tests" element={<TestsPage />} />
                   <Route path="/tests/:id" element={<TestPage />} />
                   <Route path="/stories" element={<StoriesPage />} />

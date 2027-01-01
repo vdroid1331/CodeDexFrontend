@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { lazy, Suspense } from "react";
 import { Navigate, useParams } from "react-router";
 
 import { interviewQuery } from "../../api/interviews";
@@ -10,6 +11,9 @@ import InterviewBar from "../Description/InterviewBar";
 import { Solve, Waiting } from "../Description/ProblemPage";
 import problemName from "../../utils/problemName";
 import DesignInterview from "./DesignInterview";
+import TalkInterview from "./TalkInterview";
+
+const PageProblem = lazy(() => import("../Pages/PageProblem"));
 
 /** A problem of an interview: the same editor, but without help, and what is submitted counts for the interview. */
 function InterviewProblemPage() {
@@ -23,6 +27,14 @@ function InterviewProblemPage() {
   if (user === null) return <Navigate to={loginPath(`/interviews/${id}/problems/${problemId}`)} replace />;
   if (!problem || !interview) return <Waiting back={back} error={interviewError ?? problemError} onRetry={() => Promise.all([loadInterview(), loadProblem()])} />;
   if (problem.question?.type === "design") return <DesignInterview key={`${id}.${problem._id}`} interview={interview} problem={problem} question={problem.question} />;
+  if (problem.question?.type === "page") {
+    return (
+      <Suspense fallback={<p className="p-8">Loading…</p>}>
+        <PageProblem key={`${id}.${problem._id}`} problem={problem} question={problem.question} interview={interview} />
+      </Suspense>
+    );
+  }
+  if (problem.question) return <TalkInterview key={`${id}.${problem._id}`} interview={interview} problem={problem} question={problem.question} />;
   return (
     <Solve
       key={`${id}.${problem._id}`}
