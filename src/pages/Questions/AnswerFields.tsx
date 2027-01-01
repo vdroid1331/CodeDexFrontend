@@ -74,7 +74,7 @@ function AnswerFields({ question, value, onChange, review, results }: AnswerFiel
   if (!onChange) return <div className="ws-block !max-h-none !font-sans">{text}</div>;
   return (
     <textarea
-      className="ws-block ws-input !max-h-none min-h-72 !font-sans"
+      className="ws-block ws-input !max-h-none !min-h-72 !font-sans"
       aria-label="Your answer"
       placeholder="Write your answer. Then you see a model answer and a checklist."
       maxLength={MAX_ANSWER_LENGTH}

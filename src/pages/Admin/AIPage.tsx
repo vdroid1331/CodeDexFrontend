@@ -8,7 +8,7 @@ import { Failure, Loading } from "../../components/States";
 import useTitle from "../../hooks/useTitle";
 
 const number = (value: number) => value.toLocaleString("en");
-const KINDS = { explain: "Explanations", hints: "Hints", review: "Code reviews", interview: "Answers of the interviewer", rubric: "Feedback on interviews", tests: "Ideas for tests", draft: "Drafts of problems", match: "Compared solutions" };
+const KINDS = { explain: "Explanations", hints: "Hints", review: "Code reviews", answer: "Written answers", story: "Stories for interviews", interview: "Answers of the interviewer", rubric: "Feedback on interviews", tests: "Ideas for tests", draft: "Drafts of problems", match: "Compared solutions" };
 
 function Usage({ usage: { models, kinds, embedding, perUser, perMinute, promptVersion, resetsAt } }: { usage: AIUsage }) {
   return (
