@@ -39,7 +39,7 @@ test("an SQL interview, then premium with a test payment, and companies", async 
   await expect(page.getByText("2 free interviews left")).toBeVisible();
 
   // Practicing starts without the code of the interview
-  await page.goto(`/problems/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`);
+  await page.goto(`/problems/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "")}`);
   await expect(editor(page)).toContainText("Write your query here");
 
   // The other two languages

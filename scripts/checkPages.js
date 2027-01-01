@@ -20,7 +20,7 @@ const problemJobs = sources.filter(isWanted).flatMap(({ title, question: { libra
   const job = (name, files, hasToPass) => ({ title, name, page: { library, setup, files }, tests, hasToPass });
   return [job("solution", solution, true), job("what users start with", files, false), ...traps.map(({ name, files }) => job(`trap: ${name}`, files, false))];
 });
-const projectJobs = projects.filter((project) => project.workspace && isWanted(project)).flatMap(({ title, workspace: { files, setup, solution }, milestones }) =>
+const projectJobs = projects.filter((project) => project.kind === "browser" && isWanted(project)).flatMap(({ title, workspace: { files, setup, solution }, milestones }) =>
   milestones.flatMap(({ id, tests }) => [
     { title, name: `${id}, solution`, page: { workspace: solution, setup }, tests, hasToPass: true },
     { title, name: `${id}, what users start with`, page: { workspace: files, setup }, tests, hasToPass: false },
