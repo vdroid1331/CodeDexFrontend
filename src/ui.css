@@ -2020,6 +2020,30 @@ fieldset:disabled .answer-option {
   background: var(--good);
 }
 
+/* A milestone of a project opens below its title */
+.milestone > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.milestone > summary::-webkit-details-marker {
+  display: none;
+}
+
+.milestone-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.milestone-item .ws-statement {
+  min-width: 0;
+}
+
 .learn-article .ws-statement {
   line-height: 1.7;
 }

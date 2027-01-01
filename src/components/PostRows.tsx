@@ -32,8 +32,8 @@ function PostRows({ posts, isBelowProblem, onOpen }: PostRowsProps) {
   return (
     <ul className="row-list">
       {posts.map((post) => {
-        const { id, title, problem, language, tags, job, excerpt, authorName, createdAt, score, commentCount, isHidden } = post;
-        const chips = [!isBelowProblem && sectionOf(post), language && languageName(language), !isBelowProblem && problem && problemName(problem), ...tags].filter((chip) => typeof chip === "string");
+        const { id, title, problem, language, tags, job, project, excerpt, authorName, createdAt, score, commentCount, isHidden } = post;
+        const chips = [!isBelowProblem && sectionOf(post), language && languageName(language), !isBelowProblem && problem && problemName(problem), project?.title, ...tags].filter((chip) => typeof chip === "string");
         return (
           <li key={id}>
             {row(

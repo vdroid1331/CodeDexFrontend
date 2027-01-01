@@ -20,6 +20,7 @@ export const TOPICS: Record<PostTopic, Topic> = {
   },
   career: { name: "Career", icon: "compass", text: "Jobs, resumes and decisions", template: "" },
   study: { name: "Study", icon: "editorial", text: "Plans and what helped you learn", template: "" },
+  project: { name: "Projects", icon: "code", text: "What others have built", template: "## What it does\n\n\n\n## What was hard\n\n\n\n## What I would do differently\n\n" },
   general: { name: "General", icon: "comment", text: "Everything else", template: "" },
   feedback: { name: "Feedback", icon: "megaphone", text: "What CodeDex could do better", template: "" },
 };

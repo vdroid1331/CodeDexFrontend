@@ -3,14 +3,14 @@ import { ARTICLE_TOPICS } from "codedex-shared/contracts";
 import { useState } from "react";
 import { Link } from "react-router";
 
-import { articlesQuery, roadmapsQuery } from "../../api/learn";
+import { articlesQuery, projectsQuery, roadmapsQuery } from "../../api/learn";
 import { useUser } from "../../api/session";
 import Pagination from "../../components/Pagination";
 import { Empty, Failure, Loading } from "../../components/States";
 import useFilters from "../../hooks/useFilters";
 import useTitle from "../../hooks/useTitle";
 import { plural } from "../../utils/format";
-import { ArticleRows, Progress } from "./parts";
+import { ArticleRows, Progress, ProjectCards } from "./parts";
 
 function LearnPage() {
   useTitle("Learn");
@@ -18,9 +18,10 @@ function LearnPage() {
     <main className="page flex flex-col gap-9">
       <div>
         <h1>Learn</h1>
-        <p className="ws-muted mt-2">Roadmaps say what comes next. Articles explain it, and each has a few questions at the end.</p>
+        <p className="ws-muted mt-2">Roadmaps say what comes next. Articles explain it, and projects put it to use.</p>
       </div>
       <Roadmaps />
+      <Projects />
       <Articles />
     </main>
   );
@@ -56,6 +57,23 @@ function Roadmaps() {
           <Pagination page={page} totalPages={data.pagination.totalPages} onChange={setPage} />
         </>
       )}
+    </section>
+  );
+}
+
+/** The first few. All of them have a page of their own. */
+function Projects() {
+  const user = useUser();
+  const { data, error, refetch } = useQuery(projectsQuery(user === null ? null : user?.id, { page: 1, limit: 6 }));
+  return (
+    <section aria-label="Projects">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2>Projects</h2>
+        <Link className="link text-sm" to="/projects">
+          {data ? `All ${data.pagination.total} projects` : "All projects"}
+        </Link>
+      </div>
+      {data ? <ProjectCards projects={data.projects} /> : error ? <Failure error={error} onRetry={refetch} /> : <Loading rows={3} />}
     </section>
   );
 }
