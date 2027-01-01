@@ -37,7 +37,7 @@ function Results({ validation }: { validation: NonNullable<AdminProblem["validat
 
 const QUESTIONS: Record<ProblemStatus, { title: string; confirm: string; text: string }> = {
   published: { title: "Publish this version", confirm: "Publish", text: "Everyone sees it at once, and new submissions are judged with its tests. Old submissions keep their verdict until you judge them again." },
-  reserved: { title: "Reserve it for a contest", confirm: "Reserve", text: "It stays a secret, but can be added to a contest. Everyone sees it once that contest is over." },
+  reserved: { title: "Reserve it for a contest", confirm: "Reserve", text: "It stays a secret, but can be added to a contest. Once that contest is over, it gets its number and everyone sees it." },
   archived: { title: "Archive this problem", confirm: "Archive", text: "It leaves the list and takes no more submissions. The old ones stay, and you can publish it again." },
   review: { title: "Ask for a review", confirm: "Ask for a review", text: "An admin can then publish it." },
   draft: { title: "Back to a draft", confirm: "Back to a draft", text: "It leaves the list of problems that wait for a review." },
