@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import compile from "../../frame/compile";
-import { type Page, SANDBOX, toDocument } from "../../frame/document";
+import { type AnyPage, SANDBOX, toDocument } from "../../frame/document";
 import { type Log, newToken, readMessage } from "../../frame/runTests";
 import { readSaved, save } from "../../utils/storage";
 
@@ -20,23 +20,21 @@ const WIDTHS = [
 
 type Drawn = { html: string; token: string };
 
-/** Shows the page of a user as it is now, in a frame that can't reach anything else. */
-function Preview({ page }: { page: Page }) {
+/** Shows the page of a user as it is now. `page` has to stay the same object until something changes. It is in a frame that can't reach anything else. */
+function Preview({ page }: { page: AnyPage }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [drawn, setDrawn] = useState<Drawn | null>(null);
   const [logs, setLogs] = useState<Log[]>([]);
   const [width, setWidth] = useState(0);
   const [stopped, setStopped] = useState<string | null>(() => (readSaved(BUSY) ? "This page has stopped the browser the last time. Is there a loop that never ends?" : null));
   const isFirst = useRef(true);
-  const { library, setup, files } = page;
-  const { html, css, js } = files;
   const isPaused = stopped !== null;
 
   useEffect(() => {
     if (isPaused) return;
     let isOld = false;
     const draw = async () => {
-      const compiled = await compile({ library, setup, files: { js } });
+      const compiled = await compile(page);
       if (isOld) return;
       setLogs([]);
       if ("error" in compiled) {
@@ -46,7 +44,7 @@ function Preview({ page }: { page: Page }) {
       }
       const token = newToken();
       save(BUSY, true);
-      setDrawn({ token, html: toDocument({ library, setup, files: { html, css, js } }, { ...compiled, token }) });
+      setDrawn({ token, html: toDocument({ ...compiled, token }) });
     };
     const timer = setTimeout(draw, isFirst.current ? 0 : WAIT_MS);
     isFirst.current = false;
@@ -54,7 +52,7 @@ function Preview({ page }: { page: Page }) {
       isOld = true;
       clearTimeout(timer);
     };
-  }, [library, setup, html, css, js, isPaused]);
+  }, [page, isPaused]);
 
   const token = drawn?.token;
   useEffect(() => {

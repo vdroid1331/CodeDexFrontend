@@ -1,16 +1,15 @@
-import type { PageFiles } from "codedex-shared/contracts";
+import type { PageFiles, WorkspaceFiles } from "codedex-shared/contracts";
 
+import type { Ready } from "./compile";
 import inside from "./inside.js?raw";
 
 /** What is drawn or tested in a frame. */
 export type Page = { library: "none" | "react"; files: PageFiles; setup: string };
-type FrameOptions = {
+/** Many files, which begin with index.html. */
+export type AnyPage = Page | { workspace: WorkspaceFiles; setup: string };
+type FrameOptions = Ready & {
   /** Marks the messages of this frame */
   token: string;
-  /** The JavaScript of the user, as browsers understand it */
-  code: string;
-  /** The libraries, as text */
-  libraries: string[];
   /** The code of a test. Without it, users look at the page */
   test?: string;
 };
@@ -27,8 +26,8 @@ export const SANDBOX = "allow-scripts allow-forms";
 const inScript = (text: string) => text.replace(/<(?=\/script|!--)/gi, "\\x3C");
 const inStyle = (text: string) => text.replace(/<(?=\/style)/gi, "\\3C ");
 
-export function toDocument({ library, files, setup }: Page, { token, code, libraries, test }: FrameOptions) {
-  const config = { token, library, setup, code, test, isTest: test !== undefined };
+export function toDocument({ page: { library, files, setup }, token, code, libraries, modules, entries, test }: FrameOptions) {
+  const config = { token, library, setup, code, modules, entries, test, isTest: test !== undefined };
   return `<!doctype html>
 <html lang="en">
 <head>

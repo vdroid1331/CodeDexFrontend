@@ -59,7 +59,7 @@ function PostView({ post, onDeleted }: { post: Post; onDeleted: () => void }) {
         </div>
         {isHidden && <p className="ws-warn mb-4">A moderator has hidden this post, so others can't see it.</p>}
         {job && <JobFacts job={job} />}
-        {project && <ProjectFacts project={project} />}
+        {project && <ProjectFacts postId={id} project={project} />}
         <UserText markdown={body} />
         <div className="mt-5 flex flex-wrap items-center gap-1">
           <Votes target={target} score={score} myVote={myVote} isOwn={isOwn} />
