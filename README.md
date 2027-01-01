@@ -19,6 +19,7 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `npm run dev` | Development server |
 | `npm run build` | Type check and production build |
 | `npm run lint` | ESLint |
+| `npm run check:pages` | Checks the problems about pages in `../code-dex-problem-service` in the installed Chrome: solutions have to pass, and typical mistakes have to fail. `npm run check:pages -- stars` only checks those with "stars" in their title, and `LOUD=1` also says why something failed |
 | `npm run test:e2e` | Tests in the installed Chrome. They need the whole system, with its test payments: `E2E_URL` and `E2E_MAIL_URL` say where, if not at http://localhost:8080 and http://localhost:8025. The admin and contest tests use Docker Compose to make an admin and to move a contest in time, in `../codedex-infra`, or in `E2E_INFRA` |
 
 ## Pages
@@ -27,7 +28,7 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 |---|---|
 | `/` | What CodeDex is for guests. For users: study plans, topics, the daily problem, what to solve next, a calendar and the latest posts |
 | `/problems` | All problems, with search, filters and what you solved |
-| `/problems/:slug` | One problem, with the editor, or a question with options, a number, a text or the steps of a system design |
+| `/problems/:slug` | One problem, with the editor, or a question with options, a number, a text or the steps of a system design, or a page to write, with its preview and tests |
 | `/contests`, `/contests/:id` | Contests, with their problems, standings and announcements |
 | `/contests/:id/problems/:problemId` | A problem in a contest, with the time that is left |
 | `/interviews`, `/interviews/:id` | Practice interviews: random problems and a clock, and afterwards a score |
@@ -89,6 +90,16 @@ Some questions have other numbers for each user and day (`question.day`). After 
 `components/Chart.tsx` draws the `chart` blocks of a statement, with HTML and SVG and no library. The values are next to the marks, or shown after a tap where there is no room, and below is a table with the same numbers. The colors are `--series-1` to `--series-6` in `src/theme.css`: they were chosen for each theme so that people with color blindness can tell them apart.
 
 What is typed but not sent stays in the browser. In a test, `useTestAnswers` sends each change to the server a moment later, so a test goes on after a reload or on another device.
+
+## Problems about pages
+
+`src/pages/Pages` has the editor for HTML, CSS and JavaScript, the preview and the tests. Both are drawn in a frame of `src/frame`:
+
+- `document.ts` puts the files together. JSX is compiled by [Sucrase](https://github.com/alangpierce/sucrase), and React comes as text, because the frame can't load anything.
+- `inside.js` runs in the frame before the code of users. It has what tests need, such as `click`, `type` and `box`, answers requests that a test expects, and can move the clock.
+- `runTests.ts` starts a new frame for each test, so none sees what another one left.
+
+The frame has `sandbox="allow-scripts allow-forms"` and a strict Content Security Policy: no cookies, storage, network or access to the page around it. A loop without an end is stopped after some seconds. Chrome runs such a frame as a process of its own. In a browser that doesn't, the tab can hang: after a reload, the preview waits until it is asked to draw.
 
 ## System design
 

@@ -1,7 +1,9 @@
-// Monaco from our own bundle instead of a CDN, with only the languages the judge knows
+// Monaco from our own bundle instead of a CDN, with only the languages that solutions can have
 import "monaco-editor/features/register.all.js";
 import "monaco-editor/languages/definitions/cpp/register.js";
+import "monaco-editor/languages/definitions/css/register.js";
 import "monaco-editor/languages/definitions/go/register.js";
+import "monaco-editor/languages/definitions/html/register.js";
 import "monaco-editor/languages/definitions/java/register.js";
 import "monaco-editor/languages/definitions/javascript/register.js";
 import "monaco-editor/languages/definitions/mysql/register.js";

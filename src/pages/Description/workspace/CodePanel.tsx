@@ -12,8 +12,9 @@ import LoadedNotice from "../../../components/LoadedNotice";
 import type { Pair } from "../../../hooks/usePairRoom";
 import type { Solution } from "../../../hooks/useSolution";
 import Icon from "../../../components/Icon";
-import useMenu from "../../../hooks/useMenu";
-import { EditorSettings, FONT_SIZES, TAB_SIZES, THEMES } from "../../../hooks/useEditorSettings";
+import type { EditorSettings } from "../../../hooks/useEditorSettings";
+import editorOptions from "./editorOptions";
+import SettingsMenu from "./SettingsMenu";
 
 type CodePanelProps = {
   /** If the code belongs to a room */
@@ -117,28 +118,7 @@ function CodePanel(props: CodePanelProps) {
           loading={<span className="ws-muted">Loading the editor…</span>}
           onMount={onMount}
           onChange={(value) => solution.setCode(value ?? "")}
-          options={{
-            fontSize: settings.fontSize,
-            lineHeight: 1.6,
-            fontFamily: "'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace",
-            tabSize: settings.tabSize,
-            detectIndentation: false,
-            wordWrap: settings.wordWrap ? "on" : "off",
-            minimap: { enabled: false },
-            automaticLayout: true,
-            scrollBeyondLastLine: false,
-            smoothScrolling: true,
-            cursorSmoothCaretAnimation: "on",
-            bracketPairColorization: { enabled: true },
-            guides: { indentation: settings.scopeLines, bracketPairs: settings.scopeLines && "active" },
-            padding: { top: 12, bottom: 12 },
-            lineNumbersMinChars: 3,
-            scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10 },
-            overviewRulerLanes: 0,
-            hideCursorInOverviewRuler: true,
-            fixedOverflowWidgets: true,
-            ariaLabel: "Code editor",
-          }}
+          options={{ ...editorOptions(settings), ariaLabel: "Code editor" }}
         />
       </div>
 
@@ -184,68 +164,6 @@ function usePairEditor(editor: editor.IStandaloneCodeEditor | null, pair: Pair |
       binding.destroy();
     };
   }, [editor, doc, awareness, language]);
-}
-
-type SettingsMenuProps = { settings: EditorSettings; onChange: (changes: Partial<EditorSettings>) => void };
-
-function SettingsMenu({ settings, onChange }: SettingsMenuProps) {
-  const { isOpen, setIsOpen, root } = useMenu();
-
-  return (
-    <div ref={root} className="relative">
-      <button
-        className="ws-icon-button"
-        title="Editor settings"
-        aria-label="Editor settings"
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen(!isOpen)}
-      >
-        <Icon name="settings" />
-      </button>
-      {isOpen && (
-        <div className="ws-menu" role="group" aria-label="Editor settings">
-          <label>
-            Theme
-            <select className="ws-select" value={settings.theme} onChange={(e) => onChange({ theme: e.target.value })}>
-              {THEMES.map(({ value, name }) => (
-                <option key={value} value={value}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Font size
-            <select className="ws-select" value={settings.fontSize} onChange={(e) => onChange({ fontSize: Number(e.target.value) })}>
-              {FONT_SIZES.map((size) => (
-                <option key={size} value={size}>
-                  {size} px
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Tab size
-            <select className="ws-select" value={settings.tabSize} onChange={(e) => onChange({ tabSize: Number(e.target.value) })}>
-              {TAB_SIZES.map((size) => (
-                <option key={size} value={size}>
-                  {size} spaces
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Wrap long lines
-            <input type="checkbox" checked={settings.wordWrap} onChange={(e) => onChange({ wordWrap: e.target.checked })} />
-          </label>
-          <label>
-            Scope lines
-            <input type="checkbox" checked={settings.scopeLines} onChange={(e) => onChange({ scopeLines: e.target.checked })} />
-          </label>
-        </div>
-      )}
-    </div>
-  );
 }
 
 export default CodePanel;

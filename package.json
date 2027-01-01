@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check:pages": "node scripts/checkPages.js"
   },
   "dependencies": {
     "@excalidraw/excalidraw": "^0.18.1",
@@ -28,6 +29,7 @@
     "react-router": "^7.18.8",
     "remark-gfm": "^4.0.1",
     "socket.io-client": "^4.8.4",
+    "sucrase": "^3.35.1",
     "y-monaco": "^0.1.6",
     "y-protocols": "^1.0.7",
     "yjs": "^13.6.33"
