@@ -30,10 +30,10 @@ test("a contest with a copied solution, from the draft to the ratings and a virt
   const bobName = await register(bob);
   await makeAdmin(admin, adminName);
 
-  // A problem that nobody knows, like after "Reserve for a contest". Without a number, because each can only be there once
+  // A problem that nobody knows, like after "Reserve for a contest". Its number is far from those of the others
   const secret = `Secret sum ${Date.now()}`;
   const slug = secret.toLowerCase().replaceAll(" ", "-");
-  const problemId = mongo("codedex_problems", `const { _id, number, ...rest } = db.problems.findOne({ slug: "maximum-subarray" }); print(db.problems.insertOne({ ...rest, title: "${secret}", slug: "${slug}", status: "reserved" }).insertedId.toString())`).trim();
+  const problemId = mongo("codedex_problems", `const { _id, ...rest } = db.problems.findOne({ slug: "maximum-subarray" }); print(db.problems.insertOne({ ...rest, title: "${secret}", slug: "${slug}", number: ${900000 + (Date.now() % 100000)}, status: "reserved" }).insertedId.toString())`).trim();
   expect((await ann.request.get(`/api/v1/problems/${slug}`)).status()).toBe(404);
 
   const title = `Weekly ${Date.now()}`;
