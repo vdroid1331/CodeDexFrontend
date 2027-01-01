@@ -2,9 +2,13 @@ import { expect, test } from "@playwright/test";
 
 import { button, editor, inContainer, register, write } from "./helpers";
 
-/** Any daily problem can come up, so the answer is from the sample problems. */
-const solutionOf = (title: string): string[] =>
-  JSON.parse(inContainer("problem", "node", "-e", "const { solutions } = require('./scripts/problems').find(({ problem }) => problem.title === process.argv[1]); console.log(JSON.stringify(solutions.SQL ? ['PostgreSQL', solutions.SQL] : solutions.BASH ? ['Bash', solutions.BASH] : ['Python', solutions.PYTHON]))", title));
+/** Any daily problem can come up, so the answer is from the sample problems. Their languages are named as in the editor. */
+const SOLUTION = `
+  const { LANGUAGE_INFO } = require('codedex-shared/contracts');
+  const { solutions } = ['problems', 'tables', 'backend'].flatMap(name => require('./scripts/' + name)).find(({ problem }) => problem.title === process.argv[1]);
+  const language = ['SQL', 'BASH', 'PYTHON'].find(name => solutions[name]) ?? Object.keys(solutions)[0];
+  console.log(JSON.stringify([LANGUAGE_INFO[language].name, solutions[language]]))`;
+const solutionOf = (title: string): string[] => JSON.parse(inContainer("problem", "node", "-e", SOLUTION, title));
 
 test("coins for a visit and the daily problem, and a month of premium for them", async ({ page, browser }) => {
   const errors: string[] = [];
