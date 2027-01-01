@@ -4,8 +4,8 @@ import type { ProblemListSummary } from "codedex-shared/contracts";
 const COVERS = import.meta.glob<string>("../assets/plans/**/*.svg", { eager: true, import: "default" });
 
 export const COMPANIES = "Companies";
-export const GROUPS = [COMPANIES, "Interview preparation", "In-depth topics", "Software design", "Aptitude and CS basics", "AI and machine learning", "SQL, Pandas and JavaScript", "NeetCode", "Striver (takeUforward)"];
-const [, INTERVIEW, TOPICS, DESIGN, BASICS, ML, LANGUAGES, NEETCODE, STRIVER] = GROUPS;
+export const GROUPS = [COMPANIES, "Interview preparation", "Roles", "In-depth topics", "Software design", "Aptitude and CS basics", "AI and machine learning", "SQL, Pandas and JavaScript", "NeetCode", "Striver (takeUforward)"];
+const [, INTERVIEW, ROLES, TOPICS, DESIGN, BASICS, ML, LANGUAGES, NEETCODE, STRIVER] = GROUPS;
 
 const PLANS: Record<string, { cover: string; group?: string }> = {
   "LeetCode 75": { cover: "leetcode-75", group: INTERVIEW },
@@ -14,6 +14,9 @@ const PLANS: Record<string, { cover: string; group?: string }> = {
   "Top 100 Liked": { cover: "top-100-liked", group: INTERVIEW },
   "Premium Algo 100": { cover: "premium-algo-100", group: INTERVIEW },
   "Behavioral and HR Interviews": { cover: "behavioral-and-hr", group: INTERVIEW },
+  "Data Engineer": { cover: "data-engineer", group: ROLES },
+  "Data Analyst": { cover: "data-analyst", group: ROLES },
+  "AI Engineer": { cover: "ai-engineer", group: ROLES },
   "NeetCode 150": { cover: "neetcode-150", group: NEETCODE },
   "NeetCode 250": { cover: "neetcode-250", group: NEETCODE },
   "Striver's A2Z Sheet": { cover: "striver-a2z", group: STRIVER },

@@ -4,7 +4,7 @@ import { button, editor, inContainer, register, write } from "./helpers";
 
 /** Interviews choose a problem at random, so the answer comes from the sample problems. */
 const solutionOf = (title: string): string =>
-  inContainer("problem", "node", "-e", "console.log(require('./scripts/problems').find(({ problem }) => problem.title === process.argv[1]).solutions.SQL)", title);
+  inContainer("problem", "node", "-e", "console.log([...require('./scripts/problems'), ...require('./scripts/tables')].find(({ problem }) => problem.title === process.argv[1]).solutions.SQL)", title);
 
 test("an SQL interview, then premium with a test payment, and companies", async ({ page }) => {
   const errors: string[] = [];

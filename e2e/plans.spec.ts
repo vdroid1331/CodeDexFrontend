@@ -46,3 +46,17 @@ test("a long study plan has sections that open and close", async ({ page }) => {
   await page.getByRole("link", { name: "Start", exact: true }).click();
   await expect(page).toHaveURL(/\/problems\//);
 });
+
+test("a role has a plan that mixes code, tables and questions", async ({ page }) => {
+  await page.goto("/lists");
+  const roles = page.getByRole("region", { name: "Roles" });
+  await expect(roles.getByRole("link", { name: /^Data (Engineer|Analyst)/ })).toHaveCount(2);
+  await roles.getByRole("link", { name: /^AI Engineer/ }).click();
+  await expect(page.getByRole("heading", { name: "AI Engineer" })).toBeVisible();
+  await page.getByRole("link", { name: /What Is a Token\?/ }).click();
+  await expect(page.getByText("A language model reads and writes tokens.")).toBeVisible();
+  await expect(page.getByText("Often a part of a word")).toBeVisible();
+
+  await page.goto("/problems/an-agent-in-a-loop");
+  await expect(page.getByText("a model is shown by its fixed replies")).toBeVisible();
+});
