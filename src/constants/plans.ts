@@ -13,6 +13,7 @@ const PLANS: Record<string, { cover: string; group?: string }> = {
   "Blind 75": { cover: "blind-75", group: INTERVIEW },
   "Top 100 Liked": { cover: "top-100-liked", group: INTERVIEW },
   "Premium Algo 100": { cover: "premium-algo-100", group: INTERVIEW },
+  "Behavioral and HR Interviews": { cover: "behavioral-and-hr", group: INTERVIEW },
   "NeetCode 150": { cover: "neetcode-150", group: NEETCODE },
   "NeetCode 250": { cover: "neetcode-250", group: NEETCODE },
   "Striver's A2Z Sheet": { cover: "striver-a2z", group: STRIVER },

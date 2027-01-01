@@ -41,6 +41,8 @@ const PremiumPage = lazy(() => import("./pages/Premium/PremiumPage"));
 const ProfilePage = lazy(() => import("./pages/Profile/ProfilePage"));
 const RatingsPage = lazy(() => import("./pages/Contests/RatingsPage"));
 const SettingsPage = lazy(() => import("./pages/Account/SettingsPage"));
+const StoriesPage = lazy(() => import("./pages/Stories/StoriesPage"));
+const StoryPage = lazy(() => import("./pages/Stories/StoryPage"));
 const SubmissionPage = lazy(() => import("./pages/Submissions/SubmissionPage"));
 const SubmissionsPage = lazy(() => import("./pages/Submissions/SubmissionsPage"));
 const TestPage = lazy(() => import("./pages/Questions/TestPage"));
@@ -120,6 +122,9 @@ function App() {
                   <Route path="/interviews/:id" element={<InterviewPage />} />
                   <Route path="/tests" element={<TestsPage />} />
                   <Route path="/tests/:id" element={<TestPage />} />
+                  <Route path="/stories" element={<StoriesPage />} />
+                  <Route path="/stories/new" element={<StoryPage />} />
+                  <Route path="/stories/:id" element={<StoryPage />} />
                   <Route path="/submissions" element={<SubmissionsPage />} />
                   <Route path="/submissions/:id" element={<SubmissionPage />} />
                   <Route path="/lists/:id/edit" element={<EditListPage />} />

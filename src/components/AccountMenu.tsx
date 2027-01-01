@@ -46,6 +46,9 @@ function AccountMenu({ className = "btn btn-ghost btn-sm" }: { className?: strin
           <Link to="/tests">Timed tests</Link>
         </li>
         <li>
+          <Link to="/stories">Stories</Link>
+        </li>
+        <li>
           <Link to="/problems?bookmarked=true">Bookmarks</Link>
         </li>
         <li>

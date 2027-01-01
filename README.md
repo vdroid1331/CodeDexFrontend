@@ -37,6 +37,7 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `/premium` | What premium has, the plans and your orders |
 | `/ratings` | The best users in contests |
 | `/lists`, `/lists/:id`, `/lists/:id/edit` | Study plans as cards with covers, such as LeetCode 75, NeetCode 150, Striver's A2Z and those for interviews at companies, and lists from others and your own. "Asked recently" has what companies asked in the last six months, with a table of the topics. The page of a plan has its sections to open, your progress and similar plans |
+| `/stories`, `/stories/new`, `/stories/:id` | Your own stories for interviews, in the STAR form, and which questions they answer. Nobody else can read them. On a question about behavior, one click takes a story as the answer |
 | `/notes` | Your notes about problems |
 | `/coins` | How to earn coins, the store, and what was earned and spent |
 | `/discuss`, `/discuss/:id`, `/discuss/new`, `/discuss/:id/edit` | Posts by topic, such as interviews and compensation, questions and solutions, with votes, comments and replies |
@@ -69,7 +70,7 @@ What users write is Markdown. `components/UserText.tsx` shows HTML as text and l
 
 The **Hints** tab of a problem has three hints that are opened one by one. After a submission, there is **Explain my failure** or **Review my code**, also on its page. All of them say who sees the code and how many requests are left. Without a configured model, or when an admin has turned it off, the buttons aren't there.
 
-`useAIFeedback` asks, and waits for the answer from the socket. It also asks the server now and then, in case the connection was lost.
+`AIFeedback.tsx` is about code, and `Coaching.tsx` about written answers and stories. Nothing is sent before a user clicks, and the note below the button says to whom. `useAIFeedback` asks, and waits for the answer from the socket. It also asks the server now and then, in case the connection was lost.
 
 ## Similar problems
 

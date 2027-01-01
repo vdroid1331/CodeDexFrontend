@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type Answer, type Attempt, type AttemptSummary, isEmptyDesign } from "codedex-shared/contracts";
+import { type Answer, type Attempt, type AttemptSummary, isEmptyDesign, MAX_ANSWER_LENGTH } from "codedex-shared/contracts";
 import { type FormEvent, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
@@ -9,6 +9,7 @@ import { forgetSubmissions } from "../../api/queries";
 import { attemptQuery, attemptsQuery, revealAnswer, saveChecklist, sendAnswer } from "../../api/questions";
 import { useUser } from "../../api/session";
 import Checklist from "../../components/Checklist";
+import Coaching from "../../components/Coaching";
 import Companies from "../../components/Companies";
 import DifficultyChip from "../../components/DifficultyChip";
 import Icon from "../../components/Icon";
@@ -27,6 +28,7 @@ import { ProblemDiscussion } from "../Description/ProblemPosts";
 import ProblemNavigation from "../Description/list/ProblemNavigation";
 import Tabs from "../Description/workspace/Tabs";
 import AnswerFields from "./AnswerFields";
+import YourStories from "./YourStories";
 
 const TABS = [
   { id: "question", name: "Question", icon: "question" },
@@ -34,6 +36,9 @@ const TABS = [
   { id: "discuss", name: "Discuss", icon: "comment" },
   { id: "notes", name: "Notes", icon: "edit" },
 ] as const;
+
+/** Of questions that a story from the life of the user can answer */
+const BEHAVIORAL = "Behavioral";
 
 const changesDaily = (question: Question) => dayOf(question) !== undefined;
 
@@ -96,7 +101,7 @@ function OwnAnswer({ problem, question }: { problem: Problem; question: Question
   return <Answering problem={problem} question={question} draft={useAnswerDraft(problem._id, question)} />;
 }
 
-export function Answering({ problem: { _id, isArchived }, question, draft, interviewId, canSend = true }: AnsweringProps) {
+export function Answering({ problem: { _id, isArchived, tags }, question, draft, interviewId, canSend = true }: AnsweringProps) {
   const user = useUser();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -132,6 +137,9 @@ export function Answering({ problem: { _id, isArchived }, question, draft, inter
 
   return (
     <form className="flex flex-col gap-4" onSubmit={submit}>
+      {!isOver && question.type === "written" && tags?.includes(BEHAVIORAL) && (
+        <YourStories problemId={_id} hasText={!isEmpty} onUse={(text) => change({ type: "written", text: text.slice(0, MAX_ANSWER_LENGTH) })} />
+      )}
       <AnswerFields key={round} question={question} value={answer} onChange={isOver ? undefined : change} review={attempt?.review} results={attempt?.estimates} />
       {error && (
         <p role="alert" className="ws-bad">
@@ -190,6 +198,7 @@ function Review({ attempt }: { attempt: Attempt }) {
         </section>
       )}
       {attempt.checklist && <AnswerChecklist key={attempt.id} attempt={attempt} checklist={attempt.checklist} />}
+      {attempt.answer.type === "written" && <Coaching key={`ai-${attempt.id}`} about={{ attemptId: attempt.id }} question={{ kind: "answer", attemptId: attempt.id }} what="Your answer goes" />}
     </>
   );
 }

@@ -34,6 +34,10 @@ function InterviewsPage() {
         <Link className="link" to="/tests">
           take a timed test
         </Link>
+        . Most end with questions about you:{" "}
+        <Link className="link" to="/stories">
+          collect your stories
+        </Link>
         .
       </p>
       <h2 className="mb-3 mt-8">Your interviews</h2>
