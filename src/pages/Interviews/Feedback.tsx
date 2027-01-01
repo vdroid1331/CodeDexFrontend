@@ -8,6 +8,7 @@ import useInterviewChat from "../../hooks/useInterviewChat";
 import Conversation from "./Conversation";
 
 const AREA_NAMES = { understanding: "Understanding the problem", problemSolving: "Finding a solution", coding: "Writing code", communication: "Explaining yourself" };
+const DESIGN_AREA_NAMES = { understanding: "Asking and estimating", problemSolving: "Finding a design", coding: "Going into detail", communication: "Leading the conversation" };
 
 function Points({ name, points }: { name: string; points: string[] }) {
   if (points.length === 0) return null;
@@ -25,7 +26,7 @@ function Points({ name, points }: { name: string; points: string[] }) {
   );
 }
 
-function Scores({ rubric }: { rubric: Rubric }) {
+function Scores({ rubric, names }: { rubric: Rubric; names: typeof AREA_NAMES }) {
   return (
     <dl className="grid gap-4 sm:grid-cols-2">
       {RUBRIC_AREAS.map((area) => {
@@ -33,7 +34,7 @@ function Scores({ rubric }: { rubric: Rubric }) {
         return (
           <div key={area}>
             <dt className="flex items-baseline justify-between gap-3 font-semibold">
-              {AREA_NAMES[area]}
+              {names[area]}
               <span className="flex-none tabular-nums">{score === null ? <span className="ws-muted font-normal">No score</span> : `${score} of 5`}</span>
             </dt>
             <dd>
@@ -52,9 +53,10 @@ function Scores({ rubric }: { rubric: Rubric }) {
 }
 
 /** After an interview: what the AI interviewer thinks of it, and what was said. Shows nothing if there is no AI. */
-function Feedback({ interview: { id, problems, waiting } }: { interview: Interview }) {
+function Feedback({ interview: { id, kind, problems, waiting } }: { interview: Interview }) {
   const { isOn, allowance, chat } = useInterviewChat(id);
   const { feedback, ask, isBusy, error } = useAIFeedback({ interviewId: id });
+  const isDesign = kind === "design";
   if (!isOn || !allowance || !chat) return null;
   if (!chat.messages.some(({ status }) => status === "DONE")) {
     return <p className="ws-muted mb-5 text-sm">In your next interview, talk to the AI interviewer next to each problem. Then you get feedback here on how you explain and solve things.</p>;
@@ -66,10 +68,10 @@ function Feedback({ interview: { id, problems, waiting } }: { interview: Intervi
       {rubric ? (
         <>
           <UserText markdown={rubric.summary} />
-          <Scores rubric={rubric} />
+          <Scores rubric={rubric} names={isDesign ? DESIGN_AREA_NAMES : AREA_NAMES} />
           <Points name="What went well" points={rubric.strengths} />
           <Points name="For your next interview" points={rubric.improvements} />
-          <AIDisclaimer model={feedback?.model} note="It doesn't change your score, which comes from the tests." />
+          <AIDisclaimer model={feedback?.model} note={isDesign ? "Another interviewer may see it differently." : "It doesn't change your score, which comes from the tests."} />
         </>
       ) : isBusy ? (
         <AIWaiting what="thinking about your interview" />
@@ -83,7 +85,7 @@ function Feedback({ interview: { id, problems, waiting } }: { interview: Intervi
               {error || feedback?.message}
             </p>
           )}
-          <AINote allowance={{ ...allowance, left: undefined }} what="What you said and your code go" />
+          <AINote allowance={{ ...allowance, left: undefined }} what={`What you said and your ${isDesign ? "design" : "code"} go`} />
         </div>
       )}
       {problems.map(({ problemId, title }) => {
@@ -93,7 +95,7 @@ function Feedback({ interview: { id, problems, waiting } }: { interview: Intervi
             <details key={problemId}>
               <summary className="cursor-pointer font-semibold">What you said about {title}</summary>
               <div className="mt-3">
-                <Conversation messages={messages} />
+                <Conversation kind={kind} messages={messages} />
               </div>
             </details>
           )

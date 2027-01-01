@@ -1866,3 +1866,80 @@ fieldset:disabled .answer-option {
   border-radius: 50%;
   background: var(--medium);
 }
+
+/* The steps of a system design */
+.design-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.design-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  font-size: 14px;
+}
+
+.design-step > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--raised);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.design-step:hover {
+  background: var(--raised);
+}
+
+.design-step[aria-current] {
+  border-color: var(--accent);
+}
+
+.design-step.is-done > span:first-child {
+  background: var(--good);
+  color: var(--panel);
+}
+
+.drawing-board {
+  position: relative;
+  height: min(70vh, 620px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.drawing-note {
+  position: absolute;
+  right: 12px;
+  bottom: 60px;
+  left: 12px;
+  z-index: 5;
+  text-align: center;
+}
+
+.design-interview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 1100px) {
+  .design-interview {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    max-width: 1280px;
+  }
+}
+
+/* Its library leads to another site */
+.drawing-board .sidebar-trigger__label-element {
+  display: none;
+}

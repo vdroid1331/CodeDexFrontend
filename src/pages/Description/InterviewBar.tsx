@@ -27,7 +27,7 @@ function InterviewBar({ interview: loaded, problemId: shownId }: { interview: In
         )}
       </span>
       <span className="flex gap-1">
-        {problems.map(({ problemId, title, solvedAt, tries }, i) => (
+        {problems.length > 1 && problems.map(({ problemId, title, solvedAt, tries }, i) => (
           <Link key={problemId} aria-current={problemId === shownId ? "page" : undefined} className={`ws-chip aria-[current]:underline ${solvedAt !== undefined ? "ws-easy" : tries > 0 ? "ws-medium" : ""}`} to={`/interviews/${id}/problems/${problemId}`} title={title}>
             {i + 1}
           </Link>

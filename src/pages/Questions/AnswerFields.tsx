@@ -1,11 +1,12 @@
 import { type Answer, MAX_ANSWER_LENGTH, type QuestionReview, type ShownQuestion } from "codedex-shared/contracts";
-import { useId, useState } from "react";
+import { useId } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { formulas } from "../../utils/formulas";
 import toImageUrl from "../../utils/imageUrl";
-import parseNumber from "../../utils/parseNumber";
+import DesignFields from "./DesignFields";
+import NumberField from "./NumberField";
 
 type AnswerFieldsProps = {
   question: ShownQuestion;
@@ -14,6 +15,8 @@ type AnswerFieldsProps = {
   onChange?: (answer: Answer | null) => void;
   /** Marks what is right */
   review?: QuestionReview;
+  /** Of a design: which estimates are close enough */
+  results?: (boolean | null)[];
 };
 
 const Text = ({ children }: { children: string }) => (
@@ -22,8 +25,8 @@ const Text = ({ children }: { children: string }) => (
   </ReactMarkdown>
 );
 
-/** Where users answer: options, a number, or text. */
-function AnswerFields({ question, value, onChange, review }: AnswerFieldsProps) {
+/** Where users answer: options, a number, text, or the steps of a design. */
+function AnswerFields({ question, value, onChange, review, results }: AnswerFieldsProps) {
   const name = useId();
   if (question.type === "options") {
     const ids = value?.type === "options" ? value.ids : [];
@@ -53,7 +56,7 @@ function AnswerFields({ question, value, onChange, review }: AnswerFieldsProps) 
   if (question.type === "number") {
     return (
       <div className="flex flex-col gap-2">
-        <NumberField unit={question.unit} value={value?.type === "number" ? value.value : null} onChange={onChange} />
+        <NumberField unit={question.unit} value={value?.type === "number" ? value.value : null} onChange={onChange && ((number) => onChange(number === null ? null : { type: "number", value: number }))} />
         {review?.number && (
           <p>
             Right is{" "}
@@ -66,6 +69,7 @@ function AnswerFields({ question, value, onChange, review }: AnswerFieldsProps) 
       </div>
     );
   }
+  if (question.type === "design") return value?.type === "design" ? <DesignFields question={question} value={value} onChange={onChange} review={review} results={results} /> : null;
   const text = value?.type === "written" ? value.text : "";
   if (!onChange) return <div className="ws-block !max-h-none !font-sans">{text}</div>;
   return (
@@ -77,36 +81,6 @@ function AnswerFields({ question, value, onChange, review }: AnswerFieldsProps) 
       value={text}
       onChange={(e) => onChange(e.target.value ? { type: "written", text: e.target.value } : null)}
     />
-  );
-}
-
-/** Keeps what was typed, also while it isn't a number yet. */
-function NumberField({ unit, value, onChange }: { unit: string; value: number | null; onChange?: AnswerFieldsProps["onChange"] }) {
-  const [text, setText] = useState(value === null ? "" : String(value));
-  const isWrong = text.trim() !== "" && parseNumber(text) === null;
-  return (
-    <>
-      <label className="flex items-center gap-2">
-        <span className="sr-only">Your answer</span>
-        <input
-          className="input input-bordered w-48 tabular-nums"
-          inputMode="decimal"
-          autoComplete="off"
-          placeholder="A number"
-          maxLength={40}
-          disabled={!onChange}
-          aria-invalid={isWrong}
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            const number = parseNumber(e.target.value);
-            onChange?.(number === null ? null : { type: "number", value: number });
-          }}
-        />
-        {unit}
-      </label>
-      {isWrong && <p className="ws-warn text-sm">Write a plain number, such as 7.5</p>}
-    </>
   );
 }
 

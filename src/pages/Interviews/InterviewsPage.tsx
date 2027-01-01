@@ -27,7 +27,7 @@ function InterviewsPage() {
   return (
     <main className="page">
       <h1>Practice interviews</h1>
-      <p className="ws-muted mb-5 mt-1">A few problems you haven&apos;t solved yet, and a clock. No hints, no editorials.{ai?.isOn && " If you like, an AI interviewer asks about your ideas and your code."}</p>
+      <p className="ws-muted mb-5 mt-1">A few problems you haven&apos;t solved yet, and a clock. No hints, no editorials.{ai?.isOn && " If you like, an AI interviewer asks about your ideas and your code."} In a system design interview, you design one system.</p>
       <Start />
       <p className="mt-4 text-sm">
         Many companies start with a quiz:{" "}
@@ -97,7 +97,7 @@ function Start() {
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="flex flex-col gap-1 text-sm">
           Kind
-          <select className={select} value={options.kind} onChange={(e) => set({ kind: e.target.value as InterviewKind })}>
+          <select className={select} value={options.kind} onChange={(e) => set({ kind: e.target.value as InterviewKind, company: undefined })}>
             {Object.entries(KIND_NAMES).map(([value, name]) => (
               <option key={value} value={value}>
                 {name}
@@ -115,16 +115,18 @@ function Start() {
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-sm">
-          Problems
-          <select className={select} value={options.count} onChange={(e) => set({ count: Number(e.target.value) })}>
-            {Array.from({ length: MAX_INTERVIEW_PROBLEMS }, (_, i) => (
-              <option key={i} value={i + 1}>
-                {i + 1}
-              </option>
-            ))}
-          </select>
-        </label>
+        {options.kind !== "design" && (
+          <label className="flex flex-col gap-1 text-sm">
+            Problems
+            <select className={select} value={options.count} onChange={(e) => set({ count: Number(e.target.value) })}>
+              {Array.from({ length: MAX_INTERVIEW_PROBLEMS }, (_, i) => (
+                <option key={i} value={i + 1}>
+                  {i + 1}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="flex flex-col gap-1 text-sm">
           Difficulty
           <select className={select} value={options.difficulty ?? ""} onChange={(e) => set({ difficulty: (e.target.value || undefined) as Difficulty | undefined })}>
@@ -136,7 +138,7 @@ function Start() {
             ))}
           </select>
         </label>
-        {isPremium ? (
+        {options.kind === "design" ? null : isPremium ? (
           <label className="flex flex-col gap-1 text-sm">
             Company
             <select className={select} value={options.company ?? ""} onChange={(e) => set({ company: e.target.value || undefined })}>
@@ -191,7 +193,7 @@ function Row({ interview: { id, kind, minutes, company, startedAt, isRunning, pr
         </span>
         {isRunning && <span className="ws-chip ws-easy">Running</span>}
         <span className="ws-muted text-sm">
-          {solvedCount} of {plural(problemCount, "problem")} solved
+          {kind === "design" ? (solvedCount > 0 ? "Answer sent" : "No answer") : `${solvedCount} of ${plural(problemCount, "problem")} solved`}
         </span>
       </Link>
     </li>

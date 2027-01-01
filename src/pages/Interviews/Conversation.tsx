@@ -1,4 +1,4 @@
-import { INTERVIEW_OPENER, type InterviewChat } from "codedex-shared/contracts";
+import { DESIGN_OPENER, INTERVIEW_OPENER, type InterviewChat, type InterviewKind } from "codedex-shared/contracts";
 import type { ReactNode } from "react";
 
 import UserText from "../../components/UserText";
@@ -13,11 +13,11 @@ function Said({ by, children }: { by: "Interviewer" | "You"; children: ReactNode
 }
 
 /** What was said about one problem. It always starts with the same question, which costs nothing. */
-function Conversation({ messages }: { messages: InterviewChat["messages"] }) {
+function Conversation({ kind, messages }: { kind: InterviewKind; messages: InterviewChat["messages"] }) {
   return (
     <ol className="flex flex-col gap-3" aria-label="Conversation" aria-live="polite">
       <Said by="Interviewer">
-        <p>{INTERVIEW_OPENER}</p>
+        <p>{kind === "design" ? DESIGN_OPENER : INTERVIEW_OPENER}</p>
       </Said>
       {messages.flatMap(({ id, text, status, content }) => [
         <Said key={id} by="You">

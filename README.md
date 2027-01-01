@@ -27,7 +27,7 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 |---|---|
 | `/` | What CodeDex is for guests. For users: study plans, topics, the daily problem, what to solve next, a calendar and the latest posts |
 | `/problems` | All problems, with search, filters and what you solved |
-| `/problems/:slug` | One problem, with the editor, or a question with options, a number or a text |
+| `/problems/:slug` | One problem, with the editor, or a question with options, a number, a text or the steps of a system design |
 | `/contests`, `/contests/:id` | Contests, with their problems, standings and announcements |
 | `/contests/:id/problems/:problemId` | A problem in a contest, with the time that is left |
 | `/interviews`, `/interviews/:id` | Practice interviews: random problems and a clock, and afterwards a score |
@@ -88,6 +88,14 @@ Some questions have other numbers for each user and day (`question.day`). After 
 `components/Chart.tsx` draws the `chart` blocks of a statement, with HTML and SVG and no library. The values are next to the marks, or shown after a tap where there is no room, and below is a table with the same numbers. The colors are `--series-1` to `--series-6` in `src/theme.css`: they were chosen for each theme so that people with color blindness can tell them apart.
 
 What is typed but not sent stays in the browser. In a test, `useTestAnswers` sends each change to the server a moment later, so a test goes on after a reload or on another device.
+
+## System design
+
+`DesignFields.tsx` has the seven steps of a question about system design, and `src/pages/Interviews/DesignInterview.tsx` shows them next to the interviewer. What isn't sent yet, with the drawing, stays in the browser (`src/hooks/useAnswerDraft.ts`).
+
+The drawing board is [Excalidraw](https://github.com/excalidraw/excalidraw) (MIT), in `src/components/drawing`. It is big, so it is only loaded once somebody opens the step with the drawing, or an answer that has one. By itself, it would get its fonts from another server: the plugin `drawingFonts` in `vite.config.ts` adds them to the build, and nginx serves them below `/excalidraw/fonts`. The AI interviewer never gets the picture, only the names of the boxes and the arrows between them.
+
+`overrides` in `package.json` give Excalidraw newer versions of three packages, because those it asks for have known security problems.
 
 ## Admin panel
 

@@ -96,13 +96,13 @@ function Details({ interview }: { interview: Interview }) {
       {!isRunning && <Feedback interview={interview} />}
 
       <ul className="row-list">
-        {problems.map(({ problemId, slug, title, difficulty, tries, solvedAt, passed, total, language }) => (
+        {problems.map(({ problemId, slug, title, difficulty, tries, solvedAt, passed, total, language, attemptId }) => (
           <li key={problemId}>
-            <Link className="row-link flex-wrap" to={isRunning ? `/interviews/${id}/problems/${problemId}` : `/problems/${slug ?? problemId}`}>
+            <Link className="row-link flex-wrap" to={isRunning ? `/interviews/${id}/problems/${problemId}` : `/problems/${slug ?? problemId}${attemptId ? "#answers" : ""}`}>
               <span className="min-w-0 flex-1 basis-56">
                 <span className="block font-semibold">{title}</span>
-                <span className={`block text-sm ${solvedAt !== undefined ? "ws-good" : "ws-muted"}`}>
-                  {solvedAt !== undefined
+                <span className={`block text-sm ${solvedAt !== undefined || attemptId ? "ws-good" : "ws-muted"}`}>
+                  {kind === "design" ? (attemptId ? "Your answer was sent" : isRunning ? "Not sent yet" : "Not sent. What you wrote is still on its page, in this browser") : solvedAt !== undefined
                     ? `Solved after ${formatDuration(solvedAt)}, with ${plural(tries, "try", "tries")}`
                     : tries > 0
                       ? `Not solved. The best of ${plural(tries, "try", "tries")} passed ${passed} of ${total} tests`
@@ -117,7 +117,7 @@ function Details({ interview }: { interview: Interview }) {
           </li>
         ))}
       </ul>
-      {!isRunning && <p className="ws-muted mt-4 text-sm">On the page of each problem, you find its editorial and can go on solving it.</p>}
+      {!isRunning && <p className="ws-muted mt-4 text-sm">{kind === "design" ? "On its page, you can compare your design with a model answer, and go on." : "On the page of each problem, you find its editorial and can go on solving it."}</p>}
     </>
   );
 }

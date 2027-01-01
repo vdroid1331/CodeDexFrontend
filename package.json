@@ -11,6 +11,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@excalidraw/excalidraw": "^0.18.1",
     "@monaco-editor/react": "^4.7.0",
     "@tanstack/react-query": "^5.109.0",
     "@types/ace": "^0.0.52",
@@ -52,6 +53,14 @@
     "vite": "^8.4.6"
   },
   "overrides": {
-    "dompurify": "^3.5.2"
+    "dompurify": "^3.5.2",
+    "@excalidraw/excalidraw": {
+      "nanoid": "^3.3.18",
+      "@excalidraw/mermaid-to-excalidraw": {
+        "mermaid": "$mermaid",
+        "@mermaid-js/parser": "^2.0.1",
+        "nanoid": "^3.3.18"
+      }
+    }
   }
 }
