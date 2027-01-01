@@ -21,6 +21,7 @@ import ProblemList from "./pages/Problems/ProblemList";
 
 const AdminPages = lazy(() => import("./pages/Admin/AdminPages"));
 const CoinsPage = lazy(() => import("./pages/Coins/CoinsPage"));
+const ArticlePage = lazy(() => import("./pages/Learn/ArticlePage"));
 const ContestPage = lazy(() => import("./pages/Contests/ContestPage"));
 const ContestProblemPage = lazy(() => import("./pages/Contests/ContestProblemPage"));
 const ContestsPage = lazy(() => import("./pages/Contests/ContestsPage"));
@@ -30,6 +31,7 @@ const EditPostPage = lazy(() => import("./pages/Discuss/WritePostPage").then(({ 
 const InterviewPage = lazy(() => import("./pages/Interviews/InterviewPage"));
 const InterviewProblemPage = lazy(() => import("./pages/Interviews/InterviewProblemPage"));
 const InterviewsPage = lazy(() => import("./pages/Interviews/InterviewsPage"));
+const LearnPage = lazy(() => import("./pages/Learn/LearnPage"));
 const ListPage = lazy(() => import("./pages/Practice/ListPage"));
 const ListsPage = lazy(() => import("./pages/Practice/ListsPage"));
 const NewPostPage = lazy(() => import("./pages/Discuss/WritePostPage").then(({ NewPostPage }) => ({ default: NewPostPage })));
@@ -40,6 +42,7 @@ const PostPage = lazy(() => import("./pages/Discuss/PostPage"));
 const PremiumPage = lazy(() => import("./pages/Premium/PremiumPage"));
 const ProfilePage = lazy(() => import("./pages/Profile/ProfilePage"));
 const RatingsPage = lazy(() => import("./pages/Contests/RatingsPage"));
+const RoadmapPage = lazy(() => import("./pages/Learn/RoadmapPage"));
 const SettingsPage = lazy(() => import("./pages/Account/SettingsPage"));
 const StoriesPage = lazy(() => import("./pages/Stories/StoriesPage"));
 const StoryPage = lazy(() => import("./pages/Stories/StoryPage"));
@@ -104,6 +107,9 @@ function App() {
                 <Route path="/problems" element={<ProblemList />} />
                 <Route path="/lists" element={<ListsPage />} />
                 <Route path="/lists/:id" element={<ListPage />} />
+                <Route path="/learn" element={<LearnPage />} />
+                <Route path="/learn/:slug" element={<ArticlePage />} />
+                <Route path="/roadmaps/:slug" element={<RoadmapPage />} />
                 <Route path="/contests" element={<ContestsPage />} />
                 <Route path="/contests/:id" element={<ContestPage />} />
                 <Route path="/ratings" element={<RatingsPage />} />

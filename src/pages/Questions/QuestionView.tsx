@@ -97,7 +97,7 @@ type AnsweringProps = {
   canSend?: boolean;
 };
 
-function OwnAnswer({ problem, question }: { problem: Problem; question: Question }) {
+export function OwnAnswer({ problem, question }: { problem: Problem; question: Question }) {
   return <Answering problem={problem} question={question} draft={useAnswerDraft(problem._id, question)} />;
 }
 

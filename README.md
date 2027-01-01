@@ -38,6 +38,8 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `/premium` | What premium has, the plans and your orders |
 | `/ratings` | The best users in contests |
 | `/lists`, `/lists/:id`, `/lists/:id/edit` | Study plans as cards with covers, such as LeetCode 75, NeetCode 150, Striver's A2Z and those for interviews at companies, and lists from others and your own. "Asked recently" has what companies asked in the last six months, with a table of the topics. The page of a plan has its sections to open, your progress and similar plans |
+| `/learn`, `/learn/:slug` | Roadmaps as cards, and articles by topic. Each article ends with a few questions, which count like on their own pages |
+| `/roadmaps/:slug` | The steps of a roadmap with lines between them, or as a list on a phone. A click on a step shows what to read and solve. `#step` in the address opens one |
 | `/stories`, `/stories/new`, `/stories/:id` | Your own stories for interviews, in the STAR form, and which questions they answer. Nobody else can read them. On a question about behavior, one click takes a story as the answer |
 | `/notes` | Your notes about problems |
 | `/coins` | How to earn coins, the store, and what was earned and spent |

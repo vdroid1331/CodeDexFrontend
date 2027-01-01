@@ -23,6 +23,10 @@ function Navbar() {
         <NavLink to="/problems" className={linkClass}>
           Problems
         </NavLink>
+        {/* Phones have no room for it. The page with the problems has a link, too */}
+        <NavLink to="/learn" className={(state) => `${linkClass(state)} max-sm:!hidden`}>
+          Learn
+        </NavLink>
         <NavLink to="/contests" className={linkClass}>
           Contests
         </NavLink>
@@ -39,7 +43,7 @@ function Navbar() {
         </NavLink>
         {/* Phones have no room for it. It is in the account menu, too */}
         {user && (
-          <NavLink to="/submissions" className={(state) => `${linkClass(state)} max-sm:!hidden`}>
+          <NavLink to="/submissions" className={(state) => `${linkClass(state)} max-lg:!hidden`}>
             Submissions
           </NavLink>
         )}
