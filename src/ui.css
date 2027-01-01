@@ -1976,3 +1976,153 @@ fieldset:disabled .answer-option {
     flex: none;
   }
 }
+
+/* Articles and roadmaps */
+.learn-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.learn-card:hover {
+  background: var(--raised);
+}
+
+.learn-bar {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 6px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.flex > .learn-bar {
+  flex: 1 1 auto;
+  margin-top: 0;
+}
+
+.learn-card > .learn-bar {
+  flex: none;
+  margin-top: 6px;
+}
+
+.learn-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--good);
+}
+
+.learn-article .ws-statement {
+  line-height: 1.7;
+}
+
+.learn-article .ws-statement > h2 {
+  margin-top: 2em;
+  font-size: 1.25rem;
+}
+
+.roadmap {
+  position: relative;
+  margin-top: 32px;
+}
+
+.roadmap-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.roadmap-lines path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+
+.roadmap-lines path.is-done {
+  stroke: var(--good);
+  opacity: 1;
+}
+
+.roadmap ol {
+  position: relative; /* above the lines */
+}
+
+.page .roadmap-stage {
+  width: fit-content;
+  margin: 0 auto 12px;
+  padding: 0 10px;
+  background: var(--page);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.roadmap-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 24px;
+}
+
+.roadmap-step {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 230px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  text-align: left;
+}
+
+.roadmap-step:hover {
+  background: var(--raised);
+}
+
+.roadmap-step.is-done {
+  border-color: var(--good);
+}
+
+.roadmap-step[aria-expanded="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.roadmap-details {
+  display: flex;
+  flex: 0 0 100%;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 760px;
+}
+
+@media (width < 768px) {
+  .roadmap-lines {
+    display: none;
+  }
+
+  .page .roadmap-stage {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .roadmap-step {
+    order: var(--order);
+    width: 100%;
+  }
+
+  /* Right below its step */
+  .roadmap-details {
+    order: var(--order);
+  }
+}

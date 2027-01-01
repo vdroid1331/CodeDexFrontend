@@ -70,9 +70,12 @@ function ProblemList() {
 
   return (
     <main className="page">
-      <div className="mb-5 flex items-center justify-between gap-4">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h1>Problems</h1>
         <div className="flex gap-2 lg:hidden">
+          <Link className="btn btn-sm sm:hidden" to="/learn">
+            Learn
+          </Link>
           <Link className="btn btn-sm sm:hidden" to="/lists">
             Lists
           </Link>

@@ -23,7 +23,7 @@ const FEATURES: { icon: IconName; title: string; text: string }[] = [
 ];
 
 const FOOTER: { title: string; links: [string, string][] }[] = [
-  { title: "Practice", links: [["All problems", "/problems"], ["Study plans", "/lists"], ["Practice interviews", "/interviews"]] },
+  { title: "Practice", links: [["All problems", "/problems"], ["Roadmaps and articles", "/learn"], ["Study plans", "/lists"], ["Practice interviews", "/interviews"]] },
   { title: "Compete", links: [["All contests", "/contests"], ["Best users", "/ratings"], ["Earn coins", "/coins"]] },
   { title: "Community", links: [["Interview experiences", "/discuss?topic=interview"], ["Offers and packages", "/discuss?topic=compensation"], ["Career", "/discuss?topic=career"]] },
 ];
