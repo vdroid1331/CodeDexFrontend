@@ -5,6 +5,7 @@ export default defineConfig({
   testDir: "e2e",
   timeout: 90_000,
   fullyParallel: true,
+  workers: process.env.CI ? 3 : undefined, // most of the time, a test waits for the judge
   expect: { timeout: 20_000 }, // code is compiled and judged
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [["list"], ["github"]] : "list", // on GitHub, also next to the run, where no login is needed

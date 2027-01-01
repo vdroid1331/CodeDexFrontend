@@ -16,16 +16,18 @@ export const press = (page: Page, name: string, result: Locator) =>
     await expect(result).toBeVisible({ timeout: 3000 });
   }).toPass({ intervals: [1000, 3000] });
 
-/** A new user, who is logged in. */
-export async function register(page: Page) {
-  // One address may only make a few accounts an hour, and all tests come from the same one
-  inContainer("redis", "sh", "-c", "redis-cli --scan --pattern 'auth:limit:*-ip:*' | xargs -r redis-cli del");
-  // Waiting for the gateway shouldn't take the time of the test, however long it is
-  const { timeout } = test.info();
-  const start = Date.now();
-  test.setTimeout(timeout + 240_000);
+/** One address may only make a few accounts an hour, and all tests come from the same one. */
+const forgetAccounts = () => inContainer("redis", "sh", "-c", "redis-cli --scan --pattern 'auth:limit:*-ip:*' | xargs -r redis-cli del");
+
+function newAccount() {
+  forgetAccounts();
   const username = `e2e${Date.now()}${test.info().parallelIndex}`;
-  const email = `${username}@example.com`;
+  return { username, email: `${username}@example.com`, password: PASSWORD };
+}
+
+/** A new user, who signs up and logs in on the pages. */
+export async function signUp(page: Page) {
+  const { username, email } = newAccount();
   await page.goto("/register");
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Username").fill(username);
@@ -44,8 +46,45 @@ export async function register(page: Page) {
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await press(page, "Log in", page.getByRole("heading", { name: "Problems" }));
-  test.setTimeout(timeout + Date.now() - start);
   return username;
+}
+
+// Runs in the container of the auth service, and prints the cookie of the login
+const REGISTER = `
+  const account = JSON.parse(process.argv[1]);
+  const post = async (path, body) => {
+    const response = await fetch("http://localhost:3004/api/v1/auth/" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    if (!response.ok) throw new Error(path + ": " + response.status + " " + (await response.text()));
+    return response;
+  };
+  (async () => {
+    await post("register", account);
+    let token;
+    for (let i = 0; !token; i++) {
+      if (i === 100) throw new Error("No email arrived");
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const mail = await fetch("http://mail:8025/view/latest.txt?query=to:" + account.email);
+      token = (await mail.text()).match(/verify-email#token=([\\w-]+)/)?.[1];
+    }
+    await post("verify-email", { token });
+    const login = await post("login", { email: account.email, password: account.password });
+    console.log(login.headers.getSetCookie()[0].split(";")[0]);
+  })();
+`;
+
+/** A new user, who is logged in. Without the gateway, which would let the tests wait for minutes after a few accounts. */
+export async function register(page: Page) {
+  const account = newAccount();
+  const cookie = inContainer("auth", "node", "-e", REGISTER, JSON.stringify(account)).trim();
+  const [name, value] = cookie.split(/=(.*)/s);
+  const { hostname } = new URL(test.info().project.use.baseURL!);
+  await page.context().addCookies([{ name, value: decodeURIComponent(value), domain: hostname, path: "/api/v1/auth", httpOnly: true, sameSite: "Lax" }]);
+  // Any file will do that has no script
+  await page.goto("/icon.svg");
+  await page.evaluate((key) => localStorage.setItem(key, "1"), "codedex.signedIn"); // as src/api/session.ts does after a login
+  await page.goto("/problems");
+  await expect(page.getByRole("banner").getByRole("button", { name: /^Notifications/ })).toBeVisible();
+  return account.username;
 }
 
 /** Where solutions are written. */
