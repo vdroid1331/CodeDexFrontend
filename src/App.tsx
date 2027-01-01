@@ -50,6 +50,7 @@ const StoriesPage = lazy(() => import("./pages/Stories/StoriesPage"));
 const StoryPage = lazy(() => import("./pages/Stories/StoryPage"));
 const SubmissionPage = lazy(() => import("./pages/Submissions/SubmissionPage"));
 const SubmissionsPage = lazy(() => import("./pages/Submissions/SubmissionsPage"));
+const WorkspacePage = lazy(() => import("./pages/Workspace/WorkspacePage"));
 const TestPage = lazy(() => import("./pages/Questions/TestPage"));
 const TestsPage = lazy(() => import("./pages/Questions/TestsPage"));
 
@@ -103,6 +104,7 @@ function App() {
                 <Route path="/contests/:id/problems/:problemId" element={<ContestProblemPage />} />
                 <Route path="/interviews/:id/problems/:problemId" element={<InterviewProblemPage />} />
                 <Route path="/pair/:roomId" element={<PairPage />} />
+                <Route path="/projects/:slug/workspace" element={<WorkspacePage />} />
               </Route>
               <Route element={<WithNavbar />}>
                 <Route path="/" element={<HomePage />} />

@@ -1,7 +1,7 @@
 import { PAGE_WIDTH, type PageTest } from "codedex-shared/contracts";
 
-import compile from "./compile";
-import { type Page, SANDBOX, toDocument } from "./document";
+import compile, { type Ready } from "./compile";
+import { type AnyPage, SANDBOX, toDocument } from "./document";
 
 export type Log = { level: string; text: string };
 export type TestResult = { isPassed: boolean; message?: string; logs: Log[] };
@@ -20,7 +20,7 @@ export function readMessage(event: MessageEvent, frame: HTMLIFrameElement | null
 }
 
 /** Each test has a frame of its own, so that none sees what another one left behind. */
-function runTest(page: Page, test: PageTest, compiled: { code: string; libraries: string[] }, signal: AbortSignal) {
+function runTest(test: PageTest, compiled: Ready, signal: AbortSignal) {
   return new Promise<TestResult>((resolve) => {
     const token = newToken();
     const logs: Log[] = [];
@@ -33,7 +33,7 @@ function runTest(page: Page, test: PageTest, compiled: { code: string; libraries
     frame.setAttribute("aria-hidden", "true");
     // Browsers only draw what is on the screen, so it is there, but can't be seen
     frame.style.cssText = `position: fixed; top: 0; left: 0; z-index: -1; border: 0; opacity: 0; pointer-events: none; width: ${test.width ?? PAGE_WIDTH}px; height: ${HEIGHT}px; max-width: none;`;
-    frame.srcdoc = toDocument(page, { ...compiled, token, test: test.code });
+    frame.srcdoc = toDocument({ ...compiled, token, test: test.code });
 
     const finish = (result: Omit<TestResult, "logs">) => {
       clearTimeout(timer);
@@ -56,13 +56,13 @@ function runTest(page: Page, test: PageTest, compiled: { code: string; libraries
 }
 
 /** One after the other, since only one can have the focus. `onResult` hears about each. */
-export default async function runTests(page: Page, tests: PageTest[], { signal, onResult }: { signal: AbortSignal; onResult?: (results: TestResult[]) => void }) {
+export default async function runTests(page: AnyPage, tests: PageTest[], { signal, onResult }: { signal: AbortSignal; onResult?: (results: TestResult[]) => void }) {
   const compiled = await compile(page);
   const results: TestResult[] = [];
   const active = document.activeElement;
   for (const test of tests) {
     if (signal.aborted) break;
-    results.push("error" in compiled ? { isPassed: false, message: compiled.error, logs: [] } : await runTest(page, test, compiled, signal));
+    results.push("error" in compiled ? { isPassed: false, message: compiled.error, logs: [] } : await runTest(test, compiled, signal));
     onResult?.([...results]);
     // A page that takes the focus shouldn't keep it from the editor
     if (active instanceof HTMLElement && document.activeElement !== active) active.focus({ preventScroll: true });

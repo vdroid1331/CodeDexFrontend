@@ -19,7 +19,7 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `npm run dev` | Development server |
 | `npm run build` | Type check and production build |
 | `npm run lint` | ESLint |
-| `npm run check:pages` | Checks the problems about pages in `../code-dex-problem-service` in the installed Chrome: solutions have to pass, and typical mistakes have to fail. `npm run check:pages -- stars` only checks those with "stars" in their title, and `LOUD=1` also says why something failed |
+| `npm run check:pages` | Checks the problems about pages and the projects for the browser in `../code-dex-problem-service` in the installed Chrome: solutions have to pass, and typical mistakes have to fail. `npm run check:pages -- stars` only checks those with "stars" in their title, and `LOUD=1` also says why something failed |
 | `npm run test:e2e` | Tests in the installed Chrome. They need the whole system, with its test payments: `E2E_URL` and `E2E_MAIL_URL` say where, if not at http://localhost:8080 and http://localhost:8025. The admin and contest tests use Docker Compose to make an admin and to move a contest in time, in `../codedex-infra`, or in `E2E_INFRA` |
 
 ## Pages
@@ -40,7 +40,8 @@ Then open http://localhost:5173. `.env` holds the addresses of the problem, subm
 | `/lists`, `/lists/:id`, `/lists/:id/edit` | Study plans as cards with covers, such as LeetCode 75, NeetCode 150, Striver's A2Z and those for interviews at companies, and lists from others and your own. "Asked recently" has what companies asked in the last six months, with a table of the topics. The page of a plan has its sections to open, your progress and similar plans |
 | `/learn`, `/learn/:slug` | Roadmaps as cards, and articles by topic. Each article ends with a few questions, which count like on their own pages |
 | `/roadmaps/:slug` | The steps of a roadmap with lines between them, or as a list on a phone. A click on a step shows what to read and solve. `#step` in the address opens one |
-| `/projects`, `/projects/:slug` | Guided projects by track and level. Each has milestones with a checklist, and the addresses of your code. A finished one is shown to others from here, as a post that also appears on the profile |
+| `/projects/:slug/workspace` | A project in the browser: milestones, files, the page and its tests. Files save themselves, for guests in this browser |
+| `/projects`, `/projects/:slug` | Projects by track and level. Each has milestones with a checklist, and the addresses of your code. A finished one is shown to others from here, as a post that also appears on the profile |
 | `/stories`, `/stories/new`, `/stories/:id` | Your own stories for interviews, in the STAR form, and which questions they answer. Nobody else can read them. On a question about behavior, one click takes a story as the answer |
 | `/notes` | Your notes about problems |
 | `/coins` | How to earn coins, the store, and what was earned and spent |
@@ -69,6 +70,8 @@ The editor settings (theme, font size, tab size, wrapping and scope lines) are k
 Next to the statement, you can bookmark a problem, add it to a list and write notes. Notes save themselves a moment after the last key. The **Solutions** tab has what others shared, by language and tag, and opens it next to the editor. The **Discuss** tab has comments about the problem, and questions. An accepted submission has a button to share it.
 
 What users write is Markdown. `components/UserText.tsx` shows HTML as text and loads no images, because their owner would learn who reads them. `components/ProjectFacts.tsx` shows the addresses of a project as links with their full host, and loads nothing from them either.
+
+Projects in the browser have many files. `frame/bundle.ts` follows the imports from `index.html`, like Vite does, and `frame/inside.js` runs each file as a script of its own, so that errors name the file and the line. Only `react` and `react-dom` can be imported as packages. Nothing is loaded from elsewhere. Posts show what others have built, and it only runs after a click, in the same locked frame. A rule in `index.html` (`frame-src 'none'`) keeps that frame from going to another site.
 
 ## AI feedback
 

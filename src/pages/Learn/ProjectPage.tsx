@@ -37,7 +37,7 @@ function ProjectPage() {
 const isDone = ({ checklist }: ProjectMilestone) => checklist.every(({ isChecked }) => isChecked);
 
 function Project({ project }: { project: ProjectDetails }) {
-  const { slug, title, summary, track, level, hours, skills, content, milestones, done, links, postId } = project;
+  const { slug, title, summary, track, level, hours, skills, content, milestones, workspace, done, links, postId } = project;
   // The first one that isn't done, as it was when the page opened
   const [openAtFirst] = useState(() => milestones.find((milestone) => !isDone(milestone))?.id);
   const isFinished = done === milestones.length;
@@ -58,6 +58,11 @@ function Project({ project }: { project: ProjectDetails }) {
       <div className="mt-6">
         <Statement markdown={content} />
       </div>
+      {workspace && (
+        <Link className="btn btn-primary btn-sm mt-5" to={`/projects/${slug}/workspace`}>
+          {done ? "Go on building" : "Build it here"}
+        </Link>
+      )}
 
       <section className="mt-8" aria-label="Milestones">
         <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -83,20 +88,20 @@ function Project({ project }: { project: ProjectDetails }) {
         )}
         <ol className="flex flex-col gap-3">
           {milestones.map((milestone, i) => (
-            <Milestone key={milestone.id} project={slug} milestone={milestone} number={i + 1} isOpen={milestone.id === openAtFirst} isLoggedIn={done !== undefined} />
+            <Milestone key={milestone.id} project={slug} milestone={milestone} number={i + 1} isOpen={milestone.id === openAtFirst} isLoggedIn={done !== undefined} isTested={workspace !== undefined} />
           ))}
         </ol>
       </section>
 
-      {links && <Links key={`${links.repoUrl} ${links.demoUrl}`} project={slug} links={links} isFinished={isFinished} postId={postId} />}
+      {links && <Links key={`${links.repoUrl} ${links.demoUrl}`} project={slug} links={links} isFinished={isFinished} postId={postId} isInBrowser={workspace !== undefined} />}
       <Shown project={slug} />
     </>
   );
 }
 
-type MilestoneProps = { project: string; milestone: ProjectMilestone; number: number; isOpen: boolean; isLoggedIn: boolean };
+type MilestoneProps = { project: string; milestone: ProjectMilestone; number: number; isOpen: boolean; isLoggedIn: boolean; /** Then only tests can check something */ isTested: boolean };
 
-function Milestone({ project, milestone, number, isOpen, isLoggedIn }: MilestoneProps) {
+function Milestone({ project, milestone, number, isOpen, isLoggedIn, isTested }: MilestoneProps) {
   const { title, text, hints, checklist, articles, problems } = milestone;
   const checked = checklist.filter(({ isChecked }) => isChecked).length;
   return (
@@ -111,7 +116,7 @@ function Milestone({ project, milestone, number, isOpen, isLoggedIn }: Milestone
           {text && <Statement markdown={text} />}
           <ul className="flex flex-col gap-1" aria-label="It is done when">
             {checklist.map((item) => (
-              <Item key={item.id} project={project} item={item} isLoggedIn={isLoggedIn} />
+              <Item key={item.id} project={project} item={item} isLoggedIn={isLoggedIn} isTested={isTested} />
             ))}
           </ul>
           {hints.map((hint, i) => (
@@ -140,14 +145,14 @@ function Milestone({ project, milestone, number, isOpen, isLoggedIn }: Milestone
   );
 }
 
-function Item({ project, item: { id, text, isChecked = false }, isLoggedIn }: { project: string; item: ProjectItem; isLoggedIn: boolean }) {
+function Item({ project, item: { id, text, isChecked = false }, isLoggedIn, isTested }: { project: string; item: ProjectItem; isLoggedIn: boolean; isTested: boolean }) {
   const queryClient = useQueryClient();
   const { run, isBusy, error } = useAction();
   return (
     <li>
-      <label className={`milestone-item ${isLoggedIn ? "cursor-pointer" : ""}`}>
+      <label className={`milestone-item ${isLoggedIn && !isTested ? "cursor-pointer" : ""}`}>
         {/* What was clicked, until the answer is there */}
-        <input type="checkbox" className="checkbox checkbox-sm mt-0.5" checked={isBusy ? !isChecked : isChecked} disabled={!isLoggedIn || isBusy} onChange={() => run(() => saveItem(queryClient, project, id, !isChecked))} />
+        <input type="checkbox" className="checkbox checkbox-sm mt-0.5" checked={isBusy ? !isChecked : isChecked} disabled={!isLoggedIn || isTested || isBusy} onChange={() => run(() => saveItem(queryClient, project, id, !isChecked))} />
         <Statement markdown={text} />
       </label>
       {error && (
@@ -159,7 +164,7 @@ function Item({ project, item: { id, text, isChecked = false }, isLoggedIn }: { 
   );
 }
 
-function Links({ project, links, isFinished, postId }: { project: string; links: ProjectLinks; isFinished: boolean; postId?: string }) {
+function Links({ project, links, isFinished, postId, isInBrowser }: { project: string; links: ProjectLinks; isFinished: boolean; postId?: string; isInBrowser: boolean }) {
   const queryClient = useQueryClient();
   const { run, isBusy, error } = useAction();
   const [draft, setDraft] = useState(links);
@@ -168,7 +173,9 @@ function Links({ project, links, isFinished, postId }: { project: string; links:
   return (
     <section className="card-box mt-8" aria-label="Your project">
       <h2>Your project</h2>
-      <p className="ws-muted mb-4 mt-1 text-sm">CodeDex only keeps the addresses. It never opens or runs your code. Others see them when you show your project.</p>
+      <p className="ws-muted mb-4 mt-1 text-sm">{isInBrowser
+          ? "When you show your project, others can read and run your files as they are then. To show newer ones, edit and save your post. Addresses are up to you."
+          : "CodeDex only keeps the addresses. It never opens or runs your code. Others see them when you show your project."}</p>
       <form
         className="flex flex-col gap-3"
         onSubmit={(event) => {
@@ -178,7 +185,7 @@ function Links({ project, links, isFinished, postId }: { project: string; links:
       >
         <label className="flex flex-col gap-1">
           Address of your code
-          <input className="input input-bordered w-full" type="url" maxLength={300} placeholder="https://github.com/you/your-project" {...field("repoUrl")} />
+          <input className="input input-bordered w-full" type="url" maxLength={300} placeholder={isInBrowser ? "If you like" : "https://github.com/you/your-project"} {...field("repoUrl")} />
         </label>
         <label className="flex flex-col gap-1">
           Where one can try it
@@ -197,12 +204,12 @@ function Links({ project, links, isFinished, postId }: { project: string; links:
             <Link className="btn btn-sm" to={`/discuss/${postId}`}>
               Your post about it
             </Link>
-          ) : isFinished && links.repoUrl && isSaved ? (
+          ) : isFinished && (links.repoUrl || isInBrowser) && isSaved ? (
             <Link className="btn btn-primary btn-sm" to={`/discuss/new?topic=project&project=${project}`}>
               Show it to others
             </Link>
           ) : (
-            <span className="ws-muted text-sm">{isFinished ? "Save the address of your code, then you can show your project." : "Finish all milestones, then you can show your project."}</span>
+            <span className="ws-muted text-sm">{isFinished ? (isInBrowser ? "Save the addresses, then you can show your project." : "Save the address of your code, then you can show your project.") : "Finish all milestones, then you can show your project."}</span>
           )}
         </div>
       </form>

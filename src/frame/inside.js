@@ -2,7 +2,7 @@
 // It goes there as text, so it can't import anything. `config` is what document.ts puts in front of it.
 // What tests can use is at the end, in `helpers`. README.md of the problem service describes it for authors.
 (() => {
-  const { token, isTest, library, setup, code, test } = config;
+  const { token, isTest, library, setup, code, modules: parts, entries, test } = config;
   const tell = (message) => parent.postMessage({ token, ...message }, "*");
   const real = { setTimeout: setTimeout.bind(window), Date, now: performance.now.bind(performance) };
   let failure; // what went wrong outside the test, such as in a click handler
@@ -42,10 +42,16 @@
   };
   /** The line in the file of the user, if an error comes from there. */
   const FILE = "your-code.js";
-  const lineOf = (error) => error?.stack?.match(/your-code\.js:(\d+)/)?.[1];
-  const withLine = (text, line) => `${text}${line ? ` (line ${line} of your JavaScript)` : ""}`;
-  addEventListener("error", ({ message, filename, lineno, error }) => fail(withLine(error ? show(error) : message, lineOf(error) ?? (filename?.endsWith(FILE) && lineno))));
-  addEventListener("unhandledrejection", ({ reason }) => fail(withLine(`A promise failed: ${show(reason)}`, lineOf(reason))));
+  const names = parts ? parts.map(({ path }) => path) : [FILE];
+  const nameIn = (text) => names.find((name) => text?.endsWith(name));
+  /** " (line 3 of your JavaScript)", or of a file if there are many */
+  const toPlace = (name, line) => (name && line ? ` (line ${line} of ${parts ? name : "your JavaScript"})` : "");
+  function placeOf(error) {
+    for (const [, file, line] of (error?.stack ?? "").matchAll(/([\w./-]+):(\d+):\d+/g)) if (nameIn(file)) return toPlace(nameIn(file), line);
+    return "";
+  }
+  addEventListener("error", ({ message, filename, lineno, error }) => fail(`${error ? show(error) : message}${placeOf(error) || toPlace(nameIn(filename), lineno)}`));
+  addEventListener("unhandledrejection", ({ reason }) => fail(`A promise failed: ${show(reason)}${placeOf(reason)}`));
 
   // --- What isn't there in a locked frame, or would leave it ---
 
@@ -141,15 +147,21 @@
     followFocus();
   }
 
-  /** Moves on by some milliseconds, and runs every timer on the way at its time. */
+  const LONG_MS = 20_000;
+  /** Moves on by some milliseconds, and runs every timer on the way at its time. In a long time, the page is only drawn now and then. */
   async function wait(ms) {
     if (!timers) {
       await new Promise((resolve) => real.setTimeout(resolve, ms));
       return settle();
     }
     const end = time + ms;
+    const pause = ms > LONG_MS ? ms / 60 : 0;
+    let settledAt = -Infinity;
     for (;;) {
-      await settle();
+      if (time - settledAt >= pause) {
+        await settle();
+        settledAt = time;
+      } else await null; // promises that are done go on
       const [next] = [...timers.values()].filter(({ at }) => at <= end).sort((a, b) => a.at - b.at || a.id - b.id);
       if (!next) break;
       time = Math.max(time, next.at);
@@ -233,13 +245,13 @@
   }
 
   const clean = (text) => text.replace(/\s+/g, " ").trim();
-  /** The text of an element without what screen readers leave out. */
-  function textOf(node) {
+  /** The text of an element without what screen readers leave out, and without `field`, which may be in its own label. */
+  function textOf(node, field) {
     if (node.nodeType === Node.TEXT_NODE) return node.data;
-    if (!(node instanceof Element) || node.getAttribute("aria-hidden") === "true" || getComputedStyle(node).display === "none") return "";
+    if (!(node instanceof Element) || node === field || node.getAttribute("aria-hidden") === "true" || getComputedStyle(node).display === "none") return "";
     if (node.hasAttribute("aria-label")) return node.getAttribute("aria-label");
     if (node.localName === "img") return node.alt;
-    const text = [...node.childNodes].map(textOf).join("");
+    const text = [...node.childNodes].map((child) => textOf(child, field)).join("");
     return getComputedStyle(node).display === "inline" ? text : ` ${text} `;
   }
   const NAMED_BY_CONTENT = ["button", "cell", "checkbox", "columnheader", "gridcell", "heading", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "row", "rowheader", "switch", "tab", "tooltip", "treeitem"];
@@ -251,14 +263,14 @@
     }
     const label = element.getAttribute("aria-label")?.trim();
     if (label) return label;
-    if (element.labels?.length > 0) return clean([...element.labels].map(textOf).join(" "));
+    if (element.labels?.length > 0) return clean([...element.labels].map((label) => textOf(label, element)).join(" "));
     if (element.localName === "img") return element.alt;
     if (element.localName === "input" && ["button", "submit", "reset"].includes(element.type)) return element.value || { submit: "Submit", reset: "Reset" }[element.type] || "";
     const caption = { fieldset: "legend", table: "caption", figure: "figcaption" }[element.localName];
     const inside = caption && element.querySelector(`:scope > ${caption}`);
     if (inside) return clean(textOf(inside));
     if (NAMED_BY_CONTENT.includes(roleOf(element))) {
-      const text = clean([...element.childNodes].map(textOf).join(""));
+      const text = clean([...element.childNodes].map((child) => textOf(child)).join(""));
       if (text) return text;
     }
     return element.title ?? "";
@@ -463,10 +475,48 @@
     await settle();
   }
 
+  // --- Many files ---
+
+  const loaded = new Map();
+  const UNREADABLE = new Error("A file can't be read"); // the browser has said why already
+  /** What a file exports. It runs once, when somebody needs it for the first time. */
+  function bring(path) {
+    if (path === "react") return window.React;
+    if (path === "react-dom" || path === "react-dom/client") return window.ReactDOM;
+    if (loaded.has(path)) return loaded.get(path).exports;
+    const part = parts.find((part) => part.path === path);
+    const module = { exports: {} };
+    loaded.set(path, module);
+    // Each is a script of its own, so that errors know the file and the line
+    window.define = (run) => {
+      window.run = () => run(module.exports, bring, module);
+    };
+    runScript(`define(function (exports, require, module) {${part.code}\n});`, path);
+    const { run } = window;
+    delete window.define;
+    delete window.run;
+    if (!run) throw UNREADABLE;
+    run();
+    return module.exports;
+  }
+  function startFiles() {
+    loaded.clear();
+    try {
+      entries.forEach(bring);
+    } catch (error) {
+      if (error !== UNREADABLE) fail(`${show(error)}${placeOf(error)}`);
+    }
+  }
+  /** What a file of the user exports, for tests of a part without the page. */
+  function load(path) {
+    if (!parts?.some((part) => part.path === path)) throw new Error(`There has to be a file ${path}, and something that index.html loads has to import it`);
+    return bring(path);
+  }
+
   const helpers = {
     $, $$, all, find, field, sees, roleOf, nameOf, descriptionOf, stateOf, isShown, tabStops,
     click, hover, press, type, fill, wait, until,
-    ok, equal, near, box, style, render, requests, modules,
+    ok, equal, near, box, style, render, load, requests, modules,
     sleepTab, timersLeft: () => timers.size, openAgain,
     /** How often a form was really sent, which would have loaded a new page */
     timesSent: () => sent,
@@ -496,7 +546,8 @@
     }
     document.body.innerHTML = html;
     // In a function of its own, or the names of the first time would still be taken
-    runScript(`{${code}\n}`, FILE);
+    if (parts) startFiles();
+    else runScript(`{${code}\n}`, FILE);
     await settle();
   }
 
@@ -525,7 +576,8 @@
         throw new Error(`There is no "${name}" here, only "react" and "react-dom"`);
       };
     }
-    if (code) runScript(code, FILE);
+    if (parts) startFiles();
+    else if (code) runScript(code, FILE);
     if (library === "react" && !failure) {
       if (!modules.default) fail("Your code has to export a component with `export default`");
       else {

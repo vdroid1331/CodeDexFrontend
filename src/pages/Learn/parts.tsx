@@ -41,11 +41,12 @@ export function ArticleRows({ articles, withSummary }: { articles: ArticleSummar
 export function ProjectCards({ projects }: { projects: ProjectSummary[] }) {
   return (
     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {projects.map(({ slug, title, summary, track, level, hours, milestones, done }) => (
+      {projects.map(({ kind, slug, title, summary, track, level, hours, milestones, done }) => (
         <li key={slug} className="min-w-0">
           <Link className="learn-card" to={`/projects/${slug}`}>
             <span className="ws-muted flex items-center justify-between gap-2 text-xs">
               {track}
+              {kind === "browser" && " · In the browser"}
               <DifficultyChip difficulty={level} />
             </span>
             <b className="text-base leading-snug">{title}</b>

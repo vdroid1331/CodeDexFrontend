@@ -2150,3 +2150,70 @@ fieldset:disabled .answer-option {
     order: var(--order);
   }
 }
+
+/* The files of a project, and one of them */
+.workspace-files {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.file-tree {
+  flex: none;
+  width: 176px;
+  padding: 6px 4px;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.file-tree ul ul {
+  margin-left: 10px;
+  border-left: 1px solid var(--line);
+}
+
+.file-tree summary,
+.file-tree li button {
+  display: block;
+  width: 100%;
+  padding: 4px 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  color: var(--muted);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.file-tree li button:hover,
+.file-tree li button[aria-current="true"] {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.shown-files {
+  height: 400px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.shown-page {
+  height: 480px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+@media (max-width: 639px) {
+  .workspace-files {
+    flex-direction: column;
+  }
+
+  .file-tree {
+    width: 100%;
+    max-height: 168px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
