@@ -15,17 +15,19 @@ import useTestAnswers from "../../hooks/useTestAnswers";
 import useTitle from "../../hooks/useTitle";
 import { formatMinutes, fullTime, plural } from "../../utils/format";
 import AnswerFields from "./AnswerFields";
+import { backFrom } from "../Interviews/kinds";
 import { describeTest } from "./describeTest";
 
 function TestPage() {
   const { id = "" } = useParams();
   const { data, error, isFetchedAfterMount, refetch } = useQuery(assessmentQuery(useUser()?.id, id));
   useTitle("Timed test");
+  const back = backFrom(data?.loopRunId, { to: "/tests", name: "All tests" });
   return (
     <main className="page page-text">
-      <Link className="ws-muted mb-4 inline-flex items-center gap-1 text-sm hover:underline" to="/tests">
+      <Link className="ws-muted mb-4 inline-flex items-center gap-1 text-sm hover:underline" to={back.to}>
         <Icon name="back" />
-        All tests
+        {back.name}
       </Link>
       {/* An old copy could lack the last answers */}
       {data && (isFetchedAfterMount || !data.isRunning) ? data.isRunning ? <Running key={id} test={data} /> : <Finished key={id} test={data} /> : error ? <Failure error={error} onRetry={refetch} /> : <Loading />}

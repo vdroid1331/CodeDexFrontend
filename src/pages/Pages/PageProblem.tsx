@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import type { Problem } from "../../api";
+import { forgetInterviews, type Interview } from "../../api/interviews";
 import { forgetSubmissions } from "../../api/queries";
 import { attemptQuery, attemptsQuery, revealAnswer, sendAnswer } from "../../api/questions";
 import { useUser } from "../../api/session";
@@ -26,6 +27,7 @@ import useAction from "../../hooks/useAction";
 import useEditorSettings from "../../hooks/useEditorSettings";
 import { loginPath } from "../../utils/nextPath";
 import problemName from "../../utils/problemName";
+import InterviewBar from "../Description/InterviewBar";
 import ProblemNavigation from "../Description/list/ProblemNavigation";
 import { KeepButtons, Notes } from "../Description/MyProblem";
 import { ProblemDiscussion } from "../Description/ProblemPosts";
@@ -54,13 +56,13 @@ const RESULT_TABS = [
   { id: "tests", name: "Tests", icon: "testcase" },
 ] as const;
 
-/** A problem whose solution is a page: files on the right, and below them the page itself and its tests, which run in this browser. */
-function PageProblem({ problem, question }: { problem: Problem; question: PageQuestion }) {
+/** A problem whose solution is a page: files on the right, and below them the page itself and its tests, which run in this browser. In an interview, without anything that helps. */
+function PageProblem({ problem, question, interview }: { problem: Problem; question: PageQuestion; interview?: Interview }) {
   const user = useUser();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const queryClient = useQueryClient();
-  const draft = usePageDraft(problem._id, question.files);
+  const draft = usePageDraft(interview ? `${interview.id}.${problem._id}` : problem._id, question.files);
   const { files } = draft;
   const [resultTab, setResultTab] = useState<(typeof RESULT_TABS)[number]["id"]>("page");
   const [results, setResults] = useState<TestResult[]>([]);
@@ -93,8 +95,9 @@ function PageProblem({ problem, question }: { problem: Problem; question: PageQu
     await run(async () => {
       const results = await runTests(page, tests, { signal, onResult: setResults });
       if (signal.aborted || what === "run") return;
-      setAttempt(await sendAnswer(problem._id, { type: "page", files, version, passed: results.map(({ isPassed }) => isPassed) }));
+      setAttempt(await sendAnswer(problem._id, { type: "page", files, version, passed: results.map(({ isPassed }) => isPassed) }, { interviewId: interview?.id }));
       forgetSubmissions(queryClient);
+      if (interview) forgetInterviews(queryClient);
     });
     setRunning(null);
   };
@@ -109,7 +112,7 @@ function PageProblem({ problem, question }: { problem: Problem; question: PageQu
             <Icon name="code" />
             CodeDex
           </Link>
-          <ProblemNavigation problem={problem} />
+          {!interview && <ProblemNavigation problem={problem} />}
         </nav>
         <div className="flex gap-1">
           <button className="ws-submit ws-run" disabled={running !== null} onClick={() => start("run")}>
@@ -130,9 +133,10 @@ function PageProblem({ problem, question }: { problem: Problem; question: PageQu
         </div>
       </header>
 
+      {interview && <InterviewBar interview={interview} problemId={problem._id} />}
       <main className="ws-main">
         <SplitPane direction="row" storageKey="codedex.split.main" initial={44} label="Width of the statement">
-          <AboutPanel problem={problem} question={question} onUse={put} />
+          <AboutPanel problem={problem} question={question} isAlone={interview !== undefined} onUse={put} />
           <SplitPane direction="column" storageKey="codedex.split.page" initial={52} label="Height of the editor">
             <FilesPanel problem={problem} library={library} draft={draft} onRun={() => start("run")} onSubmit={() => start("submit")} />
             <section className="ws-panel" aria-label="Result">
@@ -181,36 +185,42 @@ function Sent({ attempt: { isRight, isSolve } }: { attempt: Attempt }) {
   );
 }
 
-function AboutPanel({ problem, question, onUse }: { problem: Problem; question: PageQuestion; onUse: (files: PageFiles) => void }) {
+/** `isAlone`: only the statement. */
+function AboutPanel({ problem, question, isAlone, onUse }: { problem: Problem; question: PageQuestion; isAlone: boolean; onUse: (files: PageFiles) => void }) {
   const { hash } = useLocation();
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>(TABS.find(({ id }) => hash === `#${id}`)?.id ?? "description");
+  const shown = isAlone ? "description" : tab;
   return (
     <section className="ws-panel" aria-label="Problem">
       <div className="ws-panel-header">
-        <Tabs label="Problem" active={tab} onChange={setTab} tabs={[...TABS]} />
+        <Tabs label="Problem" active={shown} onChange={setTab} tabs={isAlone ? [TABS[0]] : [...TABS]} />
       </div>
       <div className="ws-scroll p-5" role="tabpanel">
-        {tab === "description" && (
+        {shown === "description" && (
           <>
             <h1 className="ws-title">{problemName(problem)}</h1>
             <div className="mb-5 mt-3 flex flex-wrap gap-2">
               <DifficultyChip difficulty={problem.difficulty} />
               {problem.isArchived && <span className="ws-chip">Archived</span>}
-              {problem.tags?.map((tag) => (
+              {!isAlone && problem.tags?.map((tag) => (
                 <Link key={tag} className="ws-chip" to={`/problems?tag=${encodeURIComponent(tag)}`}>
                   {tag}
                 </Link>
               ))}
-              <Companies problem={problem} />
-              <KeepButtons problemId={problem._id} />
+              {!isAlone && (
+                <>
+                  <Companies problem={problem} />
+                  <KeepButtons problemId={problem._id} />
+                </>
+              )}
             </div>
             <Statement markdown={problem.description} />
           </>
         )}
-        {tab === "solution" && <SolutionTab problemId={problem._id} onUse={onUse} />}
-        {tab === "answers" && <Answers problemId={problem._id} question={question} onUse={(answer) => answer.type === "page" && onUse(answer.files)} />}
-        {tab === "discuss" && <ProblemDiscussion problem={problem} />}
-        {tab === "notes" && <Notes problemId={problem._id} />}
+        {shown === "solution" && <SolutionTab problemId={problem._id} onUse={onUse} />}
+        {shown === "answers" && <Answers problemId={problem._id} question={question} onUse={(answer) => answer.type === "page" && onUse(answer.files)} />}
+        {shown === "discuss" && <ProblemDiscussion problem={problem} />}
+        {shown === "notes" && <Notes problemId={problem._id} />}
       </div>
     </section>
   );

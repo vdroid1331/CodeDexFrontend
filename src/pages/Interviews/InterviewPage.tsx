@@ -11,7 +11,7 @@ import useAction from "../../hooks/useAction";
 import useTitle from "../../hooks/useTitle";
 import { formatDuration, formatMinutes, fullTime, languageName, plural } from "../../utils/format";
 import Feedback from "./Feedback";
-import { KIND_NAMES } from "./kinds";
+import { backFrom, hasInterviewer, isOnlySent, KIND_NAMES } from "./kinds";
 
 const describeScore = (score: number) => (score >= 80 ? "You are ready." : score >= 50 ? "You are getting there." : "Keep going. Read the editorials, and try again.");
 
@@ -20,11 +20,12 @@ function InterviewPage() {
   const user = useUser();
   const { data, error, refetch } = useQuery(interviewQuery(user?.id, id));
   useTitle("Practice interview");
+  const back = backFrom(data?.loopRunId, { to: "/interviews", name: "All interviews" });
   return (
     <main className="page">
-      <Link className="ws-muted mb-4 inline-flex items-center gap-1 text-sm hover:underline" to="/interviews">
+      <Link className="ws-muted mb-4 inline-flex items-center gap-1 text-sm hover:underline" to={back.to}>
         <Icon name="back" />
-        All interviews
+        {back.name}
       </Link>
       {data ? <Details interview={data} /> : error ? <Failure error={error} onRetry={refetch} /> : <Loading />}
     </main>
@@ -87,13 +88,13 @@ function Details({ interview }: { interview: Interview }) {
               <p className="mt-1">
                 {solvedCount} of {plural(problems.length, "problem")} solved. {describeScore(score)}
               </p>
-              <p className="ws-muted mt-2 text-sm">A solved problem gives 70 points, up to 20 more for speed and 10 without a wrong try. For others, passed tests give up to 30.</p>
+              <p className="ws-muted mt-2 text-sm">{kind === "page" ? "A page that passes all tests gives 80 points, and up to 20 more for speed." : "A solved problem gives 70 points, up to 20 more for speed and 10 without a wrong try. For others, passed tests give up to 30."}</p>
             </>
           )}
         </section>
       )}
 
-      {!isRunning && <Feedback interview={interview} />}
+      {!isRunning && hasInterviewer(kind) && <Feedback interview={interview} />}
 
       <ul className="row-list">
         {problems.map(({ problemId, slug, title, difficulty, tries, solvedAt, passed, total, language, attemptId }) => (
@@ -102,8 +103,8 @@ function Details({ interview }: { interview: Interview }) {
               <span className="min-w-0 flex-1 basis-56">
                 <span className="block font-semibold">{title}</span>
                 <span className={`block text-sm ${solvedAt !== undefined || attemptId ? "ws-good" : "ws-muted"}`}>
-                  {kind === "design" ? (attemptId ? "Your answer was sent" : isRunning ? "Not sent yet" : "Not sent. What you wrote is still on its page, in this browser") : solvedAt !== undefined
-                    ? `Solved after ${formatDuration(solvedAt)}, with ${plural(tries, "try", "tries")}`
+                  {isOnlySent(kind) ? (attemptId ? "Your answer was sent" : isRunning ? "Not sent yet" : "Not sent. What you wrote is still on its page, in this browser") : solvedAt !== undefined
+                    ? kind === "page" ? `Solved after ${formatDuration(solvedAt)}` : `Solved after ${formatDuration(solvedAt)}, with ${plural(tries, "try", "tries")}`
                     : tries > 0
                       ? `Not solved. The best of ${plural(tries, "try", "tries")} passed ${passed} of ${total} tests`
                       : isRunning
@@ -117,7 +118,7 @@ function Details({ interview }: { interview: Interview }) {
           </li>
         ))}
       </ul>
-      {!isRunning && <p className="ws-muted mt-4 text-sm">{kind === "design" ? "On its page, you can compare your design with a model answer, and go on." : "On the page of each problem, you find its editorial and can go on solving it."}</p>}
+      {!isRunning && <p className="ws-muted mt-4 text-sm">{kind === "design" ? "On its page, you can compare your design with a model answer, and go on." : kind === "talk" ? "On the page of each question, you can compare your answer with a model answer, and get feedback on it." : kind === "page" ? "On the page of each problem, you can go on. Once you have sent something there, you can also look at its solution." : "On the page of each problem, you find its editorial and can go on solving it."}</p>}
     </>
   );
 }

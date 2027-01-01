@@ -70,4 +70,4 @@ export const quizTagsQuery = queryOptions({
 });
 
 /** After one starts or ends. Its answers count for the progress, too. */
-export const forgetAssessments = (client: QueryClient) => Promise.all([client.invalidateQueries({ queryKey: ["assessments"] }), forgetSubmissions(client)]);
+export const forgetAssessments = (client: QueryClient) => Promise.all([client.invalidateQueries({ queryKey: ["assessments"] }), client.invalidateQueries({ queryKey: ["interviews", "loops"] }), forgetSubmissions(client)]);
