@@ -618,6 +618,32 @@ button.ws-chip:hover,
   border-radius: 8px;
 }
 
+/* Diagrams in statements. A wide one scrolls, because its text would be too small on a phone otherwise */
+.diagram {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.diagram > div {
+  overflow-x: auto;
+}
+
+.diagram svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.diagram details {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.diagram summary {
+  cursor: pointer;
+}
+
 /* Charts in statements */
 .chart {
   max-width: 640px;

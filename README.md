@@ -133,6 +133,10 @@ They can only be solved in Bash. The input is what the file contains, also for y
 
 In statements, editorials, posts and comments, a block that starts with ```` ```math ```` is a formula in LaTeX, and so is `` `\(x^2\)` `` within a line (`src/utils/formulas.tsx`). [KaTeX](https://katex.org) draws them. It is only loaded for pages that have some.
 
+## Diagrams
+
+A block that starts with ```` ```mermaid ```` is drawn by [Mermaid](https://mermaid.js.org), which is also only loaded when needed (`src/components/Mermaid.tsx`). Its text is below the drawing, and shown instead of it if it has a mistake. Mermaid measures texts to make the boxes, so it gets the real font of the page, and waits until that is loaded. Users write diagrams, too, so Mermaid runs in its strict mode: HTML stays text, and links do nothing.
+
 ## Premium
 
 **Buy** leads to the page of the payment provider, and back to `/premium?order=…`. That page waits until the server has heard from the provider, then gets a new access token with the new permissions.

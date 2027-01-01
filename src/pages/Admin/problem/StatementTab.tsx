@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import Statement from "../../../components/Statement";
 import { DIFFICULTIES } from "../../../constants/Difficulties";
+import ChecklistFields from "./ChecklistFields";
 import type { DraftState } from "./useDraft";
 
 /** `one` is what a single one is called. */
@@ -94,6 +95,9 @@ function StatementTab({ draft: { content, change } }: { draft: DraftState }) {
       </div>
       <Markdown label={content.kind === "code" ? "Statement" : "Question"} hint={content.kind === "code" ? "Markdown, with examples and constraints" : "Markdown"} value={content.description} onChange={(description) => set({ description })} />
       <Markdown {...EDITORIALS[content.kind]} value={content.editorial} onChange={(editorial) => set({ editorial })} />
+      {content.kind === "code" && (
+        <ChecklistFields title="Checklist" hint="For problems about design: what good code has here, and tests can't see. Users tick it below the editorial. It can stay empty." checklist={content.checklist} onChange={(checklist) => set({ checklist })} />
+      )}
     </div>
   );
 }
