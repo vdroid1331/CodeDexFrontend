@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { createHmac } from "node:crypto";
 
 import { expect, type Locator, type Page, test } from "@playwright/test";
@@ -117,8 +117,12 @@ function codeOf(secret: string) {
   return String((hash.readUInt32BE(hash[19] & 15) & 0x7fffffff) % 1000000).padStart(6, "0");
 }
 
-/** Runs something in a container. */
-export const inContainer = (...command: string[]) => execFileSync("docker", ["compose", "exec", "-T", ...command], { cwd: INFRA, encoding: "utf8" });
+/** Runs something in a container. An error says what went wrong, but not the command, which can have a password in it. */
+export function inContainer(...command: string[]) {
+  const { status, stdout, stderr } = spawnSync("docker", ["compose", "exec", "-T", ...command], { cwd: INFRA, encoding: "utf8", maxBuffer: 50_000_000 });
+  if (status !== 0) throw new Error(`A command in the container "${command[0]}" failed: ${stderr?.slice(-1000)}`);
+  return stdout;
+}
 
 /** The first admin is made on the server, and needs two-factor login. */
 export async function makeAdmin(page: Page, username: string) {
